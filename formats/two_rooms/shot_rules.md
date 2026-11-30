@@ -27,7 +27,10 @@ SHOT FIELDS
   actions each, one after the other (gets up, wanders, flops back down; types, pins a note,
   takes a call, pins another), and say what changes in the picture by the end (the board fills
   up, the light in one room goes out). Moves of the body and things added to a wall are safe;
-  objects passed around or packed are not (the model loses track of them). Say what does NOT
+  objects passed around or packed are not (the model loses track of them). A thing someone holds
+  stays in that hand the whole time (say so), nobody turns away from the camera or spins round,
+  and a sound comes from something already in the picture ("the phone in his hand buzzes", never
+  "a phone buzzes", which makes the model add one). Say what does NOT
   move as well: the camera stays still on the two-room shots.
 - End every "motion_prompt" with the sounds of the clip ("Sounds: fast keyboard typing, both
   phones buzz at once, a gasp"): with clip sound on, the clip is made with them. No words spoken.
