@@ -12,6 +12,7 @@ keys:
   fal: "..."                  # FAL_KEY            - images and video on fal; Nano Banana and Seedance
   elevenlabs: "..."           # ELEVENLABS_API_KEY - voice step
   sume: "..."                 # SUME_API_KEY       - only if a provider below is sume (Nano Banana and Seedance on Sume)
+  volumereel: "vrk_live_..."  # VOLUMEREEL_API_KEY - UGC videos: the reaction clips of the AI personas
   # Nano Banana (Google's Gemini image model) runs through fal or Sume, so it uses FAL_KEY or
   # SUME_API_KEY. VidGen never calls Google directly, so there is no separate Gemini key.
 

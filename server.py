@@ -42,6 +42,8 @@ import stickstory
 import story_series
 import explainer
 import lessons
+import ugc
+import volumereel
 from common import (KEY_ENV, PROVIDERS, ROOT, STEP_ORDER, StepError, available_app_screens,
                     run_cast, run_engine, run_format, runs_dir, write_json)
 from format_loader import COVER_EXTS, DEFAULT_FORMAT, format_summaries, load_format
@@ -185,6 +187,28 @@ class LessonNew(BaseModel):
     end_tag: str | None = "SEARCH IRO AI"
     voice_id: str = ""
     render: bool = True
+
+
+class UgcNew(BaseModel):
+    name: str = ""
+
+
+class UgcChange(BaseModel):
+    name: str | None = None
+    persona: str | None = None        # another face for this video (its clips are then picked again)
+    hook: dict | None = None          # {clip, text}
+    demo: dict | None = None          # {file, start, seconds, y, lines: [{text, at}]}
+    outro: dict | None = None         # {clip, text}, or {} to turn the second reaction off
+    outro_off: bool = False
+
+
+class UgcPersona(BaseModel):
+    persona: str = ""
+
+
+class UgcDemoIn(BaseModel):
+    filename: str = "demo.mp4"
+    file: str                         # a data: URL of the video
 
 
 class LessonWrite(BaseModel):
@@ -2005,6 +2029,158 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
         lesson_free(lesson_id)
         lessons.delete(lesson_id)
         return {"deleted": lesson_id}
+
+    # ---------------------------------------------------------------- UGC videos
+    # A VolumeReel reaction hook + an Iro demo + an optional second reaction (ugc.py).
+
+    def ugc_job(video_id: str):
+        for j in runner.list():
+            if j.action.startswith("ugc") and (j.params or {}).get("ugc") == video_id and j.status in ("queued", "running"):
+                return j
+        return None
+
+    def ugc_or_404(video_id: str) -> dict:
+        try:
+            return ugc.load(video_id)
+        except StepError as e:
+            raise HTTPException(404, str(e)) from e
+
+    def ugc_out(st: dict, j) -> dict:
+        folder = Path(st.pop("folder"))
+        has_video = st["made"] or st["stale"]
+        st["video"] = run_status.file_url(folder / "final.mp4") if has_video else None
+        st["cover"] = run_status.file_url(folder / "cover.jpg") if has_video and (folder / "cover.jpg").is_file() else None
+        st["job"] = None if j is None else {"id": j.id, "action": j.action, "status": j.status}
+        return st
+
+    def ugc_detail(video_id: str) -> dict:
+        j = ugc_job(video_id)                                # before the data: see contrast_detail
+        data = ugc_or_404(video_id)
+        return ugc_out(ugc.state(video_id, data), j)
+
+    def ugc_demos() -> list[dict]:
+        return [{k: v for k, v in d.items() if k != "path"} | {"url": f"/demo-media/{d['id']}"} for d in ugc.demos()]
+
+    @app.get("/api/ugc")
+    def ugc_home() -> dict:
+        busy = busy_ids("ugc", "ugc")
+        return {"videos": [ugc_out(st, busy.get(st["id"])) for st in ugc.all_videos()],
+                "persona": ugc.settings()["persona"], "has_key": volumereel.have_key()}
+
+    @app.get("/api/ugc/personas")
+    def ugc_personas() -> dict:
+        try:
+            out = []
+            for p in volumereel.personas():
+                try:
+                    out.append({**p, "sample": volumereel.sample(p["slug"])})
+                except StepError:
+                    out.append({**p, "sample": ""})
+            return {"personas": out}
+        except StepError as e:
+            raise HTTPException(502, str(e)) from e
+
+    @app.get("/api/ugc/reactions")
+    def ugc_reactions(persona: str = "", emotion: str = "", offset: int = 0, limit: int = 30) -> dict:
+        try:
+            return volumereel.reactions(persona, emotion, limit=limit, offset=offset)
+        except StepError as e:
+            raise HTTPException(502, str(e)) from e
+
+    @app.get("/vr/{kind}/{clip_id}")
+    def ugc_clip_media(kind: str, clip_id: str):
+        """A reaction's poster or preview, fetched from VolumeReel once (with the key, which
+        never reaches the page) and kept on disk."""
+        fetch = {"poster": volumereel.poster, "preview": volumereel.preview}.get(kind)
+        if fetch is None:
+            raise HTTPException(404, "not found")
+        try:
+            path = fetch(clip_id)
+        except StepError as e:
+            raise HTTPException(502, str(e)) from e
+        return FileResponse(path, headers={"Cache-Control": "private, max-age=86400"})
+
+    @app.put("/api/ugc/persona")
+    def ugc_set_persona(body: UgcPersona) -> dict:
+        try:
+            return ugc.set_persona(body.persona)
+        except StepError as e:
+            raise HTTPException(400, str(e)) from e
+
+    @app.get("/api/ugc/demos")
+    def ugc_list_demos() -> dict:
+        return {"demos": ugc_demos()}
+
+    @app.post("/api/ugc/demos", status_code=201)
+    def ugc_add_demo(body: UgcDemoIn) -> dict:
+        try:
+            added = ugc.save_demo(body.filename, app_assets.decode_upload(body.file, "demo video", app_assets.MAX_CLIP_UPLOAD_BYTES))
+        except StepError as e:
+            raise HTTPException(400, str(e)) from e
+        return {"demos": ugc_demos(), "added": added}
+
+    @app.delete("/api/ugc/demos/{kind}/{name}")
+    def ugc_delete_demo(kind: str, name: str) -> dict:
+        try:
+            ugc.delete_demo(f"{kind}/{name}")
+        except StepError as e:
+            raise HTTPException(400, str(e)) from e
+        return {"demos": ugc_demos()}
+
+    @app.get("/demo-media/{kind}/{name}")
+    def ugc_demo_media(kind: str, name: str):
+        try:
+            return FileResponse(ugc.demo_path(f"{kind}/{name}"))
+        except StepError as e:
+            raise HTTPException(404, str(e)) from e
+
+    @app.post("/api/ugc", status_code=201)
+    def ugc_new(body: UgcNew) -> dict:
+        return ugc_detail(ugc.new(body.name)["id"])
+
+    @app.get("/api/ugc/{video_id}")
+    def ugc_get(video_id: str) -> dict:
+        return ugc_detail(video_id)
+
+    @app.put("/api/ugc/{video_id}")
+    def ugc_change(video_id: str, body: UgcChange) -> dict:
+        ugc_or_404(video_id)
+        if ugc_job(video_id) is not None:
+            raise HTTPException(409, "this video is being made; wait for it to finish")
+        changes = {k: v for k, v in body.model_dump().items() if v is not None and k != "outro_off"}
+        if body.outro_off:
+            changes["outro"] = None
+        try:
+            ugc.update(video_id, changes)
+        except StepError as e:
+            raise HTTPException(422, str(e)) from e
+        return ugc_detail(video_id)
+
+    @app.post("/api/ugc/{video_id}/render", status_code=202)
+    def ugc_render(video_id: str) -> dict:
+        ugc_or_404(video_id)
+        if ugc_job(video_id) is not None:
+            raise HTTPException(409, "this video is already being made")
+        st = ugc.state(video_id)
+        if st["missing"] or st["problems"]:
+            raise HTTPException(400, "not ready: " + "; ".join(st["problems"] + st["missing"]))
+
+        def fn(job) -> None:
+            try:
+                ugc.produce(video_id)
+            except Exception as e:
+                ugc.note_error(video_id, str(e))
+                raise
+        job = runner.submit("ugc_render", None, {"ugc": video_id}, fn)
+        return {**ugc_detail(video_id), "job_id": job.id}
+
+    @app.delete("/api/ugc/{video_id}")
+    def ugc_delete(video_id: str) -> dict:
+        ugc_or_404(video_id)
+        if ugc_job(video_id) is not None:
+            raise HTTPException(409, "this video is being made; wait for it to finish")
+        ugc.delete(video_id)
+        return {"deleted": video_id}
 
     @app.get("/api/jobs")
     def list_jobs(run_id: str | None = None) -> list[dict]:

@@ -18,3 +18,6 @@ cache/
 assets/screens/mine/
 # your own music tracks (added in the UI or dropped in by hand)
 assets/music/
+
+# your own Iro demo videos for UGC videos (added in the UI or dropped in by hand)
+assets/demos/

@@ -14,6 +14,7 @@ from common import KEY_ENV, ROOT, available_app_screens
 STEP_KEYS = {  # which step needs which key
     "ANTHROPIC_API_KEY": "script", "ELEVENLABS_API_KEY": "voice",
     "FAL_KEY": "images/video on fal", "SUME_API_KEY": "images/video on Sume",
+    "VOLUMEREEL_API_KEY": "UGC videos on VolumeReel",
 }
 
 
@@ -65,7 +66,7 @@ def doctor_checks(config: dict, key_sources: dict[str, str]) -> list[tuple[str, 
     providers = config["providers"]
     for var in KEY_ENV.values():
         source = key_sources.get(var, "missing")
-        needed = (var not in ("FAL_KEY", "SUME_API_KEY")
+        needed = (var not in ("FAL_KEY", "SUME_API_KEY", "VOLUMEREEL_API_KEY")
                   or (var == "FAL_KEY" and "fal" in providers.values())
                   or (var == "SUME_API_KEY" and "sume" in providers.values()))
         present = bool(os.environ.get(var))

@@ -1788,6 +1788,41 @@ The images and clips steps leave your files alone. When every shot has its pictu
 step says so and needs no key at all, and the cost estimate leaves your files out. A shot made
 again by VidGen later counts as paid again.
 
+## UGC videos: a VolumeReel reaction, then Iro
+
+The **UGC videos** page (sidebar) makes the classic UGC hook ad without any model: a real-looking
+reaction clip of an AI persona from [VolumeReel](https://volumereel.com/docs), then one of your
+Iro demo videos with lines of text over it, then (if you want) a second reaction of the same
+person. The video is cut and captioned with ffmpeg, so making one costs nothing.
+
+**Setup.** Put your VolumeReel key in `config.local.yaml` and restart VidGen:
+
+```yaml
+keys:
+  volumereel: "vrk_live_..."
+```
+
+It is sent only in the Authorization header. Every clip a video uses is downloaded once and
+kept in `<output>/_volumereel/` (the library allows 30 downloads a minute).
+
+**Making one.**
+1. Pick **your persona** once (the face your account uses). Every new video starts with her;
+   one video can switch to another in its Persona menu (its clips are then picked again).
+2. **Hook reaction**: *Pick a clip*, filter by emotion (Shock, Laugh, Confused...), hover a clip
+   to play it, click to use it. Write the hook over it (Enter starts a new line).
+3. **Demo**: pick one of your demo videos, or one of the app screen recordings in
+   `assets/screens/`. *Add a demo video* uploads your own into `assets/demos/` (not committed).
+   Set where it starts, how long it shows, how high its lines sit, and the lines themselves.
+4. **Second reaction** (optional): same picker, its own line.
+5. **Make the video**, then **Download**. It is 1080x1920 with a silent sound track: add music
+   in TikTok or Instagram.
+
+| Piece | How long | Text |
+| --- | --- | --- |
+| Hook reaction | the clip (about 3 s) | white with a dark edge, near the top |
+| Demo | what you set (1 to 30 s) | white on a dark box, low by default |
+| Second reaction | the clip | white with a dark edge, near the top |
+
 ### Side by Side: one street, DAY 1 to YEAR 1
 
 `side_by_side` is built on a reel that passed 49M views (brandtoons8, "sale focused vs brand

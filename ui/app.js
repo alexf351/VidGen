@@ -1673,6 +1673,7 @@ function onJobFinished(job) {
   if (job.action.startsWith("contrast") && location.hash.startsWith("#/contrast")) { CT.home = null; route(); }
   if (job.action.startsWith("story") && location.hash.startsWith("#/stories")) { ST.home = null; route(); }
   if (job.action.startsWith("lesson") && location.hash.startsWith("#/lessons")) { EX.home = null; route(); }
+  if (job.action.startsWith("ugc") && location.hash.startsWith("#/ugc")) { UG.home = null; route(); }
 }
 
 let pollTimer = null;
@@ -4184,6 +4185,7 @@ function jobLabel(j) {
     : j.action === "contrast_render" ? "Contrast videos" : j.action === "contrast_write" ? "Contrast scenes"
     : j.action === "story_render" ? `Story video${j.params.episode ? ` · part ${j.params.episode}` : ""}` : j.action === "story_write" ? `Story script${j.params.episode ? ` · part ${j.params.episode}` : ""}`
     : j.action === "lesson_render" ? "Lesson video" : j.action === "lesson_write" ? "Lesson script"
+    : j.action === "ugc_render" ? "UGC video"
     : j.action.charAt(0).toUpperCase() + j.action.slice(1);
   return what;
 }
@@ -4298,7 +4300,8 @@ async function watchJob(id, pinned) {
       : job.action === "draw_character" ? h("a", { href: `#/characters/${encodeURIComponent(job.params.character)}`, class: "muted" }, "Open character ›")
       : job.params && job.params.batch ? h("a", { href: `#/contrast/${encodeURIComponent(job.params.batch)}`, class: "muted" }, "Open batch ›")
       : job.params && job.params.series ? h("a", { href: `#/stories/${encodeURIComponent(job.params.series)}`, class: "muted" }, "Open series ›")
-      : job.params && job.params.lesson ? h("a", { href: `#/lessons/${encodeURIComponent(job.params.lesson)}`, class: "muted" }, "Open lesson ›") : null,
+      : job.params && job.params.lesson ? h("a", { href: `#/lessons/${encodeURIComponent(job.params.lesson)}`, class: "muted" }, "Open lesson ›")
+      : job.params && job.params.ugc ? h("a", { href: `#/ugc/${encodeURIComponent(job.params.ugc)}`, class: "muted" }, "Open video ›") : null,
   ].filter(Boolean));
   if (j) setTitle(j);
   renderDrawer();
@@ -4353,6 +4356,9 @@ function route() {
   const stLink = $("#stories-link"); if (stLink) stLink.classList.toggle("active", !!sto);
   const exr = location.hash.match(/^#\/lessons(?:\/(.+))?$/);
   const exLink = $("#lessons-link"); if (exLink) exLink.classList.toggle("active", !!exr);
+  const ugr = location.hash.match(/^#\/ugc(?:\/(.+))?$/);
+  const ugLink = $("#ugc-link"); if (ugLink) ugLink.classList.toggle("active", !!ugr);
+  if (!ugr) ugStop();
   if (!sto) stStop();
   if (!exr) exStop();
   if (runId) {
@@ -4370,6 +4376,8 @@ function route() {
     if (sto[1]) renderStorySeries(decodeURIComponent(sto[1])); else renderStories();
   } else if (exr) {
     if (exr[1]) renderLesson(decodeURIComponent(exr[1])); else renderLessons();
+  } else if (ugr) {
+    if (ugr[1]) renderUgc(decodeURIComponent(ugr[1])); else renderUgcHome();
   } else {
     renderStudio();
   }
@@ -4438,3 +4446,255 @@ function initTheme() {
   schedulePoll();
   setInterval(renderSidebar, 60000);   // keep "5m ago" fresh
 })();
+
+// ------------------------------------------------------------------ UGC videos
+// A VolumeReel reaction hook, an Iro demo, an optional second reaction (ugc.py). Nothing here
+// calls a model: picking a clip downloads it once, making the video is ffmpeg.
+const UG = { home: null, video: null, timer: null, personas: null, demos: null, pick: null, page: null, emotion: "", saveTimer: null, note: "" };
+
+function ugStop() { if (UG.timer) { clearTimeout(UG.timer); UG.timer = null; } }
+function ugOn(id) { return location.hash === `#/ugc/${encodeURIComponent(id)}`; }
+function ugState(v) {
+  return v.job ? h("span", {}, h("span", { class: "spin" }), " making the video")
+    : v.error ? "could not be made"
+    : v.made ? `video made · ${Math.round(v.seconds || 0)} seconds`
+    : v.stale ? "changed since the video was made"
+    : v.missing && v.missing.length ? v.missing[0] : "ready to make";
+}
+async function ugPersonas() {
+  if (!UG.personas) UG.personas = (await api("GET", "/api/ugc/personas")).personas;
+  return UG.personas;
+}
+async function ugDemos(again = false) {
+  if (!UG.demos || again) UG.demos = (await api("GET", "/api/ugc/demos")).demos;
+  return UG.demos;
+}
+const ugName = (slug) => { const p = (UG.personas || []).find((x) => x.slug === slug); return p ? p.name : slug; };
+
+async function renderUgcHome() {
+  ugStop();
+  const main = $("#main");
+  if (!UG.home) main.replaceChildren(h("div", { class: "empty" }, h("span", { class: "spin" }), "  Loading…"));
+  try { UG.home = await api("GET", "/api/ugc"); }
+  catch (e) { if (location.hash === "#/ugc") main.replaceChildren(h("div", { class: "empty" }, e.message)); return; }
+  if (location.hash !== "#/ugc") return;
+  const d = UG.home;
+  let personas = [];
+  if (d.has_key) { try { personas = await ugPersonas(); } catch (e) { UG.note = e.message; } }
+  if (location.hash !== "#/ugc") return;
+  const note = h("div", { class: "field-note warn", role: "alert" }, UG.note || "");
+  const name = h("input", { type: "text", maxlength: 60, placeholder: "For you to tell videos apart, e.g. coworker does my job", "aria-label": "Name of the new video" });
+  const faces = h("div", { class: "ug-faces", role: "radiogroup", "aria-label": "The persona you use" },
+    personas.map((p) => h("button", { type: "button", role: "radio", "aria-checked": String(d.persona === p.slug),
+      class: `ug-face${d.persona === p.slug ? " on" : ""}`, title: `${p.count} clips`,
+      onclick: async () => { try { await api("PUT", "/api/ugc/persona", { persona: p.slug }); UG.home.persona = p.slug; renderUgcHome(); } catch (e) { toast(e.message, "bad"); } } },
+      p.sample ? h("img", { src: `/vr/poster/${encodeURIComponent(p.sample)}`, alt: "", loading: "lazy" }) : h("span", { class: "ug-item-blank" }),
+      h("span", {}, p.name))));
+  const go = h("button", { class: "btn primary", type: "button", disabled: !d.has_key || !d.persona }, "New video");
+  go.onclick = async () => {
+    go.disabled = true;
+    try { const v = await api("POST", "/api/ugc", { name: name.value.trim() }); UG.home = null; location.hash = `#/ugc/${encodeURIComponent(v.id)}`; }
+    catch (e) { note.textContent = e.message; go.disabled = false; }
+  };
+  const list = d.videos || [];
+  main.replaceChildren(h("div", { class: "view studio ct ug" },
+    h("div", { class: "studio-head" },
+      h("div", {}, h("h1", {}, "UGC videos"),
+        h("p", { class: "lede" }, "A real-looking reaction to hook them, then Iro doing the thing, then a second reaction if you want one. The faces are VolumeReel's clips; nothing is generated, so a video costs nothing to make."))),
+    d.has_key ? null : h("div", { class: "notice bad" }, "Add your VolumeReel key to config.local.yaml first:  keys:  volumereel: \"vrk_live_...\"  then restart VidGen."),
+    h("section", { class: "card-sec ct-new" },
+      h("div", { class: "sec-head" }, h("span", { class: "sec-label" }, "Your persona"), h("span", { class: "muted" }, "New videos start with her; any video can use another")),
+      personas.length ? faces : h("div", { class: "muted" }, d.has_key ? "Loading the faces…" : "The faces show once the key is in."),
+      h("label", { class: "ct-field" }, h("span", { class: "sec-label" }, "Name"), name),
+      note,
+      h("div", { class: "ct-actions" }, go, h("span", { class: "muted ct-cost" }, d.persona ? `With ${ugName(d.persona)}` : "Pick your persona first"))),
+    h("div", { class: "ct-list-head" }, h("span", { class: "sec-label" }, "Your videos"), h("span", { class: "muted" }, list.length ? plural(list.length, "video") : "")),
+    list.length ? h("div", { class: "ug-list" }, list.map((v) =>
+      h("a", { class: "ug-item", href: `#/ugc/${encodeURIComponent(v.id)}` },
+        v.cover ? h("img", { src: v.cover, alt: "", loading: "lazy" }) : h("span", { class: "ug-item-blank" }),
+        h("span", { class: "ug-item-name" }, v.name),
+        h("span", { class: "muted" }, ugState(v)))))
+      : h("div", { class: "empty ct-none" }, "No videos yet.")));
+  if (list.some((v) => v.job)) UG.timer = setTimeout(() => { if (location.hash === "#/ugc") renderUgcHome(); }, 2500);
+}
+
+function ugSave(v, changes, now = false) {
+  Object.assign(UG.video, changes.outro_off ? { outro: null } : changes);
+  clearTimeout(UG.saveTimer);
+  const send = async () => {
+    try { UG.video = { ...(await api("PUT", `/api/ugc/${encodeURIComponent(v.id)}`, changes)) }; ugDrawStatus(); }
+    catch (e) { toast(e.message, "bad"); }
+  };
+  if (now) return send();
+  UG.saveTimer = setTimeout(send, 600);
+}
+
+// The clip picker: the video's persona, an emotion, a grid of posters that play on hover.
+function ugPicker(v, slot) {
+  const box = h("div", { class: "ug-picker" });
+  const draw = async (more = false) => {
+    const persona = v.persona;
+    const p = (UG.personas || []).find((x) => x.slug === persona) || { emotions: [] };
+    if (!more) UG.page = null;
+    const offset = more && UG.page ? UG.page.offset + UG.page.items.length : 0;
+    let page;
+    try { page = await api("GET", `/api/ugc/reactions?persona=${encodeURIComponent(persona)}&emotion=${encodeURIComponent(UG.emotion)}&limit=30&offset=${offset}`); }
+    catch (e) { box.replaceChildren(h("div", { class: "notice bad" }, e.message)); return; }
+    UG.page = more && UG.page ? { ...page, offset: UG.page.offset, items: [...UG.page.items, ...page.items] } : page;
+    const chosen = (v[slot] || {}).clip;
+    const tiles = UG.page.items.map((c) => {
+      const vid = h("video", { muted: true, loop: true, playsinline: true, preload: "none", poster: `/vr/poster/${encodeURIComponent(c.id)}` });
+      vid.muted = true;
+      const tile = h("button", { type: "button", class: `ug-clip${chosen === c.id ? " on" : ""}`, title: `${c.emotion} · ${c.seconds}s`,
+        "aria-label": `${c.emotion} clip ${c.id}`, "aria-pressed": String(chosen === c.id),
+        onmouseenter: () => { if (!vid.src) vid.src = `/vr/preview/${encodeURIComponent(c.id)}`; vid.play().catch(() => {}); },
+        onmouseleave: () => vid.pause(),
+        onclick: async () => {
+          const part = { ...(v[slot] || {}), clip: c.id };
+          UG.pick = null;
+          await ugSave(v, { [slot]: part }, true);
+          renderUgc(v.id);
+        } }, vid, h("span", { class: "ug-clip-tag" }, c.emotion));
+      return tile;
+    });
+    box.replaceChildren(
+      h("div", { class: "ug-emotions", role: "radiogroup", "aria-label": "Emotion" },
+        ["", ...p.emotions].map((e) => h("button", { type: "button", role: "radio", "aria-checked": String(UG.emotion === e),
+          class: `chip${UG.emotion === e ? " on" : ""}`, onclick: () => { UG.emotion = e; draw(); } }, e || "All"))),
+      h("div", { class: "muted ug-count" }, `${UG.page.total} clips of ${ugName(persona)}${UG.emotion ? ` · ${UG.emotion}` : ""}. Hover to play, click to use.`),
+      h("div", { class: "ug-grid" }, tiles),
+      ...(UG.page.has_more ? [h("button", { class: "btn small ghost", type: "button", onclick: () => draw(true) }, "Show more")] : []),
+      h("button", { class: "link-btn", type: "button", onclick: () => { UG.pick = null; renderUgc(v.id); } }, "Close"));
+  };
+  box.append(h("div", { class: "muted" }, h("span", { class: "spin" }), " Loading clips…"));
+  draw();
+  return box;
+}
+
+function ugClipCard(v, slot, label) {
+  const part = v[slot] || {};
+  const text = h("textarea", { rows: 2, maxlength: 120, placeholder: slot === "hook" ? "The hook, e.g. when you find out your coworker does your job in 5 minutes with AI" : "e.g. learning AI is lowkey addictive",
+    "aria-label": `${label} text`, oninput: (e) => ugSave(v, { [slot]: { ...(UG.video[slot] || {}), text: e.target.value } }) }, part.text || "");
+  const preview = part.clip
+    ? h("video", { class: "ug-chosen", src: `/vr/preview/${encodeURIComponent(part.clip)}`, poster: `/vr/poster/${encodeURIComponent(part.clip)}`, muted: true, loop: true, autoplay: true, playsinline: true })
+    : h("div", { class: "ug-chosen ug-empty" }, "No clip yet");
+  if (preview.tagName === "VIDEO") preview.muted = true;
+  return h("section", { class: "card-sec ug-part" },
+    h("div", { class: "sec-head" }, h("span", { class: "sec-label" }, label),
+      slot === "outro" ? h("button", { class: "link-btn quiet", type: "button", onclick: async () => { await ugSave(v, { outro_off: true }, true); renderUgc(v.id); } }, "Remove") : null),
+    h("div", { class: "ug-part-body" }, preview,
+      h("div", { class: "ug-part-fields" },
+        h("label", { class: "ct-field" }, h("span", { class: "sec-label" }, "Text over it"), text),
+        h("div", { class: "field-note" }, "Enter starts a new line. Keep it short: it has to read in under 3 seconds."),
+        h("button", { class: "btn small", type: "button", onclick: () => { UG.pick = slot; renderUgc(v.id); } }, part.clip ? "Change the clip" : "Pick a clip"))),
+    UG.pick === slot ? ugPicker(v, slot) : null);
+}
+
+function ugDemoCard(v) {
+  const demo = v.demo || {};
+  const list = UG.demos || [];
+  const chosen = list.find((d) => d.id === demo.file);
+  const upload = h("input", { type: "file", accept: "video/mp4,video/quicktime,.mp4,.mov", class: "hidden-file",
+    onchange: async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      toast("Adding the demo video…");
+      try { const r = await api("POST", "/api/ugc/demos", { filename: f.name, file: await readFile(f) }); UG.demos = r.demos;
+        await ugSave(v, { demo: { ...UG.video.demo, file: r.added.id } }, true); renderUgc(v.id); }
+      catch (err) { toast(err.message, "bad"); }
+    } });
+  const tiles = list.map((d) => h("button", { type: "button", class: `ug-demo${demo.file === d.id ? " on" : ""}`, title: `${d.title} · ${Math.round(d.seconds)} s`,
+    "aria-pressed": String(demo.file === d.id),
+    onclick: async () => { await ugSave(v, { demo: { ...UG.video.demo, file: d.id } }, true); renderUgc(v.id); } },
+    h("video", { src: `${d.url}#t=0.5`, muted: true, preload: "metadata", playsinline: true }),
+    h("span", { class: "ug-clip-tag" }, d.kind === "mine" ? d.title : `App: ${d.title}`)));
+  const num = (key, label, min, max, step, value) => h("label", { class: "look-label" }, label,
+    h("input", { type: "number", min, max, step, value: value ?? "", oninput: (e) => ugSave(v, { demo: { ...UG.video.demo, [key]: e.target.value === "" ? null : Number(e.target.value) } }) }));
+  const lines = (demo.lines || []).map((l) => ({ ...l }));
+  const linesBox = h("div", { class: "cap-lines" });
+  const drawLines = () => {
+    const commit = () => ugSave(v, { demo: { ...UG.video.demo, lines: lines.filter((x) => (x.text || "").trim()) } });
+    linesBox.replaceChildren(...lines.map((l, k) => h("div", { class: "cap-line" },
+      h("input", { type: "number", min: 0, max: 30, step: 0.1, value: l.at ?? 0, class: "cap-at", "aria-label": `Line ${k + 1}: seconds into the demo`,
+        oninput: (e) => { l.at = Number(e.target.value) || 0; commit(); } }),
+      h("input", { type: "text", maxlength: 120, value: l.text || "", placeholder: "A line over the demo", "aria-label": `Line ${k + 1}`,
+        oninput: (e) => { l.text = e.target.value; commit(); } }),
+      h("button", { class: "cap-line-x", type: "button", "aria-label": `Remove line ${k + 1}`, onclick: () => { lines.splice(k, 1); commit(); drawLines(); } }, icon("x", 12)))),
+      h("button", { class: "link-btn", type: "button", onclick: () => { const last = lines[lines.length - 1]; lines.push({ text: "", at: last ? Math.round((last.at + 2) * 10) / 10 : 0 }); drawLines(); } },
+        lines.length ? "Add a line" : "Add lines of text over the demo"));
+  };
+  drawLines();
+  return h("section", { class: "card-sec ug-part" },
+    h("div", { class: "sec-head" }, h("span", { class: "sec-label" }, "Demo"),
+      h("button", { class: "link-btn", type: "button", onclick: () => upload.click() }, "Add a demo video"), upload),
+    list.length ? h("div", { class: "ug-grid ug-demos" }, tiles) : h("div", { class: "muted" }, "No demo videos yet. Add one, or drop .mp4 files in assets/demos."),
+    chosen ? h("div", { class: "ug-part-body" },
+      h("video", { class: "ug-chosen", src: chosen.url, controls: true, muted: true, playsinline: true, preload: "metadata" }),
+      h("div", { class: "ug-part-fields" },
+        h("div", { class: "look-stat" }, num("start", "Start at (s)", 0, Math.floor(chosen.seconds), 0.1, demo.start),
+          num("seconds", "Show for (s)", 1, 30, 0.5, demo.seconds), num("y", "Text height (0 top, 1 bottom)", 0.04, 0.9, 0.02, demo.y)),
+        h("span", { class: "sec-label" }, "Lines over the demo"), linesBox,
+        h("div", { class: "field-note" }, "Each line comes up at its time (seconds into the demo) and stays until the next."))) : null);
+}
+
+function ugDrawStatus() {
+  const v = UG.video; const box = $("#ug-status"); if (!v || !box) return;
+  box.replaceChildren(...[h("span", { class: "muted" }, ugState(v)),
+    v.problems && v.problems.length ? h("span", { class: "field-note warn" }, v.problems.join("; ")) : null].filter(Boolean));
+}
+
+async function renderUgc(id) {
+  ugStop();
+  const main = $("#main");
+  if (!UG.video || UG.video.id !== id) main.replaceChildren(h("div", { class: "empty" }, h("span", { class: "spin" }), "  Loading…"));
+  try {
+    const [v] = await Promise.all([api("GET", `/api/ugc/${encodeURIComponent(id)}`), ugPersonas().catch(() => []), ugDemos()]);
+    UG.video = v;
+  } catch (e) {
+    if (ugOn(id)) main.replaceChildren(h("div", { class: "empty" }, `${e.message}. `, h("a", { href: "#/ugc", class: "muted" }, "Back to UGC videos")));
+    return;
+  }
+  if (!ugOn(id)) return;
+  const v = UG.video;
+  const busy = !!v.job;
+  const make = h("button", { class: "btn primary", type: "button", disabled: busy },
+    busy ? [h("span", { class: "spin" }), " Making…"] : v.made ? "Make it again" : "Make the video");
+  make.onclick = async () => {
+    clearTimeout(UG.saveTimer);
+    make.disabled = true;
+    try { UG.video = await api("PUT", `/api/ugc/${encodeURIComponent(id)}`, { hook: UG.video.hook, demo: UG.video.demo, ...(UG.video.outro ? { outro: UG.video.outro } : {}) });
+      await api("POST", `/api/ugc/${encodeURIComponent(id)}/render`); refreshJobs(); renderUgc(id); }
+    catch (e) { toast(e.message, "bad"); make.disabled = false; }
+  };
+  const persona = h("select", { "aria-label": "Persona for this video", disabled: busy,
+    onchange: async (e) => {
+      try { UG.video = await api("PUT", `/api/ugc/${encodeURIComponent(id)}`, { persona: e.target.value }); } catch (err) { toast(err.message, "bad"); }
+      UG.emotion = ""; UG.pick = null; renderUgc(id); } },
+    (UG.personas || []).map((p) => h("option", { value: p.slug, selected: p.slug === v.persona }, p.name)));
+  main.replaceChildren(h("div", { class: "view studio ct ug" },
+    h("a", { class: "ct-back muted", href: "#/ugc" }, "‹ UGC videos"),
+    h("div", { class: "studio-head" },
+      h("div", {}, h("h1", {}, v.name), h("div", { id: "ug-status", class: "ug-status" })),
+      h("div", { class: "ug-head-actions" },
+        h("label", { class: "look-label" }, "Persona", persona),
+        h("button", { class: "btn ghost small", type: "button", disabled: busy, onclick: async () => {
+          if (!await confirmDialog({ title: "Delete this video?", text: "Its settings and the finished video are removed. Your demo videos and the downloaded clips stay.", ok: "Delete", danger: true })) return;
+          try { await api("DELETE", `/api/ugc/${encodeURIComponent(id)}`); UG.video = null; UG.home = null; location.hash = "#/ugc"; } catch (e) { toast(e.message, "bad"); } } }, icon("trash", 14), " Delete"))),
+    h("div", { class: "ug-layout" },
+      h("div", { class: "ug-parts" },
+        ugClipCard(v, "hook", "1 · Hook reaction"),
+        ugDemoCard(v),
+        v.outro ? ugClipCard(v, "outro", "3 · Second reaction")
+          : h("button", { class: "btn ghost ug-add-outro", type: "button", disabled: busy,
+            onclick: async () => { await ugSave(v, { outro: { clip: "", text: "" } }, true); UG.video.outro = { clip: "", text: "" }; UG.pick = "outro"; renderUgc(id); } },
+            icon("plus", 14), " Add a second reaction")),
+      h("aside", { class: "ug-out card-sec" },
+        h("span", { class: "sec-label" }, "The video"),
+        v.video ? h("video", { class: "ug-final", src: v.video, controls: true, playsinline: true, preload: "metadata" }) : h("div", { class: "ug-final ug-empty" }, "Not made yet"),
+        h("div", { class: "ct-actions" }, make,
+          v.video ? h("a", { class: "btn", href: v.video.split("?")[0], download: `${v.name.replace(/[^\w -]+/g, "").trim() || "ugc"}.mp4` }, icon("download", 14), " Download") : null),
+        v.stale ? h("div", { class: "field-note warn" }, "You changed it since this video was made: make it again to see the change.") : null,
+        v.error ? h("div", { class: "field-note warn" }, v.error) : null,
+        h("div", { class: "field-note" }, "Silent on purpose: add the music in TikTok or Instagram. Making it costs nothing.")))));
+  ugDrawStatus();
+  if (busy) UG.timer = setTimeout(() => { if (ugOn(id)) renderUgc(id); }, 2500);
+}
