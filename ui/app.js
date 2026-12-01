@@ -2937,7 +2937,7 @@ function shotCard(run, s, busy) {
   };
   const copyPrompt = () => h("button", { disabled: !drawable || !(shot.image_prompt || "").trim(),
     title: "Copy what this shot's picture should show, to paste into ChatGPT, Midjourney or Grok. Ask for a tall 9:16 picture.",
-    onclick: async () => { try { await navigator.clipboard.writeText(shot.image_prompt); toast("Picture prompt copied", "ok"); } catch { toast("Could not copy from this page", "bad"); } } }, "Copy prompt");
+    onclick: async () => { try { await navigator.clipboard.writeText(fullPicturePrompt(run, shot)); toast("Picture prompt copied", "ok"); } catch { toast("Could not copy from this page", "bad"); } } }, "Copy prompt");
   const actions = h("div", { class: "shot-actions" },
     h("button", { disabled: busy || !drawable, title: shot.talk ? "New keyframe and talking clip" : shot.animate ? "New keyframe and clip" : "New keyframe", onclick: () => reroll(run, s) }, "Reroll"),
     h("button", { disabled: busy || !drawable, title: "Redo the keyframe only", onclick: () => runStep(run, "images", [s.n]) }, "Image"),
@@ -3474,6 +3474,15 @@ function addShotDialog(run, after) {
   const first = body.querySelector("textarea, input[type=text]"); if (first) first.focus();
 }
 
+// A shot's picture prompt as another app needs it: each {id} written out as the person it
+// stands for, the format's look, and the shape.
+function fullPicturePrompt(run, shot) {
+  const who = Object.fromEntries(((run.script || {}).characters || []).map((c) => [c.id, c.description]));
+  const text = (shot.image_prompt || "").replace(/\{([a-z0-9_]+)\}/gi, (m, id) => who[id] || id);
+  const style = run.style && !text.startsWith(run.style) ? `\n\nStyle: ${run.style}.` : "";   // a ready-made script already starts with it
+  return `${text}.${style}\n\nA tall vertical picture, 9:16.`.replace(/\.\./g, ".");
+}
+
 function draftChanged() {
   const out = new Set();
   if (!S.run || !S.run.script || !S.draft) return out;
@@ -3484,7 +3493,13 @@ function draftChanged() {
     if (JSON.stringify(s.texts ?? null) !== JSON.stringify(o.texts ?? null)) out.add(s.n);
     if (JSON.stringify(s.captions ?? null) !== JSON.stringify(o.captions ?? null)) out.add(s.n);
   });
+  // The names of the two sides belong to the whole video; a change counts on the first shot.
+  if (S.draft.shots.length && sidesDiffer()) out.add(S.draft.shots[0].n);
   return out;
+}
+
+function sidesDiffer() {
+  return JSON.stringify(S.draft.sides ?? null) !== JSON.stringify((S.run.script || {}).sides ?? null);
 }
 
 function scriptPanel(run, busy) {
@@ -3691,6 +3706,16 @@ function scriptPanel(run, busy) {
     return [row, addHere(s.n)];
   }).flat();
   rows.unshift(addHere(0));
+  if (run.sides) {
+    // The two halves' names, on screen for the whole video (script "sides").
+    const sides = S.draft.sides || (S.draft.sides = { left: "", right: "" });
+    const side = (key, label) => h("label", { class: "look-label" }, label,
+      h("input", { type: "text", maxlength: "22", value: sides[key] || "", "aria-label": `${label} side name`,
+        oninput: (e) => { S.draft.sides = { ...S.draft.sides, [key]: e.target.value.toUpperCase() }; e.target.value = S.draft.sides[key]; update(0, "motion_prompt", S.draft.shots[0].motion_prompt, document.getElementById(`srow-${S.draft.shots[0].n}`) || e.target); } }));
+    rows.unshift(h("div", { class: "srow sides-row" }, h("div", { class: "srow-side" }, h("span", { class: "num" }, "Sides")),
+      h("div", { class: "fields" }, h("div", { class: "look-stat" }, side("left", "Left"), side("right", "Right")),
+        h("div", { class: "field-note" }, "The names over the two halves of the picture, from the first frame to the last. Up to 4 words each. Save, then assemble again: nothing is generated."))));
+  }
   const saveBtn = h("button", { class: "btn primary small", disabled: busy || !changed.size, onclick: () => saveScript(run) }, "Save script");
   const discard = h("button", { class: "btn ghost small", disabled: !changed.size,
     onclick: () => { S.draft = structuredClone(run.script); S.saveErrors = null; renderMain(); } }, "Discard");
@@ -3779,7 +3804,8 @@ async function saveScript(run) {
     const a = S.draft.shots.find((s) => s.n === n), b = run.script.shots.find((s) => s.n === n) || {};
     return JSON.stringify(a.stat ?? null) !== JSON.stringify(b.stat ?? null) || (a.label || "") !== (b.label || "")
       || (a.clip_start || 0) !== (b.clip_start || 0) || (a.seconds || 0) !== (b.seconds || 0)
-      || JSON.stringify(a.captions ?? null) !== JSON.stringify(b.captions ?? null);
+      || JSON.stringify(a.captions ?? null) !== JSON.stringify(b.captions ?? null)
+      || (n === S.draft.shots[0].n && sidesDiffer());
   });
   const screen = [...new Set([...differs("app_screen"), ...changed.filter((n) => {
     const a = S.draft.shots.find((s) => s.n === n), b = run.script.shots.find((s) => s.n === n) || {};

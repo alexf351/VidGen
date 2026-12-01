@@ -29,6 +29,7 @@ OPTIONAL_SHOT_KEYS = {"card", "app_screen", "montage",   # card / app screenshot
                       "scene",                             # a name: shots with the same one share a place
                       "speed"}                             # play the clip faster (a longer clip is made)
 CLIP_START_MAX = 15.0
+SIDE_MAX_WORDS, SIDE_MAX_CHARS = 4, 22
 SPEED_RANGE = (1.0, 2.0)
 SHOT_SECONDS = (0.3, 15.0)
 LABEL_MAX_WORDS = 3
@@ -1147,10 +1148,28 @@ def validate_and_normalize(data: dict, style: str, max_animated: int,
         if last.get("caption") != CTA_CAPTION:
             errors.append(f"last shot caption must be {CTA_CAPTION!r}, got {last.get('caption')!r}")
 
+    # "sides": the names of the two halves of the picture, on screen for the whole video.
+    sides = data.get("sides")
+    if rules.get("sides"):
+        if not isinstance(sides, dict) or not all(_is_str(sides.get(k)) and sides[k].strip() for k in ("left", "right")):
+            errors.append('this format compares two sides: add "sides": {"left": "<a name>", "right": "<a name>"} at the top level')
+            sides = None
+        else:
+            for k in ("left", "right"):
+                v = " ".join(sides[k].split())
+                if len(v.split()) > SIDE_MAX_WORDS or len(v) > SIDE_MAX_CHARS:
+                    errors.append(f"sides.{k} must be at most {SIDE_MAX_WORDS} words and {SIDE_MAX_CHARS} characters, got {v!r}")
+            sides = {k: " ".join(sides[k].split()).upper() for k in ("left", "right")}
+    elif sides not in (None, {}):
+        errors.append('this format has no sides, so leave out "sides"')
+        sides = None
+
     if errors:
         raise ValueError("\n".join(f"- {e}" for e in errors))
 
     out = {"characters": characters, "shots": normalized_shots}
+    if sides:
+        out["sides"] = sides
     if song_rule:
         out["song"] = {"style": " ".join(song["style"].split())}
     return out

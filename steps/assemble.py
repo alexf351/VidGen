@@ -999,6 +999,9 @@ def ass_head(asm: dict, font: str, w: int, h: int, stat_face: str | None = None)
         f"Style: Label,{font},{int(asm['label_size'])},{_ass_color(asm['label_text'])},"
         f"{_ass_color(asm['label_text'])},{_ass_color(asm['label_box'])},&H00000000,"
         f"-1,-1,0,0,100,100,1,0,3,{max(6, int(asm['label_size']) // 4)},0,8,40,40,0,1",
+        # The two halves' names (script "sides"): heavy white capitals with a dark edge.
+        f"Style: Sides,{font},{int(asm.get('sides_size', 52))},&H00FFFFFF,&H00FFFFFF,&H00101018,&H64000000,"
+        f"-1,0,0,0,100,100,1,0,1,{int(asm.get('sides_outline', 5))},2,8,20,20,0,1",
         # Progress overlay (shot "stat"): a big number, the rank on a dark see-through card, and
         # a small heading. Upright heavy face, white, with a soft dark edge so it reads on any shot.
         f"Style: StatNum,{stat_face or font},{int(asm.get('stat_size', 190))},&H00FFFFFF,&H00FFFFFF,&H30000000,&H70000000,"
@@ -1052,8 +1055,13 @@ def write_captions(run_dir: Path, build: Path, plan: list[dict], asm: dict) -> t
                 import app_assets
                 ly, size = app_label_place(run_dir, asm, w, h, wide=app_assets.is_wide(str(item["shot"]["app_screen"])))
                 big = f"\\fs{size}\\bord{max(6, size // 4)}"
+            # Top-centred by default; a format may put it elsewhere (label_x, label_anchor: left).
+            lx = int(round(w * float(asm.get("label_x", 0.5))))
+            an = 7 if str(asm.get("label_anchor") or "") == "left" and not big else 8
+            if an == 7 and lx == w // 2:
+                lx = int(round(w * 0.05))
             lines.append(f"Dialogue: 1,{_ass_time(item['start'])},{_ass_time(item['start'] + item['duration'])},"
-                         f"Label,,0,0,0,,{{\\an8\\pos({w // 2},{ly}){big}{box}}}{_ass_escape(wrap + tag + wrap)}")
+                         f"Label,,0,0,0,,{{\\an{an}\\pos({lx},{ly}){big}{box}}}{_ass_escape(wrap + tag + wrap)}")
         lines.extend(stat_events(item, asm, w, h))
         # Timed captions: as written (their own capitals), each fading in and out where it sits.
         for start, end, text, y in timed_caption_events(item):
@@ -1067,9 +1075,30 @@ def write_captions(run_dir: Path, build: Path, plan: list[dict], asm: dict) -> t
             lines.append(f"Dialogue: 0,{_ass_time(start)},{_ass_time(end)},Caption,,0,0,0,,"
                          f"{{\\an5\\pos({w // 2},{cy})\\blur{blur}{pop}}}{_ass_escape(text)}")
             count += 1
+    lines.extend(side_events(run_dir, plan, asm, w, h))
     path = build / "captions.ass"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path, count
+
+
+def side_events(run_dir: Path, plan: list[dict], asm: dict, w: int, h: int) -> list[str]:
+    """The names of the two halves (script "sides"), over the left and the right half of the
+    picture from the first frame to the last, the way a split-screen comparison is labelled."""
+    try:
+        sides = read_json(run_dir / "script.json").get("sides") or {}
+    except (OSError, ValueError):
+        return []
+    if not sides or not plan:
+        return []
+    end = max(float(it["start"]) + float(it["duration"]) for it in plan)
+    y = int(round(h * float(asm.get("sides_y", 0.14))))
+    out = []
+    for key, x in (("left", w // 4), ("right", 3 * w // 4)):
+        text = str(sides.get(key) or "").strip()
+        if text:
+            out.append(f"Dialogue: 2,{_ass_time(0)},{_ass_time(end)},Sides,,0,0,0,,"
+                       f"{{\\an8\\pos({x},{y})}}{_ass_escape(text)}")
+    return out
 
 
 # ------------------------------------------------------------------- mix ----

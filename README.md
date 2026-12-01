@@ -161,6 +161,7 @@ prompt bytes, validation, captions, grade and timing. To make a new format, copy
 | `pixar_revenge` | the same look and cast | almost wordless: a public rejection, she leaves with a richer man, the grind in quick flashes, a time card, the reunion and one comeback line |
 | `pixar_ladder` | the same look and cast | "I can fix that": doubted, he does the work on screen, gets paid, word spreads, every client is bigger than the last |
 | `pixar_steps` | the same look and cast | a 90-110 s film plus tutorial: the rejection, the method shown working, then the hero gives it in numbered steps, one of them Iro |
+| `side_by_side` | a sunny painted street seen straight from the front | no voice: two neighbours side by side in one fixed picture, the time stamp jumping DAY 1 to YEAR 1 while one side fades and the other grows; the two sides are named at the top ([below](#side-by-side-one-street-day-1-to-year-1)) |
 | `two_rooms` | a warm painted cutaway, like a dollhouse seen from the front | no voice at all: two people with the same job in two rooms, one above the other; three long shots, a short line of text every second or two, and a question at the end ([below](#two-rooms-three-shots-no-voice)) |
 
 Every format above except the five `pixar_*` ones and `ps2_skit` can also use the Claude Code engine (below).
@@ -1023,6 +1024,7 @@ the premise fills in; pick "Write my own" to go back to Claude writing it.
 | `pixar_revenge` | `the_fountain`   | she says no at the fountain; two years later his car pulls up beside theirs |
 | `pixar_ladder`  | `the_cafe`       | his cafe is dead; the app he builds for it fills the room                |
 | `pixar_steps`   | `the_cactus`     | four steps to a first client, and the line he used is the last step      |
+| `side_by_side`  | `works_harder`   | two coffee shops; one works harder, one learns AI; day 1 to year 1 |
 | `two_rooms`     | `the_layoff`     | same job, same salary; one scrolls, one learns AI skills; then both are laid off |
 
 After the run is made it is an ordinary run: edit lines, swap app screens, redo shots and
@@ -1785,6 +1787,50 @@ Kling, anything that gives you a file. On the shot card:
 The images and clips steps leave your files alone. When every shot has its picture (or clip), the
 step says so and needs no key at all, and the cost estimate leaves your files out. A shot made
 again by VidGen later counts as paid again.
+
+### Side by Side: one street, DAY 1 to YEAR 1
+
+`side_by_side` is built on a reel that passed 49M views (brandtoons8, "sale focused vs brand
+focused"): two shops side by side in one fixed picture, each named at the top for the whole
+video, and a stamp in the corner that jumps DAY 1, WEEK 2, MONTH 3, YEAR 1. The left one wins
+early and fades; the right one starts slow and grows until it towers over the street. No voice,
+no lines of text beyond the names and the stamp. The street, the people and the story are
+VidGen's own.
+
+```bash
+python main.py new --format side_by_side --ready works_harder   # the script that ships
+```
+
+**Works harder vs learned AI.** Tom (left, navy apron) and Nadia (right, mustard apron) open the
+same small coffee shop. Tom works harder: his hours sign climbs from OPEN 9-5 to OPEN 6AM-11PM
+and he hires help. Nadia learns AI: a laptop with an AI chat on her counter, a tablet taking
+orders, a streak sign that climbs from DAY 1 to 365 DAYS, a robot penguin toy by the laptop.
+By year 1 her shop is a lit three-storey building with a penguin sign on top and Tom sits
+alone outside his.
+
+| Shot | On screen | Stamp |
+| --- | --- | --- |
+| 1 | 5 s (a 7 s clip at 1.25x) | DAY 1 |
+| 2 | 5 s | WEEK 2 |
+| 3 | 5 s | MONTH 3 |
+| 4 | 5 s | YEAR 1 |
+
+**New in the script: `"sides"`.** `{"left": "WORKS HARDER", "right": "LEARNED AI"}` at the top of
+the script names the two halves, in capitals over each half from the first frame to the last (a
+format turns it on with `rules.sides: true`; its look is `sides: {size, y, outline}`). The time
+stamp is each shot's `"label"`, put in the top-left corner by the format's `labels: {x, anchor:
+left}`. Both are edited under **Script and editing** (the names are the **Sides** row at the top)
+and need only the assemble step again.
+
+**Making the pictures in ChatGPT.** The four pictures must be the SAME street. Copy shot 1's
+prompt with **Copy prompt** (it now writes out both people and the style, ready to paste), make
+it, then for shots 2 to 4 attach the Day 1 picture and ask ChatGPT to edit it: "Keep this exact
+picture, same street, same two shops, same people and clothes, same framing. Change only: ..."
+followed by what that shot's prompt changes (the signs' words, the customers, the scaffolding,
+the building at year 1). Upload each with **My picture**.
+
+**What it costs.** Four 7 s clips: 28 seconds, about $3.40 on Seedance 2.0 Fast at 720p. Turn
+**Clip sound** on for the cafe chatter, the order chime and the hammering. Add music in the app.
 
 ### Two Rooms: three shots, no voice
 

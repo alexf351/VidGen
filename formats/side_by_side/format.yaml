@@ -1,0 +1,124 @@
+# Side by Side: two neighbours with the same start, one fixed picture, the time jumping ahead.
+#
+# The shape comes from a reel that passed 49M views (brandtoons8, "sale focused vs brand
+# focused"): two shops side by side, each named at the top for the whole video, and a stamp in
+# the corner that jumps DAY 1 -> WEEK 2 -> MONTH 3 -> YEAR 1. The left one wins early and
+# fades; the right one starts slow and grows until it towers over the street. No words beyond
+# the names and the stamp, and it ends where a loop back to Day 1 reads as a rewatch. Only the
+# structure is taken; the street, the people and the story are VidGen's own.
+#
+# What is different from every other format: the two halves of the picture are named for the
+# whole video (script "sides"), each shot carries its time as a stamp in the top-left corner
+# (shot "label"), and every shot is the same street ("scene": "street"), drawn from the first.
+
+name: side_by_side
+title: Side by Side
+description: 'Two neighbours, the same start, one fixed picture. The time jumps DAY 1, WEEK 2, MONTH 3,
+  YEAR 1 and you watch one side fade and the other grow. No voice; the sides are named at the top.'
+duration_target: about 20 seconds
+aspect: '9:16'
+resolution:
+- 1080
+- 1920
+fps: 30
+clip_seconds: 7                  # for the cost estimate; each clip is made as long as its own shot
+cast: locked
+lengths: [short]
+references:
+- url: https://www.instagram.com/reel/DgII8wvTJPT/
+  note: 'brandtoons8, sale focused vs brand focused: two shops side by side, DAY 1 to YEAR 1'
+beats:
+- day 1, the same start
+- week 2
+- month 3
+- year 1
+style: warm hand-painted 2D digital illustration, soft gouache brush texture with thin dark ink outlines,
+  sunny storybook colours, a street of small shops seen straight from the front like a stage set, flat
+  perspective, open sky across the top third of the picture, gentle film grain, vertical 9:16
+animate_all: true
+max_animated_shots: 6
+sfx: false
+rules:
+  story_shots:
+  - 4
+  - 5
+  vo_words:
+  - 0
+  - 0
+  caption_max_words: 4
+  cta_caption: ''
+  closing_shot: false            # it ends on year 1, with no ad at the end
+  narrator: false
+  long_clips: true
+  labels: true                   # the time stamp in the corner: DAY 1, WEEK 2...
+  label_max_words: 3
+  sides: true                    # the two halves named at the top for the whole video
+  banned_image_prompt:
+    fix: leave the app out of the picture; a small robot penguin toy or a painted penguin sign is as far as it goes
+    patterns:
+    - - \biro\s*ai\b
+      - the app name 'Iro AI'
+    - - \biro\s+app\b
+      - '''Iro app'''
+    - - \bapp('s)?\s+(ui|interface|logo|icon|name|home ?screen|menu|dashboard)\b
+      - app UI
+    - - \buser interface\b
+      - '''user interface'''
+prompt:
+  app_screen_line: '  * "{{PATH}}": {{SHOWS}}'
+  app_screen_unknown: an Iro app screen
+captions:
+  font: Inter SemiBold
+  font_file: assets/fonts/Inter-SemiBold.otf
+  fallback_font: Arial
+  italic: false
+  bold: true
+  size: 64
+  y: 0.5
+  max_words: 4
+  fill: '&H00FFFFFF'
+  outline_color: '&H00101018'
+  outline: 4
+  shadow: 2
+  shadow_color: '&H78000000'
+  blur: 1
+  pop_from: 100
+  pop_ms: 0
+  card_fade_ms: 200
+# The time stamp: small white capitals on a dark box, top left, under the app's own header.
+labels:
+  size: 40
+  y: 0.095
+  x: 0.06
+  anchor: left
+  text: '#FFFFFF'
+  box: '#1B1E2B'
+# The names of the two sides: heavy white capitals with a dark edge, over the sky.
+sides:
+  size: 50
+  y: 0.145
+  outline: 5
+grade:
+  saturation: 1.0
+  colorbalance: ''
+timing:
+  vo_pad_seconds: 0.0
+  min_shot_seconds: 5.0
+  zoom_end: 1.0
+  card_seconds: 1.5
+  app_screen_seconds: 1.5
+  app_screen_zoom_end: 1.04
+  montage_seconds: 0.5
+  montage_zoom_end: 1.12
+app_screens: []
+# The two neighbours. The one on the left grinds; the one on the right learns. Told apart at a
+# glance by the apron colour, which each keeps for the whole video.
+locked_characters:
+- id: tom
+  role: the one who works harder (left)
+  description: Tom, a man in his early forties with short greying brown hair, light olive skin, a stubbly
+    square jaw and a sturdy build
+- id: nadia
+  role: the one who learned AI (right)
+  description: Nadia, a woman in her early thirties with a dark brown bun of hair, warm medium-brown skin,
+    round glasses and a slim build

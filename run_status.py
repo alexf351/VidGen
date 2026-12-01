@@ -363,6 +363,10 @@ def detail(run_dir: Path, config: dict | None) -> dict:
             "stats": (((config or {}).get("format") or {}).get("rules") or {}).get("stats"),
             # {max, max_words} when a silent shot may carry several lines of text, one after another
             "timed_captions": (((config or {}).get("format") or {}).get("rules") or {}).get("timed_captions"),
+            # the look every picture is drawn in (Copy prompt adds it for ChatGPT and the like)
+            "style": str((config or {}).get("style") or ""),
+            # the format names the two halves of the picture (script "sides")
+            "sides": bool((((config or {}).get("format") or {}).get("rules") or {}).get("sides")),
             # what the script editor's clip timing starts from: how long a clip is, how long a
             # silent shot stays up, and a montage shot (steps/assemble.py)
             "timing": {"clip": float(((config or {}).get("fal") or {}).get("video_seconds") or 4),

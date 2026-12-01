@@ -127,6 +127,8 @@ def build(config: dict, script_id: str) -> tuple[dict, dict]:
         shot["characters"] = list(shot.get("characters") or [])
         shots.append(shot)
     script = {"characters": [{"id": c["id"], "description": c["description"]} for c in locked], "shots": shots}
+    if data.get("sides") is not None:              # a side-by-side format names its two halves
+        script["sides"] = data["sides"]
     import steps.script as S
     try:
         script = S.validate_and_normalize(script, style, int(config["max_animated_shots"]), locked,

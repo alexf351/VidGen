@@ -1,0 +1,74 @@
+{
+  "title": "Works harder vs learned AI",
+  "premise": "Two coffee shops side by side, the same start. Tom works harder: longer hours, more staff. Nadia learns AI five minutes a day and lets it run her orders, menus and ads. Day 1 to year 1.",
+  "sides": {
+    "left": "WORKS HARDER",
+    "right": "LEARNED AI"
+  },
+  "shots": [
+    {
+      "characters": [
+        "tom",
+        "nadia"
+      ],
+      "label": "DAY 1",
+      "image_prompt": "a sunny street seen straight from the front, two identical small coffee shops side by side filling the width of the picture and splitting it down the middle, a shared red-tiled roofline a third of the way down with open blue sky above it, each shop with a red and cream striped awning, a big front window and a wooden counter at the front, a chalkboard sign on the pavement beside each door, cobbled pavement in front, bright morning light. Left shop: behind its counter {tom}, in a navy apron over a white t-shirt, quickly handing out cups to a busy line of four customers; its chalkboard reads \"OPEN 9-5\". Right shop: behind its counter {nadia}, in a mustard yellow apron over a white shirt, sitting with an open laptop on the counter, a simple AI chat on its screen, a small black and gold robot penguin toy with a glowing orange chest beside the laptop, one customer waiting; its chalkboard has a small orange flame drawn on it and reads \"DAY 1\". Above each shop an empty wooden sign board. Nobody else on the pavement",
+      "motion_prompt": "The camera does not move at all. A busy, sped-up morning. Left: Tom rushes back and forth behind his counter serving his line, customers step up and walk away happy, a new one joins. Right: Nadia types on her laptop, reads the screen, nods, types again, then looks up and smiles at her one customer, who waits. The signs do not change. Sounds: cafe chatter, a coffee machine hissing, Tom's quick steps, keyboard typing on the right.",
+      "seconds": 5,
+      "speed": 1.25,
+      "scene": "street",
+      "vo_line": "",
+      "speaker": "",
+      "caption": "",
+      "animate": true
+    },
+    {
+      "characters": [
+        "tom",
+        "nadia"
+      ],
+      "label": "WEEK 2",
+      "image_prompt": "a sunny street seen straight from the front, two identical small coffee shops side by side filling the width of the picture and splitting it down the middle, a shared red-tiled roofline a third of the way down with open blue sky above it, each shop with a red and cream striped awning, a big front window and a wooden counter at the front, a chalkboard sign on the pavement beside each door, cobbled pavement in front, bright midday light. Left shop: behind its counter {tom}, in a navy apron over a white t-shirt, sweating and rushing, a young helper in a navy apron beside him, a line of five customers; its chalkboard reads \"OPEN 7-9\". Right shop: behind its counter {nadia}, in a mustard yellow apron over a white shirt, smiling, her laptop open on the counter with an AI chat on its screen, a small black and gold robot penguin toy with a glowing orange chest beside it, a tablet on a stand taking orders, a neat new printed menu in the window, a line of four customers; its chalkboard has a small orange flame drawn on it and reads \"14 DAYS\"; her sign board above now has a small painted penguin on it. Nobody else on the pavement",
+      "motion_prompt": "The camera does not move at all. Sped-up day. Left: Tom and his helper rush, Tom wipes his forehead with his arm and keeps serving. Right: customers tap their orders on the tablet, Nadia glances at her laptop, types, and serves calmly, the line moves quickly. The signs do not change. Sounds: busier cafe chatter, the tablet's soft order chime on the right, a coffee machine hissing on the left.",
+      "seconds": 5,
+      "speed": 1.25,
+      "scene": "street",
+      "vo_line": "",
+      "speaker": "",
+      "caption": "",
+      "animate": true
+    },
+    {
+      "characters": [
+        "tom",
+        "nadia"
+      ],
+      "label": "MONTH 3",
+      "image_prompt": "a sunny street seen straight from the front, two identical small coffee shops side by side filling the width of the picture and splitting it down the middle, a shared red-tiled roofline a third of the way down with open blue sky above it, each shop with a red and cream striped awning, a big front window and a wooden counter at the front, a chalkboard sign on the pavement beside each door, cobbled pavement in front, warm late-afternoon light. Left shop: behind its counter {tom}, in a navy apron over a white t-shirt, tired with dark circles under his eyes, two helpers beside him, only two customers; its chalkboard reads \"OPEN 6AM-11PM\"; a small tear in his awning. Right shop: behind its counter {nadia}, in a mustard yellow apron over a white shirt, her laptop open with an AI chat on its screen, a small black and gold robot penguin toy with a glowing orange chest beside it, the tablet taking orders, a line of eight customers; its chalkboard has a small orange flame drawn on it and reads \"90 DAYS\"; on her roof, wooden scaffolding and a ladder where a second floor is being built into the sky, her sign board with the small painted penguin. Nobody else on the pavement",
+      "motion_prompt": "The camera does not move at all. Sped-up afternoon. Left: Tom yawns, rubs his eyes and leans on his counter, his helpers stand around with little to do. Right: the long line keeps moving, Nadia serves and laughs with a customer, and builders on the scaffolding above her shop lift beams into place. The signs do not change. Sounds: hammering and a saw from the scaffolding, cafe chatter on the right, a quiet tired sigh on the left.",
+      "seconds": 5,
+      "speed": 1.25,
+      "scene": "street",
+      "vo_line": "",
+      "speaker": "",
+      "caption": "",
+      "animate": true
+    },
+    {
+      "characters": [
+        "tom",
+        "nadia"
+      ],
+      "label": "YEAR 1",
+      "image_prompt": "a sunny street seen straight from the front, two identical small coffee shops side by side filling the width of the picture and splitting it down the middle, a shared red-tiled roofline a third of the way down with open blue sky above it, each shop with a red and cream striped awning, a big front window and a wooden counter at the front, a chalkboard sign on the pavement beside each door, cobbled pavement in front, golden dusk light, the sky turning pink. Left shop: the same small shop, its awning faded and torn, {tom}, in a navy apron over a white t-shirt sitting alone on a stool outside his door, slumped, no customers; its chalkboard reads \"OPEN 6AM-11PM\". Right shop: her shop has grown into a three-storey building rising high into the sky above the street, warm light in every window, a big painted penguin sign on its top floor, a crowd of customers at the door, a \"NOW HIRING\" card in the window, behind the counter {nadia}, in a mustard yellow apron over a white shirt, smiling, her laptop open with an AI chat on its screen and a small black and gold robot penguin toy with a glowing orange chest beside it; its chalkboard has a small orange flame drawn on it and reads \"365 DAYS\". Nobody else on the pavement",
+      "motion_prompt": "The camera does not move at all. Left: Tom sits still on his stool, looks over at the crowd next door, then down at his hands, his empty shop dim behind him. Right: the windows of the tall building glow, the crowd moves in and out, Nadia waves at a customer from behind her counter. The signs do not change. Sounds: a lively crowd and music from the right, quiet street sounds and a long sigh on the left.",
+      "seconds": 5,
+      "speed": 1.25,
+      "scene": "street",
+      "vo_line": "",
+      "speaker": "",
+      "caption": "",
+      "animate": true
+    }
+  ]
+}

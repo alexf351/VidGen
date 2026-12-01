@@ -105,6 +105,9 @@ def _rules(raw, where: str) -> dict:
         # A silent shot's clip is made as long as the shot stays on screen (its "seconds", 4 to
         # 15) instead of clip_seconds: for a format told in a few long shots.
         "long_clips": raw.get("long_clips") is True,
+        # Two sides of one picture, each named at the top for the whole video (script "sides":
+        # {"left": ..., "right": ...}): a side-by-side comparison.
+        "sides": raw.get("sides") is True,
     }
     if raw.get("timed_captions"):
         tc = raw["timed_captions"]
@@ -225,6 +228,12 @@ def _overlay(f: dict, where: str) -> dict:
             raise StepError(f"{where}: labels must be a mapping of label settings")
         for key, value in labels.items():
             asm[f"label_{key}"] = value
+    sides = f.get("sides") or {}
+    if sides:
+        if not isinstance(sides, dict):
+            raise StepError(f"{where}: sides must be a mapping of side-label settings")
+        for key, value in sides.items():
+            asm[f"sides_{key}"] = value
     letter = f.get("letter") or {}
     if letter:
         if not isinstance(letter, dict):
