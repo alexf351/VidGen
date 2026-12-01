@@ -29,7 +29,6 @@ from common import ROOT, StepError, read_json, runs_dir, write_json
 DEMO_DIR = ROOT / "assets" / "demos"
 APP_DIR = ROOT / "assets" / "screens"
 FONT_FILE = ROOT / "assets" / "fonts" / "Inter-SemiBold.otf"
-FONT_NAME = "Inter SemiBold"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{2,80}$")
 DEMO_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}\.(mp4|mov|m4v)$")
 VIDEO_EXT = (".mp4", ".mov", ".m4v")
@@ -41,9 +40,7 @@ DEMO_MAX_SECONDS = 30.0
 DEMO_UPLOAD_MAX_SECONDS = 120.0
 HOOK_Y, DEMO_Y, OUTRO_Y = 0.2, 0.72, 0.2    # where the text sits, as a share of the height (the demo's
                                             # lines sit low by default: an app's own words are at the top)
-TEXT_SIZE = 64
-FADE_MS = 120
-RENDER_VERSION = 1
+RENDER_VERSION = 2            # 2: TikTok-native text
 
 
 # ------------------------------------------------------------------ store ----
@@ -124,6 +121,15 @@ def _clean_clip(value, where: str, problems: list[str]) -> str:
     return value
 
 
+def _style(value, where: str, problems: list[str]) -> str:
+    if value in (None, ""):
+        return DEFAULT_STYLE
+    if value not in STYLES:
+        problems.append(f"the text style of {where} must be one of {', '.join(STYLES)}")
+        return DEFAULT_STYLE
+    return value
+
+
 def _num(value, lo: float, hi: float, where: str, problems: list[str], default: float) -> float:
     if value in (None, ""):
         return default
@@ -142,11 +148,13 @@ def clean(data: dict) -> tuple[dict, list[str]]:
     out = {"name": " ".join(str(data.get("name") or "").split())[:80] or "UGC video",
            "persona": str(data.get("persona") or ""),
            "hook": {"clip": _clean_clip(hook.get("clip"), "the hook clip", problems),
-                    "text": _clean_text(hook.get("text"), "the hook text", problems)},
+                    "text": _clean_text(hook.get("text"), "the hook text", problems),
+                    "style": _style(hook.get("style"), "the hook", problems)},
            "demo": {"file": str(demo.get("file") or ""),
                     "start": _num(demo.get("start"), 0, 600, "the demo start", problems, 0.0),
                     "seconds": _num(demo.get("seconds"), 1, DEMO_MAX_SECONDS, "the demo length", problems, DEMO_DEFAULT_SECONDS),
                     "y": _num(demo.get("y"), 0.04, 0.9, "the height of the demo lines", problems, DEMO_Y),
+                    "style": _style(demo.get("style"), "the demo lines", problems),
                     "lines": []},
            "outro": None}
     lines = demo.get("lines") or []
@@ -168,7 +176,8 @@ def clean(data: dict) -> tuple[dict, list[str]]:
         problems.append("the demo lines must come in order of their time")
     if isinstance(outro, dict) and (outro.get("clip") or outro.get("text")):
         out["outro"] = {"clip": _clean_clip(outro.get("clip"), "the second reaction", problems),
-                        "text": _clean_text(outro.get("text"), "the second reaction's text", problems)}
+                        "text": _clean_text(outro.get("text"), "the second reaction's text", problems),
+                        "style": _style(outro.get("style"), "the second reaction", problems)}
     if out["demo"]["file"]:
         try:
             demo_path(out["demo"]["file"])
@@ -319,36 +328,88 @@ def delete_demo(demo_id: str) -> None:
 
 
 # ----------------------------------------------------------------- render ----
+# The text is drawn the way TikTok's own text tool draws it, so it reads as added in the app:
+# TikTok Sans, centred, a few words a line, and in the box styles one rounded box per line,
+# each as wide as its own line, the boxes running into each other. It pops in and out with
+# no fade, the way TikTok shows it.
 
-def _ass_time(t: float) -> str:
-    cs = int(round(max(0.0, t) * 100))
-    return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
+STYLES = {
+    # name: (text colour, box colour or None, outline colour or None, label in the UI)
+    "white":   ((0, 0, 0, 255), (255, 255, 255, 255), None, "White box"),
+    "black":   ((255, 255, 255, 255), (0, 0, 0, 205), None, "Dark box"),
+    "classic": ((255, 255, 255, 255), None, None, "Plain"),
+    "outline": ((255, 255, 255, 255), None, (0, 0, 0, 255), "Outline"),
+}
+DEFAULT_STYLE = "white"
+TT_FONT = ROOT / "assets" / "fonts" / "TikTokSans-SemiBold.ttf"
+TT_SIZE = 56                   # TikTok's own text at its usual size on a 1080-wide video
+TT_LINE = 1.24                 # line height, a share of the size
+TT_WRAP = 0.78                 # the widest a line gets, a share of the width
+TT_PAD_X, TT_PAD_Y = 0.42, 0.16  # the box around a line, shares of the size
 
 
-def _ass_text(text: str) -> str:
-    return text.replace("\\", "\\\\").replace("{", "(").replace("}", ")").replace("\n", "\\N")
+def _font(size: int):
+    from PIL import ImageFont
+    for path in (TT_FONT, FONT_FILE):
+        try:
+            return ImageFont.truetype(str(path), size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
 
 
-def captions(events: list[tuple[float, float, str, float]]) -> str:
-    """An ASS file: each (start, end, text, y) as white heavy text with a dark edge, centred,
-    wrapped inside the frame, fading in and out."""
-    head = [
-        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 0",
-        "ScaledBorderAndShadow: yes", "",
-        "[V4+ Styles]",
-        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
-        "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
-        "MarginR, MarginV, Encoding",
-        f"Style: Text,{FONT_NAME},{TEXT_SIZE},&H00FFFFFF,&H00FFFFFF,&H00101010,&H78000000,-1,0,0,0,100,100,0,0,1,5,2,8,90,90,0,1",
-        # Over the app: white on a dark box, so it reads over the app's own words.
-        f"Style: Box,{FONT_NAME},{TEXT_SIZE - 8},&H00FFFFFF,&H00FFFFFF,&H28000000,&H00000000,-1,0,0,0,100,100,0,0,3,14,0,8,90,90,0,1",
-        "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
-    for start, end, text, y, *style in events:
-        if text and end > start:
-            fade = min(FADE_MS, int((end - start) * 300))
-            head.append(f"Dialogue: 0,{_ass_time(start)},{_ass_time(end)},{style[0] if style else 'Text'},,0,0,0,,"
-                        f"{{\\an8\\pos({W // 2},{int(round(H * y))})\\fad({fade},{fade})}}{_ass_text(text)}")
-    return "\n".join(head) + "\n"
+def _wrap(text: str, font, width: int) -> list[str]:
+    out = []
+    for para in text.split("\n"):
+        words, line = para.split(), ""
+        for w in words:
+            trial = f"{line} {w}".strip()
+            if not line or font.getlength(trial) <= width:
+                line = trial
+            else:
+                out.append(line)
+                line = w
+        out.append(line)
+    return [x for x in out if x.strip()] or [""]
+
+
+def text_image(text: str, style: str = DEFAULT_STYLE, size: int = TT_SIZE):
+    """One piece of text as a transparent picture, drawn like TikTok's text tool."""
+    from PIL import Image, ImageDraw, ImageFilter
+    fg, box, edge, _ = STYLES.get(style, STYLES[DEFAULT_STYLE])
+    font = _font(size)
+    lines = _wrap(text, font, int(W * TT_WRAP))
+    lh = int(round(size * TT_LINE))
+    pad_x, pad_y = int(size * TT_PAD_X), int(size * TT_PAD_Y)
+    widths = [int(font.getlength(l)) for l in lines]
+    margin = 24
+    cw = max(widths) + 2 * pad_x + 2 * margin
+    ch = lh * len(lines) + 2 * pad_y + 2 * margin
+    img = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    if box:
+        # One rounded box per line; neighbouring boxes overlap a little so they run together.
+        mask = Image.new("L", (cw, ch), 0)
+        md = ImageDraw.Draw(mask)
+        r = int(size * 0.3)
+        for i, wl in enumerate(widths):
+            x0 = (cw - wl) // 2 - pad_x
+            y0 = margin + i * lh - (pad_y // 2 if i else 0)
+            y1 = margin + (i + 1) * lh + pad_y + (pad_y // 2 if i + 1 < len(lines) else 0)
+            md.rounded_rectangle((x0, y0, x0 + wl + 2 * pad_x, y1), radius=r, fill=255)
+        fill = Image.new("RGBA", (cw, ch), box)
+        img.paste(fill, (0, 0), mask)
+    elif not edge:
+        # Plain text: TikTok's soft shadow under it.
+        shadow = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shadow)
+        for i, (l, wl) in enumerate(zip(lines, widths)):
+            sd.text(((cw - wl) // 2, margin + pad_y + i * lh + 3), l, font=font, fill=(0, 0, 0, 120))
+        img = Image.alpha_composite(img, shadow.filter(ImageFilter.GaussianBlur(5)))
+    d = ImageDraw.Draw(img)
+    for i, (l, wl) in enumerate(zip(lines, widths)):
+        kw = {"stroke_width": max(2, size // 16), "stroke_fill": edge} if edge else {}
+        d.text(((cw - wl) // 2, margin + pad_y + i * lh + int(size * 0.04)), l, font=font, fill=fg, **kw)
+    return img, margin
 
 
 def _fit(path: Path) -> str:
@@ -387,19 +448,21 @@ def plan(data: dict) -> tuple[list[dict], float]:
     return parts, round(t, 3)
 
 
-def events(data: dict, parts: list[dict]) -> list[tuple[float, float, str, float]]:
+def events(data: dict, parts: list[dict]) -> list[tuple[float, float, str, float, str]]:
+    """Every piece of text: (start, end, text, y as a share of the height, style)."""
     out = []
     by = {p["kind"]: p for p in parts}
     h = by["hook"]
-    out.append((h["at"], h["at"] + h["seconds"], data["hook"]["text"], HOOK_Y))
+    out.append((h["at"], h["at"] + h["seconds"], data["hook"]["text"], HOOK_Y, data["hook"].get("style") or DEFAULT_STYLE))
     d = by["demo"]
     lines = [x for x in data["demo"]["lines"] if x["at"] < d["seconds"]]
     for k, line in enumerate(lines):
         end = lines[k + 1]["at"] if k + 1 < len(lines) else d["seconds"]
-        out.append((d["at"] + line["at"], d["at"] + end, line["text"], float(data["demo"].get("y") or DEMO_Y), "Box"))
+        out.append((d["at"] + line["at"], d["at"] + end, line["text"], float(data["demo"].get("y") or DEMO_Y),
+                    data["demo"].get("style") or DEFAULT_STYLE))
     if "outro" in by:
         o = by["outro"]
-        out.append((o["at"], o["at"] + o["seconds"], data["outro"]["text"], OUTRO_Y))
+        out.append((o["at"], o["at"] + o["seconds"], data["outro"]["text"], OUTRO_Y, data["outro"].get("style") or DEFAULT_STYLE))
     return out
 
 
@@ -418,11 +481,15 @@ def produce(video_id: str, log=print) -> dict:
     parts, total = plan(data)
     build = d / "build"
     build.mkdir(exist_ok=True)
-    (build / "captions.ass").write_text(captions(events(data, parts)), encoding="utf-8")
-    fonts = build / "fonts"
-    fonts.mkdir(exist_ok=True)
-    if FONT_FILE.is_file():
-        shutil.copyfile(FONT_FILE, fonts / FONT_FILE.name)
+    for old in build.glob("text_*.png"):
+        old.unlink()
+    texts = [e for e in events(data, parts) if e[2] and e[1] > e[0]]
+    places = []
+    for k, (start, end, text, y, style) in enumerate(texts):
+        img, margin = text_image(text, style)
+        img.save(build / f"text_{k}.png")
+        # centred across; its first line's box starts at the height asked for
+        places.append((start, end, (W - img.width) // 2, int(round(H * y)) - margin))
     args, chains = [], []
     for k, p in enumerate(parts):
         if p["start"] > 0:
@@ -431,12 +498,18 @@ def produce(video_id: str, log=print) -> dict:
         chains.append(f"[{k}:v]{_fit(p['path'])},fps={FPS},setsar=1,format=yuv420p,"
                       f"tpad=stop_mode=clone:stop_duration=1,trim=0:{p['seconds']:.3f},setpts=PTS-STARTPTS[v{k}]")
     n = len(parts)
+    for k in range(len(texts)):
+        args += ["-i", f"text_{k}.png"]
     args += ["-f", "lavfi", "-t", f"{total:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
-    graph = ";".join(chains) + ";" + "".join(f"[v{k}]" for k in range(n)) + \
-        f"concat=n={n}:v=1:a=0[cut];[cut]ass=captions.ass:fontsdir=fonts,format=yuv420p[v]"
+    graph = ";".join(chains) + ";" + "".join(f"[v{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=0[c0]"
+    for k, (start, end, x, y) in enumerate(places):
+        graph += (f";[c{k}][{n + k}:v]overlay=x={x}:y={y}:enable='between(t,{start:.3f},{end - 0.001:.3f})'"
+                  f"[c{k + 1}]")
+    graph += f";[c{len(places)}]format=yuv420p[v]"
+    audio_in = n + len(texts)
     log(f"[ugc] cutting {n} pieces, {total:.1f} s...")
     part = build / "final.part.mp4"
-    run_ffmpeg([*args, "-filter_complex", graph, "-map", "[v]", "-map", f"{n}:a", "-t", f"{total:.3f}",
+    run_ffmpeg([*args, "-filter_complex", graph, "-map", "[v]", "-map", f"{audio_in}:a", "-t", f"{total:.3f}",
                 "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", part.name], "UGC video", cwd=build)
     part.replace(d / "final.mp4")

@@ -4571,6 +4571,16 @@ function ugPicker(v, slot) {
   return box;
 }
 
+// TikTok's own text looks, as the renderer draws them (ugc.STYLES).
+const UG_STYLES = [["white", "White box"], ["black", "Dark box"], ["classic", "Plain"], ["outline", "Outline"]];
+function ugStylePick(current, onPick, label) {
+  return h("div", { class: "ug-styles", role: "radiogroup", "aria-label": `${label} text style` },
+    UG_STYLES.map(([id, name]) => h("button", { type: "button", role: "radio", "aria-checked": String((current || "white") === id),
+      class: `ug-style ug-style-${id}${(current || "white") === id ? " on" : ""}`, title: name,
+      onclick: (e) => { e.currentTarget.parentNode.querySelectorAll(".ug-style").forEach((b) => { b.classList.toggle("on", b === e.currentTarget); b.setAttribute("aria-checked", String(b === e.currentTarget)); }); onPick(id); } },
+      h("span", { class: "ug-style-sample" }, "Aa"), h("span", {}, name))));
+}
+
 function ugClipCard(v, slot, label) {
   const part = v[slot] || {};
   const text = h("textarea", { rows: 2, maxlength: 120, placeholder: slot === "hook" ? "The hook, e.g. when you find out your coworker does your job in 5 minutes with AI" : "e.g. learning AI is lowkey addictive",
@@ -4585,7 +4595,8 @@ function ugClipCard(v, slot, label) {
     h("div", { class: "ug-part-body" }, preview,
       h("div", { class: "ug-part-fields" },
         h("label", { class: "ct-field" }, h("span", { class: "sec-label" }, "Text over it"), text),
-        h("div", { class: "field-note" }, "Enter starts a new line. Keep it short: it has to read in under 3 seconds."),
+        ugStylePick(part.style, (st) => ugSave(v, { [slot]: { ...(UG.video[slot] || {}), style: st } }), label),
+        h("div", { class: "field-note" }, "Drawn like TikTok's own text tool (TikTok Sans). Enter starts a new line. Keep it short: it has to read in under 3 seconds."),
         h("button", { class: "btn small", type: "button", onclick: () => { UG.pick = slot; renderUgc(v.id); } }, part.clip ? "Change the clip" : "Pick a clip"))),
     UG.pick === slot ? ugPicker(v, slot) : null);
 }
@@ -4633,6 +4644,7 @@ function ugDemoCard(v) {
         h("div", { class: "look-stat" }, num("start", "Start at (s)", 0, Math.floor(chosen.seconds), 0.1, demo.start),
           num("seconds", "Show for (s)", 1, 30, 0.5, demo.seconds), num("y", "Text height (0 top, 1 bottom)", 0.04, 0.9, 0.02, demo.y)),
         h("span", { class: "sec-label" }, "Lines over the demo"), linesBox,
+        ugStylePick(demo.style, (st) => ugSave(v, { demo: { ...UG.video.demo, style: st } }), "Demo lines"),
         h("div", { class: "field-note" }, "Each line comes up at its time (seconds into the demo) and stays until the next."))) : null);
 }
 

@@ -1819,9 +1819,16 @@ kept in `<output>/_volumereel/` (the library allows 30 downloads a minute).
 
 | Piece | How long | Text |
 | --- | --- | --- |
-| Hook reaction | the clip (about 3 s) | white with a dark edge, near the top |
-| Demo | what you set (1 to 30 s) | white on a dark box, low by default |
-| Second reaction | the clip | white with a dark edge, near the top |
+| Hook reaction | the clip (about 3 s) | near the top |
+| Demo | what you set (1 to 30 s) | low by default (its height is yours) |
+| Second reaction | the clip | near the top |
+
+**The text looks added in TikTok.** It is drawn the way TikTok's own text tool draws it:
+TikTok Sans (TikTok's open-licence font, in `assets/fonts/` with its licence), centred, a
+rounded box per line that runs into the next one, popping in and out with no fade. Each piece
+has its own style, the same four the slideshow tool uses: **White box** (black text on white,
+the default), **Dark box**, **Plain** (white with TikTok's soft shadow) and **Outline**. Emoji
+are not drawn; add those in the app.
 
 ### Side by Side: one street, DAY 1 to YEAR 1
 
