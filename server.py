@@ -42,6 +42,7 @@ import stickstory
 import story_series
 import explainer
 import lessons
+import postbridge
 import ugc
 import volumereel
 from common import (KEY_ENV, PROVIDERS, ROOT, STEP_ORDER, StepError, available_app_screens,
@@ -200,6 +201,15 @@ class UgcChange(BaseModel):
     demo: dict | None = None          # {file, start, seconds, y, lines: [{text, at}]}
     outro: dict | None = None         # {clip, text}, or {} to turn the second reaction off
     outro_off: bool = False
+
+
+class PostIn(BaseModel):
+    caption: str = ""
+    accounts: list[int] = Field(default_factory=list)
+    scheduled_at: str | None = None   # ISO 8601 with its time zone; none = now
+    tiktok_draft: bool = True         # to TikTok's drafts, to finish in the app (add a sound)
+    ai_label: bool = False            # the platforms' "AI-generated" labels
+    youtube_title: str = ""
 
 
 class UgcPersona(BaseModel):
@@ -2173,6 +2183,56 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
                 raise
         job = runner.submit("ugc_render", None, {"ugc": video_id}, fn)
         return {**ugc_detail(video_id), "job_id": job.id}
+
+    @app.get("/api/postbridge/accounts")
+    def postbridge_accounts(refresh: bool = False) -> dict:
+        if not postbridge.have_key():
+            return {"has_key": False, "accounts": []}
+        try:
+            return {"has_key": True, "accounts": postbridge.accounts(refresh=refresh)}
+        except StepError as e:
+            raise HTTPException(502, str(e)) from e
+
+    @app.post("/api/ugc/{video_id}/post", status_code=202)
+    def ugc_post(video_id: str, body: PostIn) -> dict:
+        """Upload the finished video to Post Bridge and post it (or schedule it, or send it to
+        TikTok's drafts). The choice is checked first, so a mistake costs no upload."""
+        ugc_or_404(video_id)
+        if ugc_job(video_id) is not None:
+            raise HTTPException(409, "this video is busy; wait for it to finish")
+        st = ugc.state(video_id)
+        video = Path(st["folder"]) / "final.mp4"
+        if not st["made"] or not video.is_file():
+            raise HTTPException(400, "make the video first" if not video.is_file() else "the video changed since it was made: make it again first")
+        choice = body.model_dump()
+        try:
+            postbridge.post_settings(choice, {a["id"]: a for a in postbridge.accounts()})
+        except StepError as e:
+            raise HTTPException(400, str(e)) from e
+
+        def fn(job) -> None:
+            try:
+                post = postbridge.publish(video, choice)
+            except Exception as e:
+                data = ugc.load(video_id); data["post_error"] = str(e)[:500]
+                write_json(Path(st["folder"]) / "meta.json", data)
+                raise
+            data = ugc.load(video_id); data.pop("post_error", None)
+            write_json(Path(st["folder"]) / "meta.json", data)
+            ugc.add_post(video_id, post)
+            print(f"[post] done: {post['status'] or 'sent'}" + (f" ({post['dashboard_url']})" if post.get("dashboard_url") else ""))
+        job = runner.submit("ugc_post", None, {"ugc": video_id}, fn)
+        return {**ugc_detail(video_id), "job_id": job.id}
+
+    @app.get("/api/ugc/{video_id}/posts/{post_id}")
+    def ugc_post_status(video_id: str, post_id: str) -> dict:
+        ugc_or_404(video_id)
+        try:
+            status = postbridge.status(post_id)
+        except StepError as e:
+            raise HTTPException(502, str(e)) from e
+        ugc.set_post_status(video_id, post_id, status)
+        return ugc_detail(video_id)
 
     @app.delete("/api/ugc/{video_id}")
     def ugc_delete(video_id: str) -> dict:

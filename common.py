@@ -18,7 +18,7 @@ LOCAL_CONFIG_PATH = ROOT / "config.local.yaml"
 # API keys: env var name for each `keys:` entry in config.local.yaml.
 KEY_ENV = {"anthropic": "ANTHROPIC_API_KEY", "fal": "FAL_KEY",
            "elevenlabs": "ELEVENLABS_API_KEY", "sume": "SUME_API_KEY",
-           "volumereel": "VOLUMEREEL_API_KEY"}
+           "volumereel": "VOLUMEREEL_API_KEY", "postbridge": "POSTBRIDGE_API_KEY"}
 # Non-secret settings that an environment variable can override (env wins over both files).
 ENV_OVERRIDES = {"VIDGEN_FFMPEG_PATH": ("ffmpeg_path",), "VIDGEN_FFPROBE_PATH": ("ffprobe_path",),
                  "VIDGEN_OUTPUT_DIR": ("output_dir",),

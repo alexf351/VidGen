@@ -1830,6 +1830,29 @@ has its own style, the same four the slideshow tool uses: **White box** (black t
 the default), **Dark box**, **Plain** (white with TikTok's soft shadow) and **Outline**. Emoji
 are not drawn; add those in the app.
 
+### Posting through Post Bridge
+
+A made UGC video can go straight to TikTok, Instagram, YouTube and the rest from its page,
+through [Post Bridge](https://www.post-bridge.com). Put your Post Bridge API key in `.env`:
+
+```
+POSTBRIDGE_API_KEY=...
+```
+
+Under the video, **Post** lists the accounts connected in Post Bridge (one that needs
+reconnecting is greyed out). Tick the accounts, write the caption (up to 2,200 characters, the
+TikTok and Instagram limit), then **Now** or **Schedule** a date and time.
+
+- **TikTok: send to drafts** (on by default) puts it in TikTok's drafts, so you add a sound in
+  the app and post it yourself.
+- **YouTube title**: the caption's first line if you leave it empty (up to 100 characters).
+- **AI-generated label**: off by default; on, it sets TikTok's, YouTube's and Instagram's labels.
+
+Everything is checked before the upload (an empty caption, an account that is not connected, a
+time in the past), so a mistake costs nothing. The page then remembers each post: **Check**
+asks Post Bridge how it went and shows the links once it is live. The ticked accounts and the
+two switches are remembered for the next video.
+
 ### Side by Side: one street, DAY 1 to YEAR 1
 
 `side_by_side` is built on a reel that passed 49M views (brandtoons8, "sale focused vs brand

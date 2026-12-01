@@ -245,7 +245,8 @@ def state(video_id: str, data: dict | None = None) -> dict:
     return {"id": video_id, "name": tidy["name"], "created": data.get("created", ""), "persona": tidy["persona"],
             "hook": tidy["hook"], "demo": tidy["demo"], "outro": tidy["outro"],
             "problems": problems, "missing": missing(tidy), "made": fresh, "stale": has and not fresh,
-            "seconds": made.get("seconds"), "error": data.get("error"), "folder": str(d)}
+            "seconds": made.get("seconds"), "error": data.get("error"), "posts": data.get("posts") or [],
+            "post_error": data.get("post_error"), "folder": str(d)}
 
 
 def all_videos() -> list[dict]:
@@ -522,6 +523,21 @@ def produce(video_id: str, log=print) -> dict:
         write_json(d / "meta.json", raw)
     log(f"[ugc] done: {seconds:.1f} s -> {d / 'final.mp4'}")
     return state(video_id)
+
+
+def add_post(video_id: str, post: dict) -> None:
+    """Remember a post of this video (newest first)."""
+    data = load(video_id)
+    data["posts"] = [post] + [p for p in (data.get("posts") or []) if p.get("id") != post.get("id")][:19]
+    write_json(video_dir(video_id) / "meta.json", data)
+
+
+def set_post_status(video_id: str, post_id: str, status: dict) -> None:
+    data = load(video_id)
+    for p in data.get("posts") or []:
+        if p.get("id") == post_id:
+            p.update({k: status[k] for k in ("status", "results", "dashboard_url") if k in status})
+    write_json(video_dir(video_id) / "meta.json", data)
 
 
 def note_error(video_id: str, error: str | None) -> None:

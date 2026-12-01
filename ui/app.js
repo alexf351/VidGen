@@ -1674,6 +1674,7 @@ function onJobFinished(job) {
   if (job.action.startsWith("story") && location.hash.startsWith("#/stories")) { ST.home = null; route(); }
   if (job.action.startsWith("lesson") && location.hash.startsWith("#/lessons")) { EX.home = null; route(); }
   if (job.action.startsWith("ugc") && location.hash.startsWith("#/ugc")) { UG.home = null; route(); }
+  if (job.action === "ugc_post") toast(job.status === "done" ? "Sent to Post Bridge" : "Posting failed: see the video's page", job.status === "done" ? "ok" : "bad");
 }
 
 let pollTimer = null;
@@ -4185,7 +4186,7 @@ function jobLabel(j) {
     : j.action === "contrast_render" ? "Contrast videos" : j.action === "contrast_write" ? "Contrast scenes"
     : j.action === "story_render" ? `Story video${j.params.episode ? ` · part ${j.params.episode}` : ""}` : j.action === "story_write" ? `Story script${j.params.episode ? ` · part ${j.params.episode}` : ""}`
     : j.action === "lesson_render" ? "Lesson video" : j.action === "lesson_write" ? "Lesson script"
-    : j.action === "ugc_render" ? "UGC video"
+    : j.action === "ugc_render" ? "UGC video" : j.action === "ugc_post" ? "Post to socials"
     : j.action.charAt(0).toUpperCase() + j.action.slice(1);
   return what;
 }
@@ -4455,7 +4456,7 @@ const UG = { home: null, video: null, timer: null, personas: null, demos: null, 
 function ugStop() { if (UG.timer) { clearTimeout(UG.timer); UG.timer = null; } }
 function ugOn(id) { return location.hash === `#/ugc/${encodeURIComponent(id)}`; }
 function ugState(v) {
-  return v.job ? h("span", {}, h("span", { class: "spin" }), " making the video")
+  return v.job ? h("span", {}, h("span", { class: "spin" }), v.job.action === "ugc_post" ? " posting" : " making the video")
     : v.error ? "could not be made"
     : v.made ? `video made · ${Math.round(v.seconds || 0)} seconds`
     : v.stale ? "changed since the video was made"
@@ -4648,6 +4649,95 @@ function ugDemoCard(v) {
         h("div", { class: "field-note" }, "Each line comes up at its time (seconds into the demo) and stays until the next."))) : null);
 }
 
+// ---- posting through Post Bridge
+const UG_PLATFORM = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", facebook: "Facebook", twitter: "X",
+  linkedin: "LinkedIn", threads: "Threads", bluesky: "Bluesky", pinterest: "Pinterest", google_business: "Google" };
+function ugPostPrefs() {
+  try { return JSON.parse(localStorage.getItem("vidgen.post") || "{}"); } catch { return {}; }
+}
+function ugPostPanel(v, busy) {
+  const box = h("section", { class: "ug-post", "aria-label": "Post" }, h("span", { class: "sec-label" }, "Post"));
+  if (!v.made) { box.append(h("div", { class: "muted" }, v.video ? "Make the video again first: it changed." : "Make the video first.")); return box; }
+  const prefs = ugPostPrefs();
+  const f = { accounts: new Set(prefs.accounts || []), caption: "", tiktok_draft: prefs.tiktok_draft !== false, ai_label: !!prefs.ai_label,
+    when: "now", at: "", youtube_title: "" };
+  const body = h("div", { class: "ug-post-body" }, h("span", { class: "muted" }, h("span", { class: "spin" }), " Loading your accounts…"));
+  box.append(body);
+  const draw = (accs) => {
+    const ids = new Set(accs.map((a) => a.id));
+    f.accounts = new Set([...f.accounts].filter((i) => ids.has(i)));
+    const picked = () => accs.filter((a) => f.accounts.has(a.id));
+    const has = (pl) => picked().some((a) => a.platform === pl);
+    const count = h("span", { class: "muted ug-count" });
+    const go = h("button", { class: "btn primary", type: "button", disabled: busy });
+    const extra = h("div", { class: "ug-post-extra" });
+    const refresh = () => {
+      count.textContent = `${f.caption.length} / 2200`;
+      count.classList.toggle("warn", f.caption.length > 2200);
+      go.textContent = f.when === "later" ? "Schedule" : has("tiktok") && f.tiktok_draft && picked().length === 1 ? "Send to TikTok drafts" : "Post";
+      go.disabled = busy || !f.accounts.size || !f.caption.trim() || f.caption.length > 2200 || (f.when === "later" && !f.at);
+      extra.replaceChildren(...[
+        has("tiktok") ? h("label", { class: "ug-check" }, h("input", { type: "checkbox", checked: f.tiktok_draft, onchange: (e) => { f.tiktok_draft = e.target.checked; refresh(); } }),
+          "TikTok: send to drafts (you add the sound in the app and post it)") : null,
+        has("youtube") ? h("label", { class: "ct-field" }, h("span", { class: "sec-label" }, "YouTube title"),
+          h("input", { type: "text", maxlength: 100, value: f.youtube_title, placeholder: "Default: the caption's first line", oninput: (e) => { f.youtube_title = e.target.value; } })) : null,
+        h("label", { class: "ug-check" }, h("input", { type: "checkbox", checked: f.ai_label, onchange: (e) => { f.ai_label = e.target.checked; } }),
+          "Add the platforms' AI-generated label")].filter(Boolean));
+    };
+    const accRows = accs.length ? accs.map((a) => h("label", { class: `ug-acc${a.needs_reconnect ? " off" : ""}`, title: a.needs_reconnect ? "Reconnect this account in Post Bridge" : "" },
+      h("input", { type: "checkbox", checked: f.accounts.has(a.id), disabled: a.needs_reconnect,
+        onchange: (e) => { if (e.target.checked) f.accounts.add(a.id); else f.accounts.delete(a.id); refresh(); } }),
+      h("span", { class: "ug-acc-pl" }, UG_PLATFORM[a.platform] || a.platform), h("span", { class: "ug-acc-name" }, `@${a.username}`),
+      a.needs_reconnect ? h("span", { class: "field-note warn" }, "reconnect") : null))
+      : [h("div", { class: "muted" }, "No accounts connected in Post Bridge yet.")];
+    const caption = h("textarea", { rows: 4, maxlength: 2400, placeholder: "The caption. Hashtags at the end.", "aria-label": "Caption",
+      oninput: (e) => { f.caption = e.target.value; refresh(); } });
+    const at = h("input", { type: "datetime-local", "aria-label": "When to post", hidden: true, oninput: (e) => { f.at = e.target.value; refresh(); } });
+    const when = h("div", { class: "ug-styles", role: "radiogroup", "aria-label": "When" },
+      [["now", "Now"], ["later", "Schedule"]].map(([id, name]) => h("button", { type: "button", role: "radio", class: `chip${f.when === id ? " on" : ""}`,
+        "aria-checked": String(f.when === id), onclick: (e) => {
+          f.when = id; at.hidden = id !== "later";
+          e.currentTarget.parentNode.querySelectorAll(".chip").forEach((b) => { b.classList.toggle("on", b === e.currentTarget); b.setAttribute("aria-checked", String(b === e.currentTarget)); });
+          refresh(); } }, name)));
+    go.onclick = async () => {
+      const list = picked().map((a) => `${UG_PLATFORM[a.platform] || a.platform} @${a.username}`);
+      const draftOnly = has("tiktok") && f.tiktok_draft;
+      let whenIso = null;
+      if (f.when === "later") { const t = new Date(f.at); if (isNaN(t)) { toast("Pick a date and time", "bad"); return; } whenIso = t.toISOString(); }
+      if (!await confirmDialog({ title: f.when === "later" ? "Schedule this video?" : "Post this video?",
+        text: `${list.join(", ")}.${draftOnly ? " TikTok gets it as a draft to finish in the app." : ""}${whenIso ? ` Going out ${new Date(f.at).toLocaleString()}.` : picked().some((a) => a.platform !== "tiktok" || !f.tiktok_draft) ? " It goes public right away." : ""}`,
+        ok: f.when === "later" ? "Schedule" : "Post" })) return;
+      try { localStorage.setItem("vidgen.post", JSON.stringify({ accounts: [...f.accounts], tiktok_draft: f.tiktok_draft, ai_label: f.ai_label })); } catch {}
+      go.disabled = true;
+      try {
+        await api("POST", `/api/ugc/${encodeURIComponent(v.id)}/post`, { caption: f.caption.trim(), accounts: [...f.accounts], scheduled_at: whenIso,
+          tiktok_draft: f.tiktok_draft, ai_label: f.ai_label, youtube_title: f.youtube_title.trim() });
+        toast("Uploading to Post Bridge…"); refreshJobs(); renderUgc(v.id);
+      } catch (e) { toast(e.message, "bad"); go.disabled = false; }
+    };
+    body.replaceChildren(h("div", { class: "ug-accs" }, accRows), h("label", { class: "ct-field" }, h("span", { class: "sec-label" }, "Caption"), caption), count,
+      when, at, extra, h("div", { class: "ct-actions" }, go));
+    refresh();
+  };
+  (UG.accounts ? Promise.resolve(UG.accounts) : api("GET", "/api/postbridge/accounts").then((r) => { UG.accounts = r; return r; }))
+    .then((r) => {
+      if (!r.has_key) { body.replaceChildren(h("div", { class: "muted" }, "Add your Post Bridge key to .env:  POSTBRIDGE_API_KEY=...  then restart VidGen.")); return; }
+      draw(r.accounts);
+    }).catch((e) => body.replaceChildren(h("div", { class: "notice bad" }, e.message)));
+  const posts = v.posts || [];
+  if (v.post_error) box.append(h("div", { class: "field-note warn" }, `Last post failed: ${v.post_error}`));
+  if (posts.length) box.append(h("div", { class: "ug-posts" }, h("span", { class: "sec-label" }, "Sent"), posts.map((p) =>
+    h("div", { class: "ug-sent" },
+      h("span", {}, (p.accounts || []).map((a) => `${UG_PLATFORM[a.platform] || a.platform} @${a.username}`).join(", ")),
+      h("span", { class: "muted" }, `${p.tiktok_draft ? "TikTok draft · " : ""}${p.status || "sent"}${p.scheduled_at ? ` · ${new Date(p.scheduled_at).toLocaleString()}` : ""}`),
+      (p.results || []).filter((r) => r.url).map((r) => h("a", { href: r.url, target: "_blank", rel: "noopener" }, "Open")),
+      (p.results || []).filter((r) => r.error).map((r) => h("span", { class: "field-note warn" }, String(r.error))),
+      h("span", { class: "ug-sent-actions" },
+        p.dashboard_url ? h("a", { href: p.dashboard_url, target: "_blank", rel: "noopener", class: "link-btn" }, "Post Bridge") : null,
+        h("button", { class: "link-btn", type: "button", onclick: async () => { try { UG.video = await api("GET", `/api/ugc/${encodeURIComponent(v.id)}/posts/${encodeURIComponent(p.id)}`); renderUgc(v.id); } catch (e) { toast(e.message, "bad"); } } }, "Check"))))));
+  return box;
+}
+
 function ugDrawStatus() {
   const v = UG.video; const box = $("#ug-status"); if (!v || !box) return;
   box.replaceChildren(...[h("span", { class: "muted" }, ugState(v)),
@@ -4706,7 +4796,8 @@ async function renderUgc(id) {
           v.video ? h("a", { class: "btn", href: v.video.split("?")[0], download: `${v.name.replace(/[^\w -]+/g, "").trim() || "ugc"}.mp4` }, icon("download", 14), " Download") : null),
         v.stale ? h("div", { class: "field-note warn" }, "You changed it since this video was made: make it again to see the change.") : null,
         v.error ? h("div", { class: "field-note warn" }, v.error) : null,
-        h("div", { class: "field-note" }, "Silent on purpose: add the music in TikTok or Instagram. Making it costs nothing.")))));
+        h("div", { class: "field-note" }, "Silent on purpose: add the music in TikTok or Instagram. Making it costs nothing."),
+        ugPostPanel(v, busy)))));
   ugDrawStatus();
   if (busy) UG.timer = setTimeout(() => { if (ugOn(id)) renderUgc(id); }, 2500);
 }
