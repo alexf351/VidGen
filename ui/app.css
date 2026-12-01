@@ -1488,3 +1488,29 @@ input[type=text], input[type=number], input[type=search], select, textarea { bor
 .ug-posts { display: flex; flex-direction: column; gap: 8px; }
 .ug-sent { display: flex; flex-direction: column; gap: 2px; font-size: 13px; padding: 8px; border-radius: 8px; background: var(--panel-2); }
 .ug-sent-actions { display: flex; gap: 12px; }
+/* the UGC timeline */
+.ug-tl { display: flex; flex-direction: column; gap: 10px; }
+.ug-tl-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; align-items: stretch; }
+.ug-tl-piece { flex: 0 0 112px; display: flex; flex-direction: column; gap: 4px; border-radius: 10px; padding: 4px;
+  border: 2px solid transparent; background: var(--panel-2); }
+.ug-tl-piece.on { border-color: var(--accent); }
+.ug-tl-pick { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: none; color: var(--text);
+  cursor: pointer; text-align: left; font: inherit; }
+.ug-tl-pick:focus-visible { outline: none; box-shadow: var(--ring); border-radius: 8px; }
+.ug-tl-pick img, .ug-tl-pick video, .ug-tl-blank { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 7px; background: #000;
+  display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 22px; pointer-events: none; }
+.ug-tl-blank { background: var(--panel); border: 1px dashed var(--line-2); }
+.ug-tl-piece.reaction .ug-tl-pick img { outline: 2px solid var(--accent-bg); }
+.ug-tl-meta { font-size: 12px; color: var(--muted); }
+.ug-tl-meta b { color: var(--text); font-weight: 600; }
+.ug-tl-text { font-size: 11.5px; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ug-tl-tools { display: flex; justify-content: space-between; }
+.ug-tl-tools .icon-btn { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; padding: 0; }
+.ug-tl-tools .icon-btn:disabled { opacity: .35; cursor: default; }
+.ug-tl-tools .flip { display: inline-flex; transform: scaleX(-1); }
+.ug-tl-add { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; justify-content: center; padding: 0 4px; }
+.ug-demos.small { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); max-height: 260px; overflow-y: auto; }
+.ug-player { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.ug-part { display: flex; flex-direction: column; gap: 14px; }
+.ug-line-text { min-height: 38px; resize: vertical; }

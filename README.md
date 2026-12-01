@@ -1805,27 +1805,29 @@ keys:
 It is sent only in the Authorization header. Every clip a video uses is downloaded once and
 kept in `<output>/_volumereel/` (the library allows 30 downloads a minute).
 
-**Making one.**
-1. Pick **your persona** once (the face your account uses). Every new video starts with her;
-   one video can switch to another in its Persona menu (its clips are then picked again).
-2. **Hook reaction**: *Pick a clip*, filter by emotion (Shock, Laugh, Confused...), hover a clip
-   to play it, click to use it. Write the hook over it (Enter starts a new line).
-3. **Demo**: pick one of your demo videos, or one of the app screen recordings in
-   `assets/screens/`. *Add a demo video* uploads your own into `assets/demos/` (not committed).
-   Set where it starts, how long it shows, how high its lines sit, and the lines themselves.
-4. **Second reaction** (optional): same picker, its own line.
-5. **Make the video**, then **Download**. It is 1080x1920 with a silent sound track: add music
-   in TikTok or Instagram.
+**Making one.** A video is a **timeline** of pieces, as many as you like (up to 16, 90 s in
+all), in any order: **reactions** (a VolumeReel clip of your persona) and **app clips** (a
+stretch of one of your demo videos or app recordings). A new video starts with a reaction then
+an app clip; mix several app clips between the reactions to cut a demo out of your recordings.
 
-| Piece | How long | Text |
-| --- | --- | --- |
-| Hook reaction | the clip (about 3 s) | near the top |
-| Demo | what you set (1 to 30 s) | low by default (its height is yours) |
-| Second reaction | the clip | near the top |
+1. Pick **your persona** once. Every new video starts with her; one video can switch to another
+   in its Persona menu (its reactions are then picked again; the app clips stay).
+2. In the **Timeline**, click a piece to open it. **+ App clip** and **+ Reaction** add a piece
+   after the open one; the arrows move a piece earlier or later; the cross removes it.
+3. A **reaction**: pick it (filter by emotion, hover to play, click to use). A reaction plays
+   whole unless you set **Show for**.
+4. An **app clip**: pick the demo video, then **Start at** and **Show for** (or play it and press
+   **Start here**). *Add a demo video* uploads your own into `assets/demos/` (not committed).
+5. Every piece has its own **text**: lines that come up at their time (seconds into the piece),
+   a style and a height.
+6. **Make the video**, then **Download** or **Post**. It is 1080x1920 with a silent sound track.
+
+Videos made before the timeline open as the same three pieces (hook, demo, second reaction).
 
 **The text looks added in TikTok.** It is drawn the way TikTok's own text tool draws it:
-TikTok Sans (TikTok's open-licence font, in `assets/fonts/` with its licence), centred, a
-rounded box per line that runs into the next one, popping in and out with no fade. Each piece
+TikTok Sans SemiBold (TikTok's open-licence font, in `assets/fonts/` with its licence) at the
+size TikTok uses, centred, one tight rounded box per line, the boxes flush, curving inwards
+where a line steps in, popping in and out with no fade. Each piece
 has its own style, the same four the slideshow tool uses: **White box** (black text on white,
 the default), **Dark box**, **Plain** (white with TikTok's soft shadow) and **Outline**. Emoji
 are not drawn; add those in the app.

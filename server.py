@@ -197,10 +197,9 @@ class UgcNew(BaseModel):
 class UgcChange(BaseModel):
     name: str | None = None
     persona: str | None = None        # another face for this video (its clips are then picked again)
-    hook: dict | None = None          # {clip, text}
-    demo: dict | None = None          # {file, start, seconds, y, lines: [{text, at}]}
-    outro: dict | None = None         # {clip, text}, or {} to turn the second reaction off
-    outro_off: bool = False
+    # the pieces in order: {"type": "reaction", "clip", ...} or {"type": "demo", "file", ...}, each
+    # with start, seconds, lines [{text, at}], style and y
+    timeline: list | None = None
 
 
 class PostIn(BaseModel):
@@ -2157,9 +2156,7 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
         ugc_or_404(video_id)
         if ugc_job(video_id) is not None:
             raise HTTPException(409, "this video is being made; wait for it to finish")
-        changes = {k: v for k, v in body.model_dump().items() if v is not None and k != "outro_off"}
-        if body.outro_off:
-            changes["outro"] = None
+        changes = {k: v for k, v in body.model_dump().items() if v is not None}
         try:
             ugc.update(video_id, changes)
         except StepError as e:

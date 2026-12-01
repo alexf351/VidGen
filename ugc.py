@@ -1,13 +1,16 @@
 """UGC videos: a real-looking reaction hook, then the app, made without a model.
 
-A UGC video here is three pieces cut together at 1080x1920:
+A UGC video is a timeline of pieces cut together at 1080x1920, in any order and as many as you
+like (up to 16):
 
-  1. the hook: a short reaction clip of one AI persona from VolumeReel (volumereel.py),
-     with a line of text over it ("when you realise your coworker does your job in 5 minutes");
-  2. the demo: one of your Iro demo videos (assets/demos/, or an app screen recording from
-     assets/screens/), from a start point, for a few seconds, with lines of text that come up
-     one after another;
-  3. optionally a second reaction of the same persona with its own line.
+  - a reaction: a short clip of one AI persona from VolumeReel (volumereel.py), usually first,
+    as the hook ("when you realise your coworker does your job in 5 minutes"), and often again
+    at the end;
+  - a demo clip: a stretch of one of your Iro demo videos (assets/demos/, or an app screen
+    recording from assets/screens/), from a start point for a few seconds. Several in a row mix
+    app clips into one demo.
+
+Every piece can be trimmed and carries its own lines of text, which come up one after another.
 
 Nothing is generated: the clips are downloaded once and cached, the text is burned in with
 ffmpeg, and the video comes out with a silent sound track, ready for music in the app you post
@@ -34,13 +37,15 @@ DEMO_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}\.(mp4|mov|m4v)$")
 VIDEO_EXT = (".mp4", ".mov", ".m4v")
 W, H, FPS = 1080, 1920, 30
 TEXT_MAX = 120               # characters in one line of text
-LINES_MAX = 8                # lines over the demo
-DEMO_DEFAULT_SECONDS = 8.0
-DEMO_MAX_SECONDS = 30.0
+LINES_MAX = 8                # lines over one piece
+PIECES_MAX = 16              # pieces in one video
+PIECE_MAX_SECONDS = 30.0
+DEMO_DEFAULT_SECONDS = 4.0
+TOTAL_MAX_SECONDS = 90.0
 DEMO_UPLOAD_MAX_SECONDS = 120.0
-HOOK_Y, DEMO_Y, OUTRO_Y = 0.2, 0.72, 0.2    # where the text sits, as a share of the height (the demo's
-                                            # lines sit low by default: an app's own words are at the top)
-RENDER_VERSION = 2            # 2: TikTok-native text
+REACTION_Y, DEMO_Y = 0.2, 0.72    # where the text sits, as a share of the height: high over a face,
+                                  # low over the app (its own words are at the top)
+RENDER_VERSION = 3            # 2: TikTok-native text; 3: the timeline
 
 
 # ------------------------------------------------------------------ store ----
@@ -92,11 +97,33 @@ def new(name: str = "", persona: str = "") -> dict:
     d.mkdir(parents=True, exist_ok=False)
     data = {"id": vid, "name": " ".join((name or "").split())[:80] or "UGC video", "created": stamp,
             "persona": persona or settings()["persona"],
-            "hook": {"clip": "", "text": ""},
-            "demo": {"file": "", "start": 0.0, "seconds": DEMO_DEFAULT_SECONDS, "y": DEMO_Y, "lines": []},
-            "outro": None}
+            # a hook reaction then a demo clip to start from; add, move and remove pieces freely
+            "timeline": [blank("reaction"), blank("demo")]}
     write_json(d / "meta.json", data)
     return data
+
+
+def blank(kind: str) -> dict:
+    """A new piece of the timeline: a reaction (a VolumeReel clip) or a demo clip."""
+    if kind == "reaction":
+        return {"type": "reaction", "clip": "", "start": 0.0, "seconds": None, "lines": [], "style": DEFAULT_STYLE, "y": REACTION_Y}
+    return {"type": "demo", "file": "", "start": 0.0, "seconds": DEMO_DEFAULT_SECONDS, "lines": [], "style": DEFAULT_STYLE, "y": DEMO_Y}
+
+
+def timeline_of(data: dict) -> list:
+    """The video's pieces in order. A video made before the timeline (a hook, one demo and maybe a
+    second reaction) is read as the same three pieces."""
+    if isinstance(data.get("timeline"), list):
+        return data["timeline"]
+    out = []
+    hook, demo, outro = data.get("hook") or {}, data.get("demo") or {}, data.get("outro")
+    out.append({**blank("reaction"), "clip": hook.get("clip") or "", "style": hook.get("style") or DEFAULT_STYLE,
+                "lines": [{"text": hook["text"], "at": 0}] if hook.get("text") else []})
+    out.append({**blank("demo"), **{k: demo[k] for k in ("file", "start", "seconds", "lines", "style", "y") if k in demo}})
+    if isinstance(outro, dict):
+        out.append({**blank("reaction"), "clip": outro.get("clip") or "", "style": outro.get("style") or DEFAULT_STYLE,
+                    "lines": [{"text": outro["text"], "at": 0}] if outro.get("text") else []})
+    return out
 
 
 def _clean_text(value, where: str, problems: list[str]) -> str:
@@ -142,65 +169,74 @@ def _num(value, lo: float, hi: float, where: str, problems: list[str], default: 
 def clean(data: dict) -> tuple[dict, list[str]]:
     """The video's settings tidied, and what is wrong with them (empty = ready to make)."""
     problems: list[str] = []
-    hook = data.get("hook") or {}
-    demo = data.get("demo") or {}
-    outro = data.get("outro")
-    out = {"name": " ".join(str(data.get("name") or "").split())[:80] or "UGC video",
-           "persona": str(data.get("persona") or ""),
-           "hook": {"clip": _clean_clip(hook.get("clip"), "the hook clip", problems),
-                    "text": _clean_text(hook.get("text"), "the hook text", problems),
-                    "style": _style(hook.get("style"), "the hook", problems)},
-           "demo": {"file": str(demo.get("file") or ""),
-                    "start": _num(demo.get("start"), 0, 600, "the demo start", problems, 0.0),
-                    "seconds": _num(demo.get("seconds"), 1, DEMO_MAX_SECONDS, "the demo length", problems, DEMO_DEFAULT_SECONDS),
-                    "y": _num(demo.get("y"), 0.04, 0.9, "the height of the demo lines", problems, DEMO_Y),
-                    "style": _style(demo.get("style"), "the demo lines", problems),
-                    "lines": []},
-           "outro": None}
-    lines = demo.get("lines") or []
-    if not isinstance(lines, list):
-        problems.append("the demo lines must be a list")
-        lines = []
-    if len(lines) > LINES_MAX:
-        problems.append(f"at most {LINES_MAX} lines over the demo")
-    for k, line in enumerate(lines[:LINES_MAX]):
-        if not isinstance(line, dict):
-            problems.append(f"demo line {k + 1} must have a text and a time")
+    raw = timeline_of(data)
+    if not isinstance(raw, list):
+        problems.append("the timeline must be a list of pieces")
+        raw = []
+    if len(raw) > PIECES_MAX:
+        problems.append(f"at most {PIECES_MAX} pieces in a video")
+    pieces = []
+    for k, p in enumerate(raw[:PIECES_MAX]):
+        where = f"piece {k + 1}"
+        if not isinstance(p, dict) or p.get("type") not in ("reaction", "demo"):
+            problems.append(f"{where} must be a reaction or a demo clip")
             continue
-        text = _clean_text(line.get("text"), f"demo line {k + 1}", problems)
-        at = _num(line.get("at"), 0, DEMO_MAX_SECONDS, f"demo line {k + 1}'s time", problems, 0.0)
-        if text:
-            out["demo"]["lines"].append({"text": text, "at": at})
-    ats = [x["at"] for x in out["demo"]["lines"]]
-    if ats != sorted(ats):
-        problems.append("the demo lines must come in order of their time")
-    if isinstance(outro, dict) and (outro.get("clip") or outro.get("text")):
-        out["outro"] = {"clip": _clean_clip(outro.get("clip"), "the second reaction", problems),
-                        "text": _clean_text(outro.get("text"), "the second reaction's text", problems),
-                        "style": _style(outro.get("style"), "the second reaction", problems)}
-    if out["demo"]["file"]:
-        try:
-            demo_path(out["demo"]["file"])
-        except StepError as e:
-            problems.append(str(e))
+        kind = p["type"]
+        piece = {"type": kind}
+        if kind == "reaction":
+            piece["clip"] = _clean_clip(p.get("clip"), f"{where}'s reaction", problems)
+        else:
+            piece["file"] = str(p.get("file") or "")
+            if piece["file"]:
+                try:
+                    demo_path(piece["file"])
+                except StepError as e:
+                    problems.append(f"{where}: {e}")
+        piece["start"] = _num(p.get("start"), 0, 600, f"{where}'s start", problems, 0.0)
+        default = None if kind == "reaction" else DEMO_DEFAULT_SECONDS
+        piece["seconds"] = _num(p.get("seconds"), 0.3, PIECE_MAX_SECONDS, f"{where}'s length", problems, default)
+        piece["style"] = _style(p.get("style"), where, problems)
+        piece["y"] = _num(p.get("y"), 0.04, 0.9, f"{where}'s text height", problems, REACTION_Y if kind == "reaction" else DEMO_Y)
+        lines = p.get("lines") or []
+        if not isinstance(lines, list):
+            problems.append(f"{where}'s lines must be a list")
+            lines = []
+        if len(lines) > LINES_MAX:
+            problems.append(f"at most {LINES_MAX} lines on {where}")
+        piece["lines"] = []
+        for j, line in enumerate(lines[:LINES_MAX]):
+            if not isinstance(line, dict):
+                problems.append(f"{where}, line {j + 1} must have a text and a time")
+                continue
+            text = _clean_text(line.get("text"), f"{where}, line {j + 1}", problems)
+            at = _num(line.get("at"), 0, PIECE_MAX_SECONDS, f"{where}, line {j + 1}'s time", problems, 0.0)
+            if text:
+                piece["lines"].append({"text": text, "at": at})
+        ats = [x["at"] for x in piece["lines"]]
+        if ats != sorted(ats):
+            problems.append(f"the lines on {where} must come in order of their time")
+        pieces.append(piece)
+    out = {"name": " ".join(str(data.get("name") or "").split())[:80] or "UGC video",
+           "persona": str(data.get("persona") or ""), "timeline": pieces}
     return out, problems
 
 
 def update(video_id: str, changes: dict) -> dict:
     data = load(video_id)
-    merged = {**data, **{k: v for k, v in changes.items() if k in ("name", "persona", "hook", "demo", "outro")}}
+    merged = {**data, "timeline": timeline_of(data), **{k: v for k, v in changes.items() if k in ("name", "persona", "timeline")}}
     if "persona" in changes and changes["persona"] != data.get("persona"):
-        # The clips belong to the old face: pick them again.
+        # The reactions belong to the old face: pick them again.
         import volumereel
         if changes["persona"] and not volumereel.PERSONA_RE.match(str(changes["persona"])):
             raise StepError(f"{changes['persona']!r} is not a persona name")
-        merged["hook"] = {**(merged.get("hook") or {}), "clip": ""}
-        if merged.get("outro"):
-            merged["outro"] = {**merged["outro"], "clip": ""}
+        merged["timeline"] = [{**p, "clip": ""} if isinstance(p, dict) and p.get("type") == "reaction" else p
+                              for p in merged["timeline"]]
     tidy, problems = clean(merged)
     hard = [p for p in problems if "must" in p or "is not" in p or "keep it" in p or "at most" in p]
     if hard:
         raise StepError("; ".join(hard))
+    for old in ("hook", "demo", "outro"):
+        data.pop(old, None)
     data.update(tidy)
     write_json(video_dir(video_id) / "meta.json", data)
     return data
@@ -213,22 +249,24 @@ def delete(video_id: str) -> None:
 def missing(data: dict) -> list[str]:
     """What still has to be picked before the video can be made."""
     out = []
-    if not data["hook"]["clip"]:
-        out.append("pick the hook reaction")
-    if not data["demo"]["file"]:
-        out.append("pick a demo video")
-    if data.get("outro") is not None and not data["outro"]["clip"]:
-        out.append("pick the second reaction, or turn it off")
+    if not data["timeline"]:
+        out.append("add a piece")
+    for k, p in enumerate(data["timeline"]):
+        if p["type"] == "reaction" and not p["clip"]:
+            out.append(f"pick the reaction for piece {k + 1}")
+        elif p["type"] == "demo" and not p["file"]:
+            out.append(f"pick the demo clip for piece {k + 1}")
     return out
 
 
 def _key(data: dict) -> str:
-    keep = {k: data.get(k) for k in ("hook", "demo", "outro")}
-    try:
-        keep["demo_mtime"] = int(demo_path(data["demo"]["file"]).stat().st_mtime) if data["demo"]["file"] else 0
-    except StepError:
-        keep["demo_mtime"] = 0
-    keep["v"] = RENDER_VERSION
+    keep = {"timeline": data.get("timeline"), "v": RENDER_VERSION, "mtimes": []}
+    for p in data.get("timeline") or []:
+        if p.get("type") == "demo" and p.get("file"):
+            try:
+                keep["mtimes"].append(int(demo_path(p["file"]).stat().st_mtime))
+            except StepError:
+                keep["mtimes"].append(0)
     return hashlib.sha1(json.dumps(keep, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -243,8 +281,7 @@ def state(video_id: str, data: dict | None = None) -> dict:
     has = (d / "final.mp4").is_file()
     fresh = has and made.get("key") == _key(tidy)
     return {"id": video_id, "name": tidy["name"], "created": data.get("created", ""), "persona": tidy["persona"],
-            "hook": tidy["hook"], "demo": tidy["demo"], "outro": tidy["outro"],
-            "problems": problems, "missing": missing(tidy), "made": fresh, "stale": has and not fresh,
+            "timeline": tidy["timeline"], "problems": problems, "missing": missing(tidy), "made": fresh, "stale": has and not fresh,
             "seconds": made.get("seconds"), "error": data.get("error"), "posts": data.get("posts") or [],
             "post_error": data.get("post_error"), "folder": str(d)}
 
@@ -343,10 +380,11 @@ STYLES = {
 }
 DEFAULT_STYLE = "white"
 TT_FONT = ROOT / "assets" / "fonts" / "TikTokSans-SemiBold.ttf"
-TT_SIZE = 56                   # TikTok's own text at its usual size on a 1080-wide video
-TT_LINE = 1.24                 # line height, a share of the size
-TT_WRAP = 0.78                 # the widest a line gets, a share of the width
-TT_PAD_X, TT_PAD_Y = 0.42, 0.16  # the box around a line, shares of the size
+TT_SIZE = 58                   # measured off TikTok's own text on a 1080-wide video
+TT_LINE = 1.25                 # each line's box is this tall (share of the size); the boxes touch
+TT_WRAP = 0.80                 # the widest a line of text gets, a share of the width
+TT_PAD_X = 0.24                # the box beyond the text on each side, share of the size
+TT_RADIUS = 0.2                # its rounded corners, share of the size
 
 
 def _font(size: int):
@@ -374,42 +412,79 @@ def _wrap(text: str, font, width: int) -> list[str]:
     return [x for x in out if x.strip()] or [""]
 
 
+def _boxes_mask(widths: list[int], cw: int, top: int, lh: int, pad_x: int, r: int):
+    """TikTok's box behind the text: one box per line, the boxes touching, each line's corners
+    rounded where they stand free and curving inwards where a narrower line meets a wider one."""
+    from PIL import Image, ImageChops, ImageDraw
+    mask = Image.new("L", (cw, top * 2 + lh * len(widths)), 0)
+    d = ImageDraw.Draw(mask)
+    boxes = [((cw - w) // 2 - pad_x, top + i * lh, (cw + w) // 2 + pad_x, top + (i + 1) * lh) for i, w in enumerate(widths)]
+    n = len(boxes)
+    for i, (x0, y0, x1, y1) in enumerate(boxes):
+        # a corner is round where nothing as wide continues beyond it
+        above = boxes[i - 1] if i else None
+        below = boxes[i + 1] if i + 1 < n else None
+        tl = not above or above[0] > x0
+        tr = not above or above[2] < x1
+        bl = not below or below[0] > x0
+        br = not below or below[2] < x1
+        d.rounded_rectangle((x0, y0, x1 - 1, y1 - 1), radius=r, fill=255, corners=(tl, tr, br, bl))
+    fillets = Image.new("L", mask.size, 0)
+    fd = ImageDraw.Draw(fillets)
+    for i in range(n - 1):
+        ax0, _, ax1, y = boxes[i]
+        bx0, _, bx1, _ = boxes[i + 1]
+        for side in (0, 1):
+            a_edge, b_edge = (ax0, bx0) if side == 0 else (ax1, bx1)
+            step = abs(a_edge - b_edge)
+            if step < 1:
+                continue
+            f = min(r, step)
+            upper_wider = (a_edge < b_edge) if side == 0 else (a_edge > b_edge)
+            edge = b_edge if upper_wider else a_edge             # the narrower line's edge
+            sgn = -1 if side == 0 else 1                         # the fillet sits outside it
+            ys = (y, y + f) if upper_wider else (y - f, y)
+            xs = (edge - f, edge) if sgn < 0 else (edge, edge + f)
+            piece = Image.new("L", mask.size, 0)
+            pd = ImageDraw.Draw(piece)
+            pd.rectangle((xs[0], ys[0], xs[1] - 1, ys[1] - 1), fill=255)
+            cx = edge + sgn * f
+            cy = ys[1] if upper_wider else ys[0]
+            pd.ellipse((cx - f, cy - f, cx + f, cy + f), fill=0)
+            fillets = ImageChops.lighter(fillets, piece)
+    return ImageChops.lighter(mask, fillets)
+
+
 def text_image(text: str, style: str = DEFAULT_STYLE, size: int = TT_SIZE):
-    """One piece of text as a transparent picture, drawn like TikTok's text tool."""
+    """One piece of text as a transparent picture, drawn like TikTok's text tool. Returns the
+    picture and its margin (the empty border round the box)."""
     from PIL import Image, ImageDraw, ImageFilter
     fg, box, edge, _ = STYLES.get(style, STYLES[DEFAULT_STYLE])
     font = _font(size)
     lines = _wrap(text, font, int(W * TT_WRAP))
     lh = int(round(size * TT_LINE))
-    pad_x, pad_y = int(size * TT_PAD_X), int(size * TT_PAD_Y)
-    widths = [int(font.getlength(l)) for l in lines]
+    pad_x, r = int(round(size * TT_PAD_X)), int(round(size * TT_RADIUS))
+    widths = [int(round(font.getlength(l))) for l in lines]
     margin = 24
     cw = max(widths) + 2 * pad_x + 2 * margin
-    ch = lh * len(lines) + 2 * pad_y + 2 * margin
+    ch = lh * len(lines) + 2 * margin
     img = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    asc, desc = font.getmetrics()
+    # the text sits in the middle of its line's box
+    base = (lh - (asc + desc)) // 2
     if box:
-        # One rounded box per line; neighbouring boxes overlap a little so they run together.
-        mask = Image.new("L", (cw, ch), 0)
-        md = ImageDraw.Draw(mask)
-        r = int(size * 0.3)
-        for i, wl in enumerate(widths):
-            x0 = (cw - wl) // 2 - pad_x
-            y0 = margin + i * lh - (pad_y // 2 if i else 0)
-            y1 = margin + (i + 1) * lh + pad_y + (pad_y // 2 if i + 1 < len(lines) else 0)
-            md.rounded_rectangle((x0, y0, x0 + wl + 2 * pad_x, y1), radius=r, fill=255)
-        fill = Image.new("RGBA", (cw, ch), box)
-        img.paste(fill, (0, 0), mask)
+        img.paste(Image.new("RGBA", (cw, ch), box), (0, 0), _boxes_mask(widths, cw, margin, lh, pad_x, r))
     elif not edge:
         # Plain text: TikTok's soft shadow under it.
         shadow = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
         sd = ImageDraw.Draw(shadow)
         for i, (l, wl) in enumerate(zip(lines, widths)):
-            sd.text(((cw - wl) // 2, margin + pad_y + i * lh + 3), l, font=font, fill=(0, 0, 0, 120))
+            sd.text(((cw - wl) // 2, margin + i * lh + base + 3), l, font=font, fill=(0, 0, 0, 120))
         img = Image.alpha_composite(img, shadow.filter(ImageFilter.GaussianBlur(5)))
     d = ImageDraw.Draw(img)
     for i, (l, wl) in enumerate(zip(lines, widths)):
         kw = {"stroke_width": max(2, size // 16), "stroke_fill": edge} if edge else {}
-        d.text(((cw - wl) // 2, margin + pad_y + i * lh + int(size * 0.04)), l, font=font, fill=fg, **kw)
+        d.text(((cw - wl) // 2, margin + i * lh + base), l, font=font, fill=fg, **kw)
     return img, margin
 
 
@@ -428,42 +503,37 @@ def _fit(path: Path) -> str:
 
 
 def plan(data: dict) -> tuple[list[dict], float]:
-    """The pieces in order, each {kind, path, start, seconds, at}, and the total length."""
+    """The pieces in order, each {kind, path, start, seconds, at, lines, style, y}, and the total
+    length. A reaction plays whole unless it is trimmed; a piece never runs past its clip."""
     import volumereel
     from media import probe_duration
     parts = []
-    hook = volumereel.clip(data["hook"]["clip"])
-    parts.append({"kind": "hook", "path": hook, "start": 0.0, "seconds": round(probe_duration(hook), 3)})
-    demo = demo_path(data["demo"]["file"])
-    length = probe_duration(demo)
-    start = min(float(data["demo"]["start"]), max(0.0, length - 0.5))
-    parts.append({"kind": "demo", "path": demo, "start": start,
-                  "seconds": round(max(0.5, min(float(data["demo"]["seconds"]), length - start)), 3)})
-    if data.get("outro"):
-        outro = volumereel.clip(data["outro"]["clip"])
-        parts.append({"kind": "outro", "path": outro, "start": 0.0, "seconds": round(probe_duration(outro), 3)})
+    for p in data["timeline"]:
+        path = volumereel.clip(p["clip"]) if p["type"] == "reaction" else demo_path(p["file"])
+        length = probe_duration(path)
+        start = min(float(p["start"]), max(0.0, length - 0.3))
+        want = float(p["seconds"]) if p["seconds"] else length - start
+        parts.append({"kind": p["type"], "path": path, "start": round(start, 3),
+                      "seconds": round(max(0.3, min(want, length - start)), 3),
+                      "lines": p["lines"], "style": p["style"], "y": p["y"]})
     t = 0.0
     for p in parts:
         p["at"] = round(t, 3)
         t += p["seconds"]
+    if t > TOTAL_MAX_SECONDS:
+        raise StepError(f"the video would be {t:.0f} seconds; keep it under {TOTAL_MAX_SECONDS:.0f}")
     return parts, round(t, 3)
 
 
 def events(data: dict, parts: list[dict]) -> list[tuple[float, float, str, float, str]]:
-    """Every piece of text: (start, end, text, y as a share of the height, style)."""
+    """Every piece of text: (start, end, text, y as a share of the height, style). A line stays
+    until the next line of its piece, or to the piece's end."""
     out = []
-    by = {p["kind"]: p for p in parts}
-    h = by["hook"]
-    out.append((h["at"], h["at"] + h["seconds"], data["hook"]["text"], HOOK_Y, data["hook"].get("style") or DEFAULT_STYLE))
-    d = by["demo"]
-    lines = [x for x in data["demo"]["lines"] if x["at"] < d["seconds"]]
-    for k, line in enumerate(lines):
-        end = lines[k + 1]["at"] if k + 1 < len(lines) else d["seconds"]
-        out.append((d["at"] + line["at"], d["at"] + end, line["text"], float(data["demo"].get("y") or DEMO_Y),
-                    data["demo"].get("style") or DEFAULT_STYLE))
-    if "outro" in by:
-        o = by["outro"]
-        out.append((o["at"], o["at"] + o["seconds"], data["outro"]["text"], OUTRO_Y, data["outro"].get("style") or DEFAULT_STYLE))
+    for p in parts:
+        lines = [x for x in p["lines"] if x["at"] < p["seconds"]]
+        for k, line in enumerate(lines):
+            end = lines[k + 1]["at"] if k + 1 < len(lines) else p["seconds"]
+            out.append((p["at"] + line["at"], p["at"] + end, line["text"], float(p["y"]), p["style"]))
     return out
 
 
