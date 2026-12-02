@@ -29,7 +29,7 @@ import subprocess
 from functools import lru_cache
 from pathlib import Path
 
-from common import StepError
+from common import AUDIO_RATE, KEYFRAME_ARGS, StepError
 from contrast import (GOLD, _font, _halo, _iro_source, back_out, clamp, lerp, mix, smooth, span)
 
 W, H, FPS = 1080, 1920, 30
@@ -1392,9 +1392,9 @@ def render(raw: dict, out: Path, timing: dict | None = None, audio: Path | None 
     if audio and Path(audio).is_file():
         cmd += ["-i", str(audio)]
     else:
-        cmd += ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"]
-    cmd += ["-t", f"{total / FPS:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-movflags", "+faststart", str(part)]
+        cmd += ["-f", "lavfi", "-i", f"anullsrc=channel_layout=stereo:sample_rate={AUDIO_RATE}"]
+    cmd += ["-t", f"{total / FPS:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", *KEYFRAME_ARGS,
+            "-c:a", "aac", "-b:a", "128k", "-ar", AUDIO_RATE, "-movflags", "+faststart", str(part)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
 
     def one(k: int) -> bytes:

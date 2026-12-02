@@ -30,7 +30,7 @@ import threading
 from functools import lru_cache
 from pathlib import Path
 
-from common import ROOT, StepError
+from common import AUDIO_RATE, KEYFRAME_ARGS, ROOT, StepError
 
 W, H, FPS = 1080, 1920, 30
 SECONDS = 10.0
@@ -686,9 +686,9 @@ def render(scene: dict, out: Path, end_tag: str = "SEARCH IRO AI", on_frame=None
     part = out.with_name(out.stem + ".part.mp4")
     cmd = [media.tool_path("ffmpeg"), "-y", "-loglevel", "error",
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-           "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-           "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
-           "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(part)]
+           "-f", "lavfi", "-i", f"anullsrc=channel_layout=stereo:sample_rate={AUDIO_RATE}",
+           "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", *KEYFRAME_ARGS,
+           "-c:a", "aac", "-b:a", "96k", "-ar", AUDIO_RATE, "-movflags", "+faststart", str(part)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         with media._alive(proc):

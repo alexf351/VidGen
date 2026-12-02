@@ -27,7 +27,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from common import ROOT, StepError, read_json, runs_dir, write_json
+from common import AUDIO_RATE, KEYFRAME_ARGS, ROOT, StepError, read_json, runs_dir, write_json
 
 DEMO_DIR = ROOT / "assets" / "demos"
 APP_DIR = ROOT / "assets" / "screens"
@@ -571,7 +571,7 @@ def produce(video_id: str, log=print) -> dict:
     n = len(parts)
     for k in range(len(texts)):
         args += ["-i", f"text_{k}.png"]
-    args += ["-f", "lavfi", "-t", f"{total:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
+    args += ["-f", "lavfi", "-t", f"{total:.3f}", "-i", f"anullsrc=r={AUDIO_RATE}:cl=stereo"]
     graph = ";".join(chains) + ";" + "".join(f"[v{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=0[c0]"
     for k, (start, end, x, y) in enumerate(places):
         graph += (f";[c{k}][{n + k}:v]overlay=x={x}:y={y}:enable='between(t,{start:.3f},{end - 0.001:.3f})'"
@@ -581,8 +581,8 @@ def produce(video_id: str, log=print) -> dict:
     log(f"[ugc] cutting {n} pieces, {total:.1f} s...")
     part = build / "final.part.mp4"
     run_ffmpeg([*args, "-filter_complex", graph, "-map", "[v]", "-map", f"{audio_in}:a", "-t", f"{total:.3f}",
-                "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", part.name], "UGC video", cwd=build)
+                "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", *KEYFRAME_ARGS,
+                "-c:a", "aac", "-b:a", "128k", "-ar", AUDIO_RATE, "-movflags", "+faststart", part.name], "UGC video", cwd=build)
     part.replace(d / "final.mp4")
     run_ffmpeg(["-ss", f"{min(0.6, total / 2):.2f}", "-i", "final.mp4", "-frames:v", "1", "-update", "1",
                 "-q:v", "3", "cover.jpg"], "cover", cwd=d)

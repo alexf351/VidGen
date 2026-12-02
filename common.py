@@ -30,6 +30,13 @@ TOOLS = {"ffmpeg": "ffmpeg", "ffprobe": "ffprobe"}
 # Pipeline order. Every step module exposes run(run_dir, config).
 STEP_ORDER = ["script", "images", "video", "voice", "assemble"]
 
+# How every finished video is written, for the platforms that re-encode it (Instagram, TikTok,
+# YouTube): a full picture (keyframe) every 2 seconds, and the sound at 48 kHz, the rate those
+# apps use. Without a set interval ffmpeg spaces keyframes up to ~8 s apart, and the apps'
+# second encode comes out softer on movement.
+KEYFRAME_ARGS = ["-force_key_frames", "expr:gte(t,n_forced*2)"]
+AUDIO_RATE = "48000"
+
 
 class StepError(Exception):
     """A step failed in a way the user needs to see, without a traceback."""

@@ -40,7 +40,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from common import KEY_ENV, ROOT, TOOLS, StepError, read_json, read_premise, write_json
+from common import AUDIO_RATE, KEY_ENV, KEYFRAME_ARGS, ROOT, TOOLS, StepError, read_json, read_premise, write_json
 
 CODE_STEPS = ["story", "scenes", "voice", "render"]
 ENGINES = ("ai", "claude_code")
@@ -919,8 +919,8 @@ def run_render(run_dir: Path, config: dict) -> None:
         if rc != 0 or not out.is_file():
             raise StepError(f"render.cjs failed (exit {rc}); see the log above")
         write_json(ws / "out" / "render.json", sig)
-    captioned = add_captions(run_dir, config, out)
-    shutil.copyfile(captioned or out, run_dir / "final.mp4")
+    captioned = add_captions(run_dir, config, out) or finish_for_platforms(out)
+    shutil.copyfile(captioned, run_dir / "final.mp4")
     print(f"[render] saved {run_dir / 'final.mp4'}")
 
 
@@ -1014,10 +1014,22 @@ def add_captions(run_dir: Path, config: dict, video: Path) -> Path | None:
     look = "" if style == caption_styles.FORMAT else f", {caption_styles.title(style)} style"
     print(f"[render] burning {len(events)} captions{look}...")
     run_ffmpeg(["-i", "rendered.mp4", "-vf", f"ass=captions.ass{fonts},format=yuv420p",
-                "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-                "-c:a", "copy", "captioned.mp4"], "captions", cwd=build)
+                "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", *KEYFRAME_ARGS,
+                "-c:a", "aac", "-b:a", "192k", "-ar", AUDIO_RATE, "captioned.mp4"], "captions", cwd=build)
     (build / "rendered.mp4").unlink(missing_ok=True)
     return build / "captioned.mp4"
+
+
+def finish_for_platforms(video: Path) -> Path:
+    """A video with no captions to burn, written once more the way every finished video is (a
+    keyframe every 2 seconds, sound at 48 kHz), next to it as finished.mp4. The renderers
+    write their own files; this makes them match what the other pipelines hand to the apps."""
+    from media import has_audio_stream, run_ffmpeg
+    out = video.with_name("finished.mp4")
+    sound = ["-c:a", "aac", "-b:a", "192k", "-ar", AUDIO_RATE] if has_audio_stream(video) else ["-an"]
+    run_ffmpeg(["-i", video.name, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+                *KEYFRAME_ARGS, *sound, "-movflags", "+faststart", out.name], "finish", cwd=video.parent)
+    return out
 
 
 STEP_FUNCS = {"story": run_story, "scenes": run_scenes, "voice": run_voice, "render": run_render}

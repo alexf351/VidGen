@@ -11,7 +11,7 @@ import subprocess
 from pathlib import Path
 
 import phone_texts
-from common import ROOT, StepError, read_json, read_script, write_json
+from common import AUDIO_RATE, KEYFRAME_ARGS, ROOT, StepError, read_json, read_script, write_json
 from media import ffmpeg_version, has_audio_stream, probe_duration, require_ffmpeg, run_ffmpeg
 from steps.images import shot_path
 from steps.video import video_path
@@ -1229,7 +1229,7 @@ def burn_captions(build: Path, cut: Path, total: float, asm: dict) -> Path:
     tint = f"colorbalance={cb}," if cb else ""
     run_ffmpeg(["-i", cut.name, "-vf", f"ass=captions.ass{fonts},eq=saturation={sat:.3f},{tint}format=yuv420p",
                 "-an", "-t", f"{total:.3f}", "-r", str(fps), "-s", f"{w}x{h}",
-                "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", out.name],
+                "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", *KEYFRAME_ARGS, out.name],
                "final mix (captions and picture)", cwd=build, on_progress=_encode_watch("final mix", total))
     return out
 
@@ -1255,7 +1255,7 @@ def join_main(build: Path, picture: Path, sound: Path, total: float) -> Path:
     copied, not encoded again."""
     out = build / "main.mp4"
     run_ffmpeg(["-i", picture.name, "-i", sound.name, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-                "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", "-t", f"{total:.3f}",
+                "-c:a", "aac", "-b:a", "192k", "-ar", AUDIO_RATE, "-ac", "2", "-t", f"{total:.3f}",
                 "-movflags", "+faststart", out.name], "final mix (joining picture and sound)", cwd=build)
     return out
 
@@ -1288,18 +1288,18 @@ def append_outro(build: Path, main: Path, config: dict) -> Path:
     audio_in = ["-i", str(src)]
     if not has_audio_stream(src):
         # anullsrc is endless: bound it to the outro's length or the concat never finishes.
-        audio_in = ["-i", str(src), "-f", "lavfi", "-t", f"{outro_len:.3f}", "-i", "anullsrc=r=44100:cl=stereo"]
+        audio_in = ["-i", str(src), "-f", "lavfi", "-t", f"{outro_len:.3f}", "-i", f"anullsrc=r={AUDIO_RATE}:cl=stereo"]
     out = build / "with_outro.mp4"
     vf = f"[1:v]{_fill_filter(w, h)},fps={fps},setsar=1,format=yuv420p,trim=0:{outro_len:.3f}[ov]"
     outro_audio = "[2:a]" if len(audio_in) > 2 else "[1:a]"
     print(f"[assemble] outro: adding {outro} ({outro_len:.1f}s); the whole video is encoded once more")
     run_ffmpeg(["-i", str(main), *audio_in, "-filter_complex",
-                f"{vf};{outro_audio}aresample=44100,aformat=channel_layouts=stereo,"
+                f"{vf};{outro_audio}aresample={AUDIO_RATE},aformat=channel_layouts=stereo,"
                 f"atrim=0:{outro_len:.3f}[oa];"
                 f"[0:v][0:a][ov][oa]concat=n=2:v=1:a=1[v][a]",
                 "-map", "[v]", "-map", "[a]", "-r", str(fps),
-                "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-movflags", "+faststart", str(out)],
+                "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", *KEYFRAME_ARGS,
+                "-c:a", "aac", "-b:a", "192k", "-ar", AUDIO_RATE, "-movflags", "+faststart", str(out)],
                "outro", cwd=build, on_progress=_encode_watch("outro", probe_duration(main) + outro_len))
     print(f"  outro: appended {outro}")
     return out

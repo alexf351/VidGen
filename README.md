@@ -7,6 +7,11 @@ own without redoing the others.
 **Status:** all five steps are built. `python main.py new "<premise>"` runs script, images,
 video, voice and assemble in order and leaves `runs/<run_id>/final.mp4`.
 
+Every finished video (every format, the code renders, UGC videos, stories and lessons) is
+written for the apps that compress it again: H.264 with a keyframe every 2 seconds, sound at
+48 kHz, and the index at the front of the file (`KEYFRAME_ARGS` and `AUDIO_RATE` in
+`common.py`). Instagram and TikTok keep it sharper that way, mostly on movement.
+
 ## Setup
 
 Requires Python 3.11+ and ffmpeg (with libass, which every common build has).
