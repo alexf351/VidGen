@@ -1,0 +1,172 @@
+# Open World Heist: a daytime heist played as gameplay footage from a sunny open-world crime game.
+#
+# The shape comes from Fastlane's "Open World Heist" format: a masked crew walks up to a bank in
+# blazing sunshine, goes through the doors, opens the vault, and the prize they came for is the
+# product. The look is a modern open-world crime game on purpose (a pastel beach city, a
+# third-person camera behind the crew); the crew, the city's names and every word are VidGen's
+# own, and no real game's logo, title, HUD or characters are drawn.
+#
+# Like the PS2 skit, nobody narrates: the crew say every line on camera (through their masks),
+# so every shot is a clip and it is best with clip sound on.
+
+name: open_world_heist
+title: Open World Heist
+description: 'Gameplay footage from a sunny open-world crime game: a masked crew pulls a daytime heist and
+  the prize in the vault is Iro.'
+duration_target: about 22-30 seconds
+aspect: '9:16'
+resolution:
+- 1080
+- 1920
+fps: 30
+clip_seconds: 4
+cast: locked                   # the crew is fixed, so the same three come back in every heist
+references:
+- url: https://www.usefastlane.ai
+  note: 'Fastlane, Open World Heist: a masked crew, a sunny city, a daytime bank job, the product is the prize'
+beats:
+- 'the mission title: the crew walks up to the bank'
+- through the doors
+- the vault opens
+- the leader ignores the gold
+- the prize is a phone
+- the crew can't believe it
+- the getaway
+- the button line
+- Search Iro AI
+style: gameplay screenshot from a modern AAA open-world crime video game, third-person game camera, a sunny
+  tropical beach city with pastel art deco buildings, palm trees and neon signs, blazing midday sunlight
+  with warm orange and teal tones, crisp game-engine rendering with realistic materials, a little bloom and
+  heat haze, no HUD, no on-screen text, vertical 9:16
+# Every line is said on camera, so every shot is a clip.
+animate_all: true
+max_animated_shots: 12
+rules:
+  story_shots:
+  - 8
+  - 12
+  vo_words:
+  - 30
+  - 70
+  caption_max_words: 2
+  cta_caption: SEARCH IRO AI
+  narrator: false
+  silent_run_max: 2
+  dialogue_lines_min: 5
+  labels: true                   # the mission title on the first shot: THE BIG SCORE
+  label_max_words: 4
+  app_screens:
+    max: 1
+    hint: when the leader holds up the prize
+  banned_image_prompt:
+    fix: show the back of the phone with the screen glow on their face
+    patterns:
+    - - \biro\s*ai\b
+      - the app name 'Iro AI'
+    - - \biro\s+app\b
+      - '''Iro app'''
+    - - \bapp('s)?\s+(ui|interface|screen|logo|icon|name|home ?screen|menu|dashboard)\b
+      - app UI
+    - - \buser interface\b
+      - '''user interface'''
+    - - \bui\b
+      - '''UI'''
+    - - \blogos?\b
+      - a logo
+    - - \b(?:grand theft auto|gta|rockstar|vice city|los santos|liberty city)\b
+      - a real game's name
+    - - \bscreen\s+(shows|showing|displays|displaying|reads|reading)\b
+      - what a screen shows
+  banned_vo_line:
+    fix: rewrite it the way a person says it out loud
+    patterns:
+    - - \b(?:grand theft auto|gta|rockstar|vice city|los santos|liberty city)\b
+      - a real game's name
+    - - —
+      - an em dash
+    - - ;
+      - a semicolon
+    - - \bnot just\b.*\bbut\b
+      - '"not just X but Y"'
+    - - \bit['’]?s not (?:about )?\w+[^.]*?, it['’]?s\b
+      - '"it''s not X, it''s Y"'
+    - - here['’]?s the thing|let that sink in|read the (?:tiny|fine) print|the truth is|in today['’]?s|buckle
+        up|imagine this|it['’]?s worth noting|at the end of the day|whether you['’]?re a
+      - filler
+    - - \b(?:spoiler|plot twist)\s*:|here['’]?s where it gets interesting|the best part\?
+      - fake suspense
+    - - \b(?:delve|unlock|unleash|harness|leverage|seamless|robust|cutting[- ]edge|game[- ]?changer|revolutionary|transformative|landscape|realm|tapestry|elevate|empower|supercharge|deep
+        dive|next level|dive in)\b
+      - an AI word
+    - - \b(?:panic button|goldmine|secret sauce)\b
+      - a metaphor punchline
+prompt:
+  app_screen_line: '  * "{{PATH}}": {{SHOWS}}'
+  app_screen_unknown: an Iro app screen
+# Game subtitles: white with a dark edge, low on the screen, a few words at a time.
+captions:
+  font: Inter SemiBold
+  font_file: assets/fonts/Inter-SemiBold.otf
+  fallback_font: Arial
+  italic: false
+  bold: true
+  size: 62
+  y: 0.80
+  max_words: 4
+  fill: '&H00FFFFFF'
+  outline_color: '&H00101010'
+  outline: 4
+  blur: 0
+  pop_from: 100
+  pop_ms: 0
+  card_fade_ms: 200
+# The mission title: warm gold on a dark band near the top, like a mission starting.
+labels:
+  size: 58
+  y: 0.12
+  text: '#F4C542'
+  box: '#0B0B10'
+grade:
+  saturation: 1.08
+  colorbalance: ''
+timing:
+  vo_pad_seconds: 0.12
+  min_shot_seconds: 1.0
+  zoom_end: 1.06
+  card_seconds: 1.5
+  app_screen_seconds: 1.6
+  app_screen_zoom_end: 1.04
+  montage_seconds: 0.5
+  montage_zoom_end: 1.12
+app_screens:
+- path: assets/screens/learn.jpg
+  shows: the learning path map with the next lesson card and a START button (a first lesson)
+- path: assets/screens/lesson.jpg
+  shows: 'a lesson in progress: Iro asks the learner to match AI tools to what they do best'
+- path: assets/screens/progress.jpg
+  shows: 'the progress screen: Gold II rank, XP bar and the six-skill operator build'
+- path: assets/screens/create.jpg
+  shows: the create screen for building a custom learning path on any topic
+# The crew. The masks and outfits ARE who they are, so each one always dresses the same.
+locked_characters:
+- id: ghost
+  role: the leader, calm, says the least
+  description: Ghost, a tall lean man in his thirties
+  outfit: a plain white full-face mask with dark eye holes, a white tracksuit and white sneakers
+  voice_style: a calm, low American man in his thirties, unbothered, speaks in short flat sentences
+  image_path: ''
+- id: roxy
+  role: the one who wanted the gold
+  description: Roxy, a woman in her late twenties with a dark brown ponytail, tanned skin and an athletic
+    build
+  outfit: a black bandana tied over her nose and mouth, a red crop top, high-waisted denim shorts, black
+    gloves and brown work boots
+  voice_style: a fast, sharp young American woman, impatient and sarcastic
+  image_path: ''
+- id: dez
+  role: the getaway driver
+  description: Dez, a broad heavy-set man in his thirties with dark brown skin and a shaved head
+  outfit: a black ski mask rolled up to show his face, a loud palm-print short-sleeve shirt, gold chain
+    and dark sunglasses
+  voice_style: a deep, relaxed American man in his thirties, amused by everything
+  image_path: ''

@@ -1,0 +1,110 @@
+{
+  "title": "The brain helmet",
+  "premise": "Gus's boss wants him to learn AI by Monday. Doc builds a helmet that downloads AI straight into his skull, and it blows up on his head. Annoyed, Doc tosses him the thing he actually uses.",
+  "shots": [
+    {
+      "characters": [
+        "gus"
+      ],
+      "image_prompt": "close shot, the garage lab: a workbench along the back wall covered in beakers and tools, a big swirling green portal on the left wall, a rusty robot arm and coiled cables on the floor, a single bulb hanging from the ceiling, a closed garage door on the right. {gus}, wearing a mustard yellow t-shirt, blue jeans and white sneakers, on the right by the garage door, bursting in, eyes huge, both hands up in panic",
+      "motion_prompt": "He bursts in and waves both hands, his voice cracking. Quick push in. Sounds: the side door banging open, the portal humming. Classic adult cartoon voice acting, the mouth moving with the line.",
+      "vo_line": "Doc! My boss says learn AI by Monday!",
+      "speaker": "gus",
+      "scene": "lab",
+      "animate": true
+    },
+    {
+      "characters": [
+        "doc"
+      ],
+      "image_prompt": "close shot, the garage lab: a workbench along the back wall covered in beakers and tools, a big swirling green portal on the left wall, a rusty robot arm and coiled cables on the floor, a single bulb hanging from the ceiling, a closed garage door on the right. {doc}, wearing a stained white lab coat over a light blue sweater, brown trousers and a pocket full of pens, on the left at the workbench, not looking up, welding a smoking machine",
+      "motion_prompt": "He keeps welding without looking up, then rolls his eyes. Slow push in. Sounds: welding sparks fizzing. Classic adult cartoon voice acting, the mouth moving with the line.",
+      "vo_line": "Your boss is a single-celled organism.",
+      "speaker": "doc",
+      "scene": "lab",
+      "animate": true
+    },
+    {
+      "characters": [
+        "doc"
+      ],
+      "image_prompt": "low angle close shot, the garage lab: a workbench along the back wall covered in beakers and tools, a big swirling green portal on the left wall, a rusty robot arm and coiled cables on the floor, a single bulb hanging from the ceiling, a closed garage door on the right. {doc}, wearing a stained white lab coat over a light blue sweater, brown trousers and a pocket full of pens, on the left by the portal, holding up a dented metal helmet covered in wires and blinking lights, grinning",
+      "motion_prompt": "He lifts the helmet high, sparks dripping off the wires, and grins wildly. Slow push in. Sounds: the helmet buzzing, the portal humming. Classic adult cartoon voice acting, the mouth moving with the line.",
+      "vo_line": "Put this on. It downloads AI into your skull.",
+      "speaker": "doc",
+      "scene": "lab",
+      "animate": true
+    },
+    {
+      "characters": [
+        "gus"
+      ],
+      "image_prompt": "close shot, the garage lab: a workbench along the back wall covered in beakers and tools, a big swirling green portal on the left wall, a rusty robot arm and coiled cables on the floor, a single bulb hanging from the ceiling, a closed garage door on the right. {gus}, wearing a mustard yellow t-shirt, blue jeans and white sneakers, on the right, now wearing the dented metal helmet covered in wires, sweating, smoke curling up from the helmet",
+      "motion_prompt": "He trembles, eyes darting up at the smoking helmet, sweat flying off his forehead. Slow push in. Sounds: the helmet crackling louder. Classic adult cartoon voice acting, the mouth moving with the line.",
+      "vo_line": "I-is it supposed to smell like that?",
+      "speaker": "gus",
+      "scene": "lab",
+      "animate": true
+    },
+    {
+      "characters": [
+        "doc",
+        "gus"
+      ],
+      "image_prompt": "two shot, the garage lab: a workbench along the back wall covered in beakers and tools, a big swirling green portal on the left wall, a rusty robot arm and coiled cables on the floor, a single bulb hanging from the ceiling, a closed garage door on the right. {doc}, wearing a stained white lab coat over a light blue sweater, brown trousers and a pocket full of pens, on the left, shielding his face with his arm; {gus}, wearing a mustard yellow t-shirt, blue jeans and white sneakers, on the right, the helmet bursting into sparks on his head, his hair sticking up and smoking",
+      "motion_prompt": "The helmet pops in a shower of sparks, Gus's hair shoots up and smokes, he wobbles on the spot, and Doc lowers his arm, unimpressed. Snap zoom in. Sounds: a loud zap, a pop, a sizzle, a cough.",
+      "vo_line": "",
+      "speaker": "",
+      "scene": "lab",
+      "animate": true
+    },
+    {
+      "characters": [
+        "doc"
+      ],
+      "image_prompt": "close shot, the garage lab: a workbench along the back wall covered in beakers and tools, a big swirling green portal on the left wall, a rusty robot arm and coiled cables on the floor, a single bulb hanging from the ceiling, a closed garage door on the right. {doc}, wearing a stained white lab coat over a light blue sweater, brown trousers and a pocket full of pens, on the left, sighing, pulling a phone out of his lab coat pocket with the back of the phone toward the camera",
+      "motion_prompt": "He sighs, digs a phone out of his pocket and flicks it across the room. Slow push in. Sounds: the portal humming, the phone whooshing. Classic adult cartoon voice acting, the mouth moving with the line.",
+      "vo_line": "Fine. Just use what I use.",
+      "speaker": "doc",
+      "scene": "lab",
+      "animate": true
+    },
+    {
+      "app_screen": "assets/screens/learn.jpg"
+    },
+    {
+      "characters": [
+        "gus"
+      ],
+      "image_prompt": "close shot, the garage lab: a workbench along the back wall covered in beakers and tools, a big swirling green portal on the left wall, a rusty robot arm and coiled cables on the floor, a single bulb hanging from the ceiling, a closed garage door on the right. {gus}, wearing a mustard yellow t-shirt, blue jeans and white sneakers, on the right, hair still smoking, holding the phone with its back toward the camera, the screen's glow on his stunned face",
+      "motion_prompt": "He stares at the phone, blinks twice, then looks up slowly. Slow push in. Sounds: a little smoke hiss from his hair. Classic adult cartoon voice acting, the mouth moving with the line.",
+      "vo_line": "Five minutes a day? That's it?",
+      "speaker": "gus",
+      "scene": "lab",
+      "animate": true
+    },
+    {
+      "characters": [
+        "doc"
+      ],
+      "image_prompt": "low angle close shot, the garage lab: a workbench along the back wall covered in beakers and tools, a big swirling green portal on the left wall, a rusty robot arm and coiled cables on the floor, a single bulb hanging from the ceiling, a closed garage door on the right. {doc}, wearing a stained white lab coat over a light blue sweater, brown trousers and a pocket full of pens, on the left, leaning on the workbench, smug",
+      "motion_prompt": "He shrugs, takes a swig from a dented flask and smirks. Slow push in. Sounds: the portal humming. Classic adult cartoon voice acting, the mouth moving with the line.",
+      "vo_line": "I'm a genius, Gus. Not an idiot.",
+      "speaker": "doc",
+      "scene": "lab",
+      "animate": true
+    },
+    {
+      "characters": [
+        "doc"
+      ],
+      "image_prompt": "close shot, the garage lab: a workbench along the back wall covered in beakers and tools, a big swirling green portal on the left wall, a rusty robot arm and coiled cables on the floor, a single bulb hanging from the ceiling, a closed garage door on the right. {doc}, wearing a stained white lab coat over a light blue sweater, brown trousers and a pocket full of pens, in the middle, looking straight into the camera",
+      "motion_prompt": "He leans toward the camera, deadpan, one eyebrow up. Slow push in. Sounds: the portal humming. Classic adult cartoon voice acting, the mouth moving with the line.",
+      "vo_line": "Search Iro AI.",
+      "speaker": "doc",
+      "scene": "lab",
+      "animate": true,
+      "caption": "SEARCH IRO AI"
+    }
+  ]
+}

@@ -163,8 +163,10 @@ prompt bytes, validation, captions, grade and timing. To make a new format, copy
 | `pixar_steps` | the same look and cast | a 90-110 s film plus tutorial: the rejection, the method shown working, then the hero gives it in numbered steps, one of them Iro |
 | `side_by_side` | a sunny painted street seen straight from the front | no voice: two neighbours side by side in one fixed picture, the time stamp jumping DAY 1 to YEAR 1 while one side fades and the other grows; the two sides are named at the top ([below](#side-by-side-one-street-day-1-to-year-1)) |
 | `two_rooms` | a warm painted cutaway, like a dollhouse seen from the front | no voice at all: two people with the same job in two rooms, one above the other; three long shots, a short line of text every second or two, and a question at the end ([below](#two-rooms-three-shots-no-voice)) |
+| `open_world_heist` | gameplay from a sunny open-world crime game: a pastel beach city, a third-person camera, no HUD | a 22-30 s heist, all dialogue: a masked crew (Ghost, Roxy, Dez, the same three every time) walks into a bank in broad daylight, the vault is full of gold, and the leader takes one phone instead. A mission title on the first shot, game subtitles, SEARCH IRO AI. The look is the genre's on purpose; the crew, the city and every line are VidGen's own, and a real game's name in a picture or a line is refused. Every shot is a clip, so it is best with clip sound on. Ready-made script: `the_big_score` |
+| `portal_lab` | an adult animated sci-fi sitcom: flat colours, wobbly outlines, a garage lab with a green portal | a 22-30 s episode, all dialogue: Gus (the nervous assistant) has an ordinary AI problem, Doc (the manic genius) fixes it the insane way, it blows up, and the real invention is Iro. Doc and Gus are VidGen's own characters; a real show's names or catchphrases are refused. Best with clip sound on. Ready-made script: `the_brain_helmet` |
 
-Every format above except the five `pixar_*` ones and `ps2_skit` can also use the Claude Code engine (below).
+Every format above except the five `pixar_*` ones, `ps2_skit`, `open_world_heist` and `portal_lab` can also use the Claude Code engine (below).
 Three formats run only on it: `blender_3d` (Blender 3D), `product_launch` (a HyperFrames launch film)
 and `animated_story` (cartoon people in a 3D town, drawn in code).
 
@@ -1026,6 +1028,8 @@ the premise fills in; pick "Write my own" to go back to Claude writing it.
 | `pixar_steps`   | `the_cactus`     | four steps to a first client, and the line he used is the last step      |
 | `side_by_side`  | `works_harder`   | two coffee shops; one works harder, one learns AI; day 1 to year 1 |
 | `two_rooms`     | `the_layoff`     | same job, same salary; one scrolls, one learns AI skills; then both are laid off |
+| `open_world_heist` | `the_big_score` | a masked crew robs a bank in daylight; the leader walks past the gold and takes the phone |
+| `portal_lab` | `the_brain_helmet` | Doc's AI helmet blows up on Gus's head, so he tosses him the app he actually uses |
 
 After the run is made it is an ordinary run: edit lines, swap app screens, redo shots and
 recast voices on the run page as usual. App screens cannot be pinned on a ready-made script

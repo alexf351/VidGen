@@ -1,0 +1,112 @@
+{
+  "title": "The big score",
+  "premise": "A masked crew walks into a bank in broad daylight for the score of their lives. The vault is full of gold, and the leader walks past all of it to take one phone: the app that makes him good at AI.",
+  "shots": [
+    {
+      "characters": [
+        "ghost",
+        "roxy",
+        "dez"
+      ],
+      "image_prompt": "third-person game camera behind and slightly above the crew, a sunny boulevard in front of the bank, the bank's pale pink art deco front with tall glass doors, palm trees along the pavement, blazing midday sun. Walking toward the bank side by side: {roxy}, wearing a black bandana tied over her nose and mouth, a red crop top, high-waisted denim shorts, black gloves and brown work boots on the left, {ghost}, wearing a plain white full-face mask with dark eye holes, a white tracksuit and white sneakers in the middle, {dez}, wearing a black ski mask rolled up to show his face, a loud palm-print short-sleeve shirt, a gold chain and dark sunglasses on the right",
+      "motion_prompt": "The three walk slowly and in step toward the glass doors, the game camera following close behind them. Sounds: footsteps on hot pavement, traffic, gulls. Cool, calm game character voice, the line said through the mask.",
+      "vo_line": "In and out. Nobody gets hurt.",
+      "speaker": "ghost",
+      "scene": "street",
+      "animate": true,
+      "label": "THE BIG SCORE"
+    },
+    {
+      "characters": [
+        "roxy"
+      ],
+      "image_prompt": "low angle close shot at the glass doors, a sunny boulevard in front of the bank, the bank's pale pink art deco front with tall glass doors, palm trees along the pavement. {roxy}, wearing a black bandana tied over her nose and mouth, a red crop top, high-waisted denim shorts, black gloves and brown work boots, in the middle of the frame, pushing one glass door open with her shoulder, looking back at the camera",
+      "motion_prompt": "She shoves the door open with her shoulder and glances back, eyes narrowed above the bandana. Slow push in. Sounds: the door swinging, the cool air inside. Cool, calm game character voice, the line said through the mask.",
+      "vo_line": "Ten million in that vault.",
+      "speaker": "roxy",
+      "scene": "street",
+      "animate": true
+    },
+    {
+      "characters": [
+        "roxy"
+      ],
+      "image_prompt": "close shot, inside the bank vault, a huge round open steel vault door, gold bars stacked on metal shelves, stacks of cash, a small black pedestal in the middle under a spotlight. {roxy}, wearing a black bandana tied over her nose and mouth, a red crop top, high-waisted denim shorts, black gloves and brown work boots, on the left, eyes wide above the bandana, gold light on her face",
+      "motion_prompt": "The heavy vault door finishes swinging open and gold light pours over her face, she leans in with her hands up in delight. Slow push in. Sounds: the vault door grinding, a deep clunk. Cool, calm game character voice, the line said through the mask.",
+      "vo_line": "Look at all that gold.",
+      "speaker": "roxy",
+      "scene": "vault",
+      "animate": true
+    },
+    {
+      "characters": [
+        "ghost"
+      ],
+      "image_prompt": "medium shot from behind, inside the bank vault, a huge round open steel vault door, gold bars stacked on metal shelves, stacks of cash, a small black pedestal in the middle under a spotlight. {ghost}, wearing a plain white full-face mask with dark eye holes, a white tracksuit and white sneakers, in the middle, walking past the shelves of gold without looking at them, toward the pedestal, one phone lying on the pedestal with its back to the camera and its screen glowing",
+      "motion_prompt": "He walks straight past the gold to the pedestal and picks up the phone with one hand, holding its back toward the camera. The game camera tracks behind him. Sounds: slow footsteps on the steel floor, a soft hum.",
+      "vo_line": "",
+      "speaker": "",
+      "scene": "vault",
+      "animate": true
+    },
+    {
+      "characters": [
+        "roxy"
+      ],
+      "image_prompt": "close shot, inside the bank vault, a huge round open steel vault door, gold bars stacked on metal shelves, stacks of cash, a small black pedestal in the middle under a spotlight. {roxy}, wearing a black bandana tied over her nose and mouth, a red crop top, high-waisted denim shorts, black gloves and brown work boots, on the left, her arms full of stacks of cash, staring at the camera in disbelief",
+      "motion_prompt": "She freezes with the cash in her arms and tilts her head, one eyebrow up above the bandana. Slow push in. Sounds: a stack of cash falling to the floor. Cool, calm game character voice, the line said through the mask.",
+      "vo_line": "You're taking the phone?",
+      "speaker": "roxy",
+      "scene": "vault",
+      "animate": true
+    },
+    {
+      "characters": [
+        "ghost"
+      ],
+      "image_prompt": "close shot, low angle, inside the bank vault, a huge round open steel vault door, gold bars stacked on metal shelves, stacks of cash, a small black pedestal in the middle under a spotlight. {ghost}, wearing a plain white full-face mask with dark eye holes, a white tracksuit and white sneakers, in the middle, holding up the phone beside his mask with its back toward the camera, the screen's glow on the white mask",
+      "motion_prompt": "He turns his head slowly toward her and lifts the phone a little. Slow push in. Sounds: the vault hum. Cool, calm game character voice, the line said through the mask.",
+      "vo_line": "It makes me good at AI.",
+      "speaker": "ghost",
+      "scene": "vault",
+      "animate": true
+    },
+    {
+      "app_screen": "assets/screens/lesson.jpg"
+    },
+    {
+      "characters": [
+        "dez"
+      ],
+      "image_prompt": "front view close shot, a low open-top two-door sports car in bright orange racing down a palm-lined boulevard in hard sunshine. {dez}, wearing a black ski mask rolled up to show his face, a loud palm-print short-sleeve shirt, a gold chain and dark sunglasses, driving on the left side of the car, one hand on the wheel, laughing",
+      "motion_prompt": "He drives fast, laughing and shaking his head, palm trees flashing past behind. The camera rides on the hood. Sounds: the engine roaring, tyres screeching, wind. Cool, calm game character voice, the line said.",
+      "vo_line": "Bro. I already have that.",
+      "speaker": "dez",
+      "scene": "car",
+      "animate": true
+    },
+    {
+      "characters": [
+        "roxy"
+      ],
+      "image_prompt": "front view close shot, a low open-top two-door sports car in bright orange racing down a palm-lined boulevard in hard sunshine. {roxy}, wearing a black bandana tied over her nose and mouth, a red crop top, high-waisted denim shorts, black gloves and brown work boots, in the back seat in the middle, bandana pulled down to her chin, holding a phone up, the screen's glow on her face, the back of the phone toward the camera",
+      "motion_prompt": "She stares at her own phone, then looks up at the camera, annoyed and impressed. The camera rides on the hood. Sounds: wind and the engine. Cool, calm game character voice, the line said.",
+      "vo_line": "Okay. I want one too.",
+      "speaker": "roxy",
+      "scene": "car",
+      "animate": true
+    },
+    {
+      "characters": [
+        "ghost"
+      ],
+      "image_prompt": "close shot, a low open-top two-door sports car in bright orange racing down a palm-lined boulevard in hard sunshine. {ghost}, wearing a plain white full-face mask with dark eye holes, a white tracksuit and white sneakers, in the passenger seat on the right, turning to look straight into the camera",
+      "motion_prompt": "He turns his white mask slowly to the camera and holds still. Slow push in. Sounds: the engine and the wind. Cool, calm game character voice, the line said through the mask.",
+      "vo_line": "Search Iro AI.",
+      "speaker": "ghost",
+      "scene": "car",
+      "animate": true,
+      "caption": "SEARCH IRO AI"
+    }
+  ]
+}
