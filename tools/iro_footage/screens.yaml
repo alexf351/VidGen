@@ -1,0 +1,242 @@
+# Which Iro footage becomes which VidGen app screen.
+#
+#   file       the picture in assets/screens/ (keep names stable: formats and scripts use them)
+#   clip       a clip id in the footage library (manifest.json)
+#   still      seconds into that clip for the picture
+#   recording  [from, to] seconds of the clip to keep as the moving version (at most 6 s). Leave out for a still only.
+#   clip_from  seconds into the RECORDING where its best part starts (see library.yaml)
+#   title, group, shows   copied into assets/screens/library.yaml. `shows` is what the script writer
+#                         reads, so it must describe exactly what the picture shows.
+#
+# Run: python tools/iro_footage/import_footage.py /path/to/iro-4.0-content
+
+screens:
+  # ---- opening the app
+  - file: building.jpg
+    clip: building-path-light
+    still: 5.7
+    recording: [0.6, 6.1]
+    clip_from: 2.4     # the first seconds are Iro alone at 0%; from here the whole web is lit and the count runs 60 to 100
+    title: "Building your path"
+    group: start
+    shows: "the app building a personal plan: Iro the penguin typing on a laptop at the centre of a web of six skills and AI tools lighting up, a percent counting to 100"
+  - file: first_rank.jpg
+    clip: rank-ascension-bronze-light
+    still: 4.6
+    recording: [0.0, 5.0]
+    clip_from: 1.3
+    title: "First rank"
+    group: start
+    shows: "the first screen a new learner gets: 'You're starting at Bronze III', Iro in a bronze headband with the bronze rank emblem and the six ranks up to Iridescent"
+  - file: learn.jpg
+    clip: learn-map-light
+    still: 0.9
+    recording: [0.7, 6.5]
+    title: "Learning path"
+    group: start
+    shows: "the learning path map: hexagon lessons on a winding green route with small Iro scenes beside them, and the next lesson card with a START button"
+  - file: paths.jpg
+    clip: paths-browse-light
+    still: 0.9
+    recording: [0.8, 6.6]
+    title: "Choose a path"
+    group: start
+    shows: "Your Paths: a large painted cover for the Claude path with a Continue button, and below it the list of paths (AI Foundations, Prompt Engineering, AI Tools) each with a small cover and a progress bar"
+
+  # ---- learning
+  - file: lesson_card.jpg
+    clip: lesson-brief-light
+    still: 1.6
+    recording: [0.2, 5.6]
+    title: "Lesson card"
+    group: learn
+    shows: "the start of a lesson called AI Memory and Context: a glowing picture and one big idea, 'AI only remembers what fits in its context window', with a Play podcast button and Iro in the corner"
+  - file: question.jpg
+    clip: correct-answer-light
+    still: 2.1
+    title: "Lesson question"
+    group: learn
+    shows: "Iro the penguin asks 'You ask a chatbot, What is the capital of France? It answers Paris. What did it actually do?' above four answers to tap"
+  - file: correct.jpg
+    clip: correct-answer-light
+    still: 3.9
+    recording: [0.3, 4.2]
+    clip_from: 1.9
+    title: "Correct answer"
+    group: learn
+    shows: "the same question answered: the right answer lit green and a green 'Correct!' with a CONTINUE button"
+  - file: lesson.jpg
+    clip: match-pairs-light
+    still: 0.9
+    recording: [0.6, 6.6]
+    title: "Match the tools"
+    group: learn
+    shows: "a lesson in progress: Iro asks the learner to match AI tools (ChatGPT, Claude, Perplexity, Gemini) to what they do best"
+  - file: combo.jpg
+    clip: combo-strike-light
+    still: 2.7
+    recording: [0.3, 3.9]
+    clip_from: 1.6
+    title: "Combo"
+    group: learn
+    shows: "a third right answer in a row: a gold 'COMBO x3' stamp across the question and a green 'Correct!'"
+  - file: podcast.jpg
+    clip: podcast-player-light
+    still: 1.0
+    title: "Lesson podcast"
+    group: learn
+    shows: "a lesson playing as a podcast: cover art, the title 'Use AI as Your Daily Assistant' and a big pause button"
+
+  # ---- coach and practice
+  - file: ask_iro.jpg
+    clip: ask-iro-answer-light
+    still: 4.8
+    recording: [0.6, 4.9]
+    clip_from: 0.7
+    title: "Ask Iro"
+    group: coach
+    shows: "a chat with Iro the AI coach: the learner asks 'What is an AI agent, really?', Iro answers in plain words and draws a loop diagram: perceive, plan, act, check"
+  - file: prompt_lab.jpg
+    clip: prompt-lab-score-light
+    still: 6.5
+    recording: [1.5, 7.3]
+    clip_from: 0.4
+    title: "Prompt Lab score"
+    group: coach
+    shows: "Prompt Lab scoring a written prompt: a purple ring reading 10 out of 10, 'Elite Operator', and five full bars for clarity, specificity, context, constraints and output"
+  - file: prompt_fix.jpg
+    clip: prompt-lab-compare-light
+    still: 2.0
+    recording: [0.3, 6.3]
+    clip_from: 0.2
+    title: "Prompt before and after"
+    group: coach
+    shows: "'Look what your prompt unlocked.': the plain answer a vague ask got, above the sharper three-point answer the learner's own prompt got, with what changed ticked off"
+  - file: duels.jpg
+    clip: duel-matchmaking-dark
+    still: 4.2
+    recording: [0.5, 6.4]
+    clip_from: 2.2
+    title: "Duels"
+    group: coach
+    shows: "a duel starting in an arena: 'Searching for opponent', then a VS screen with Riley at the top and Alex at the bottom, then FIGHT!"
+
+  # ---- wins and rewards
+  - file: lesson_done.jpg
+    clip: lesson-complete-xp-light
+    still: 9.6
+    recording: [0.3, 6.3]
+    clip_from: 0.3
+    title: "Lesson complete"
+    group: wins
+    shows: "a finished lesson: Iro celebrating, 'Flawless victory!', three gold stars, +65 XP, a time of 0:22 and 100% accuracy"
+  - file: streak.jpg
+    clip: streak-extension-light
+    still: 3.2
+    recording: [0.0, 5.0]
+    clip_from: 0.4
+    title: "Streak"
+    group: wins
+    shows: "a big flame, Iro, and '5 day streak!' with the week's days ticked off"
+  - file: streak_start.jpg
+    clip: streak-ignition-dark
+    still: 5.0
+    recording: [0.5, 6.4]
+    clip_from: 0.9
+    title: "Streak ignition"
+    group: wins
+    shows: "a streak starting: a cold flame catches fire around Iro, sparks fly, then '1 day streak!' and Iro asks 'See you tomorrow?'"
+  - file: reward.jpg
+    clip: chest-legendary-dark
+    still: 6.6
+    recording: [2.1, 8.0]
+    clip_from: 0.3
+    title: "Reward chest"
+    group: wins
+    shows: "an opened reward chest: '+400 gems', three blue gems, LEGENDARY CACHE"
+  - file: rank_up.jpg
+    clip: rank-up-silver-to-gold
+    still: 6.0
+    recording: [1.0, 7.0]
+    clip_from: 0.9
+    title: "Rank up"
+    group: wins
+    shows: "a rank-up celebration: 'EVOLUTION UNLOCKED', Silver to GOLD, Iro the penguin in a gold crown inside glowing gold rings with confetti"
+  - file: unit_done.jpg
+    clip: unit-complete-light
+    still: 5.2
+    recording: [0.2, 5.9]
+    title: "Unit complete"
+    group: wins
+    shows: "'Unit 1 of 6 complete' with a checklist headed WHAT YOU CAN DO NOW: five real skills just learned"
+  - file: certificate.jpg
+    clip: certificate-light
+    still: 1.0
+    title: "Certificate"
+    group: wins
+    shows: "an earned certificate of completion for the AI Foundations path, with a Share certificate button"
+
+  # ---- progress and rank
+  - file: after_lesson.jpg
+    clip: progress-finale-light
+    still: 6.2
+    recording: [0.6, 6.6]
+    title: "After a lesson"
+    group: progress
+    shows: "progress after a lesson: the rank bar moving toward the next rank, lessons left to the certificate, 'You moved from #12 to #9' in the weekly league, and three things to keep from the lesson"
+  - file: progress.jpg
+    clip: progress-overview-light
+    still: 1.5
+    recording: [2.6, 8.4]
+    title: "Progress"
+    group: progress
+    shows: "the progress screen: Platinum II rank, an XP bar and the six-skill operator build drawn around Iro, 'The Research Sniper'"
+  - file: league.jpg
+    clip: league-light
+    still: 2.0
+    recording: [2.6, 8.4]
+    title: "Weekly league"
+    group: progress
+    shows: "the weekly league: last week's result 'Silver, #2 of 20', this week at #12 with '71 XP to pass Mateo', and gold, silver and bronze at the top of the board"
+  - file: quests.jpg
+    clip: quests-board-light
+    still: 1.5
+    recording: [1.5, 7.4]
+    title: "Quests"
+    group: progress
+    shows: "the quest board: a December quest to finish 30 lessons, a quest with a friend, daily quests and treasure chests to win"
+  - file: awards.jpg
+    clip: awards-light
+    still: 6.6
+    recording: [2.2, 8.2]
+    title: "Awards"
+    group: progress
+    shows: "achievement badges: a wall of round 3D medals with names like First Steps, Century, Flawless, Combo King and Gold Rank, 18 earned"
+
+  # ---- more of the app
+  - file: create.jpg
+    clip: create-build-reveal-light
+    still: 12.6
+    recording: [7.6, 13.6]
+    title: "Create a path"
+    group: more
+    shows: "a custom learning path Iro just built on any topic, here surfing: its own cover art, 'Surfing Essentials: Catch Your First Wave', a note from Iro 'Made just for you' and a Start learning button"
+  - file: avatar.jpg
+    clip: avatar-light
+    still: 5.4
+    recording: [1.9, 7.9]
+    title: "Your avatar"
+    group: more
+    shows: "the Customize Avatar screen: a cartoon avatar on a teal panel with rows of skin tones, face shapes and hairstyles to choose from"
+
+# Clips copied to assets/demos/ besides the edited demos (long single takes to cut from in UGC timelines).
+demo_clips:
+  - lesson-full-run-light
+  - lesson-full-run-dark
+  - duel-full-match-dark
+  - prompt-lab-full-light
+  - create-build-reveal-light
+  - weekly-recap-dark
+  - rank-up-diamond-to-iridescent
+  - chest-legendary-dark
+  - streak-ignition-dark

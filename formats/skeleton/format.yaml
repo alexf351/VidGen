@@ -105,13 +105,13 @@ timing:
   montage_zoom_end: 1.12
 app_screens:
 - path: assets/screens/learn.jpg
-  shows: the learning path map with the next lesson card and a START button (a first lesson)
+  shows: "the learning path map: hexagon lessons on a winding green route with small Iro scenes beside them, and the next lesson card with a START button"
 - path: assets/screens/lesson.jpg
-  shows: 'a lesson in progress: Iro asks the learner to match AI tools to what they do best'
+  shows: "a lesson in progress: Iro asks the learner to match AI tools (ChatGPT, Claude, Perplexity, Gemini) to what they do best"
 - path: assets/screens/progress.jpg
-  shows: 'the progress screen: Gold II rank, XP bar and the six-skill operator build'
+  shows: "the progress screen: Platinum II rank, an XP bar and the six-skill operator build drawn around Iro, 'The Research Sniper'"
 - path: assets/screens/create.jpg
-  shows: the create screen for building a custom learning path on any topic
+  shows: "a custom learning path Iro just built on any topic, here surfing: its own cover art, 'Surfing Essentials: Catch Your First Wave', a note from Iro 'Made just for you' and a Start learning button"
 locked_characters:
 - id: skeleton
   role: the body the narrator talks about
