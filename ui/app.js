@@ -4531,7 +4531,7 @@ function ugSave(v, changes, now = false) {
   UG.saveTimer = setTimeout(send, 600);
 }
 const ugTimeline = () => UG.video.timeline;
-const ugCommit = (now = false) => ugSave(UG.video, { timeline: UG.video.timeline }, now);
+const ugCommit = (now = false) => ugSave(UG.video, { timeline: UG.video.timeline, music: UG.video.music }, now);
 
 // The reaction picker: the video's persona, an emotion, a grid of posters that play on hover.
 function ugPicker(v, i) {
@@ -4662,7 +4662,8 @@ function ugPieceEditor(v, busy) {
     h("span", { class: "sec-label" }, "Text on this piece"),
     ugLinesEditor(p, p.type === "reaction" ? "e.g. i CANT believe my coworker was gatekeeping this app..." : "e.g. it builds my whole week in 5 minutes"),
     ugStylePick(p.style, (st) => { p.style = st; ugCommit(); }, `Piece ${i + 1}`),
-    h("div", { class: "field-note" }, "Each line comes up at its time (seconds into this piece) and stays until the next. Drawn like TikTok's own text (TikTok Sans)."));
+    h("div", { class: "field-note" }, "Each line comes up at its time (seconds into this piece) and stays until the next. Drawn like TikTok's own text (TikTok Sans)."),
+    ugSayEditor(p));
   if (p.type === "reaction") {
     const preview = p.clip
       ? h("video", { class: "ug-chosen", src: `/vr/preview/${encodeURIComponent(p.clip)}`, poster: `/vr/poster/${encodeURIComponent(p.clip)}`, muted: true, loop: true, autoplay: true, playsinline: true })
@@ -4684,17 +4685,32 @@ function ugPieceEditor(v, busy) {
         p.file = r.added.id; await ugCommit(true); renderUgc(v.id); }
       catch (err) { toast(err.message, "bad"); }
     } });
-  const tiles = list.map((d) => h("button", { type: "button", class: `ug-demo${p.file === d.id ? " on" : ""}`, title: `${d.title} · ${Math.round(d.seconds)} s`,
+  // Which clips to show: one category of the approved Iro 4.0 library, your own, or the
+  // legacy Iro 3.x screen recordings (kept apart so they are never picked by mistake).
+  const cats = [...new Set(list.filter((d) => d.kind === "lib").map((d) => d.category).filter(Boolean))];
+  UG.demoFilter = UG.demoFilter || (cats.length ? "lib" : "all");
+  const shown = list.filter((d) => UG.demoFilter === "all" ? d.kind !== "app"
+    : UG.demoFilter === "lib" ? d.kind === "lib" : UG.demoFilter === "mine" ? d.kind === "mine"
+    : UG.demoFilter === "legacy" ? d.kind === "app" : d.kind === "lib" && d.category === UG.demoFilter);
+  const filter = h("select", { "aria-label": "Which demo clips to show", onchange: (e) => { UG.demoFilter = e.target.value; renderUgc(v.id); } },
+    [["lib", "Iro 4.0 library (all)"], ...cats.map((c) => [c, `Iro 4.0: ${c}`]), ["mine", "Your demo videos"], ["all", "4.0 library and yours"], ["legacy", "Legacy: Iro 3.x screens"]]
+      .map(([val, label]) => h("option", { value: val, selected: UG.demoFilter === val }, label)));
+  const tagOf = (d) => d.kind === "lib" ? `${d.title}${d.theme === "dark" ? " · dark" : ""}` : d.kind === "mine" ? d.title : `Legacy 3.x: ${d.title}`;
+  const tiles = shown.map((d) => h("button", { type: "button", class: `ug-demo${p.file === d.id ? " on" : ""}${d.kind === "app" ? " legacy" : ""}`,
+    title: `${d.title} · ${Math.round(d.seconds)} s${d.feature ? ` · ${d.feature}` : ""}${(d.uses || []).length ? `\nGood for: ${d.uses.join(", ")}` : ""}`,
     "aria-pressed": String(p.file === d.id), onclick: async () => { p.file = d.id; p.start = 0; await ugCommit(true); renderUgc(v.id); } },
-    h("video", { src: `${d.url}#t=0.5`, muted: true, preload: "metadata", playsinline: true }),
-    h("span", { class: "ug-clip-tag" }, d.kind === "mine" ? d.title : `App: ${d.title}`)));
+    d.thumb ? h("img", { src: `/demo-thumb/${encodeURIComponent(d.thumb)}`, alt: "", loading: "lazy" })
+      : h("video", { src: `${d.url}#t=0.5`, muted: true, preload: "metadata", playsinline: true }),
+    h("span", { class: "ug-clip-tag" }, tagOf(d))));
   const player = chosen ? h("video", { class: "ug-chosen", src: `${chosen.url}#t=${p.start || 0}`, controls: true, muted: true, playsinline: true, preload: "metadata" }) : null;
   const here = player ? h("button", { class: "link-btn", type: "button", title: "Start the piece where the player is",
     onclick: () => { p.start = Math.round(player.currentTime * 10) / 10; ugCommit(); renderUgc(v.id); } }, "Start here") : null;
   return h("section", { class: "card-sec ug-part" },
     h("div", { class: "sec-head" }, h("span", { class: "sec-label" }, `Piece ${i + 1} · App clip`),
       h("button", { class: "link-btn", type: "button", onclick: () => upload.click() }, "Add a demo video"), upload),
+    list.length ? h("div", { class: "ug-demo-filter" }, filter, h("span", { class: "muted" }, `${shown.length} ${shown.length === 1 ? "clip" : "clips"}`)) : null,
     list.length ? h("div", { class: `ug-grid ug-demos${chosen ? " small" : ""}` }, tiles) : h("div", { class: "muted" }, "No demo videos yet. Add one, or drop .mp4 files in assets/demos."),
+    chosen && chosen.kind === "app" ? h("div", { class: "field-note warn" }, "This is a legacy Iro 3.x screen recording. The Iro 4.0 library has the current app.") : null,
     chosen ? h("div", { class: "ug-part-body" }, h("div", { class: "ug-player" }, player, here,
       h("span", { class: "muted ug-count" }, `${chosen.title}: ${chosen.seconds.toFixed(1)} s long`)), text) : null);
 }
@@ -4794,12 +4810,46 @@ function ugDrawStatus() {
     v.problems && v.problems.length ? h("span", { class: "field-note warn" }, v.problems.join("; ")) : null].filter(Boolean));
 }
 
+// A spoken line on a piece: the words and an ElevenLabs voice, heard from the piece's start.
+function ugSayEditor(p) {
+  const say = p.say || { text: "", voice: "" };
+  const voices = UG.voices || [];
+  const sel = h("select", { "aria-label": "Voice of the spoken line",
+    onchange: (e) => { p.say = { ...(p.say || { text: "" }), voice: e.target.value }; ugCommit(); } },
+    h("option", { value: "" }, voices.length ? "Pick a voice" : "No voices (ElevenLabs key?)"),
+    voices.map((vo) => h("option", { value: vo.voice_id || vo.id, selected: (vo.voice_id || vo.id) === say.voice }, vo.name)));
+  return h("div", { class: "ug-say" },
+    h("span", { class: "sec-label" }, "Spoken line (optional)"),
+    h("textarea", { rows: 2, maxlength: 300, placeholder: "e.g. okay this app actually made me good at AI", "aria-label": "Spoken line",
+      oninput: (e) => { p.say = { ...(p.say || {}), text: e.target.value }; ugCommit(); } }, say.text || ""),
+    sel,
+    h("div", { class: "field-note" }, "Spoken from the start of this piece. Each new line costs a few ElevenLabs characters, once; it is kept for next time."));
+}
+
+// The music bed: one of your tracks (assets/music/) under the whole video, dipped while a line is spoken.
+function ugMusicPanel(v, busy) {
+  const m = v.music || { track: "", level: 0.18 };
+  const tracks = (UG.music && UG.music.tracks) || [];
+  const set = (ch) => { UG.video.music = { ...m, ...ch }; ugCommit(true); };
+  return h("div", { class: "ug-music" },
+    h("span", { class: "sec-label" }, "Music"),
+    h("select", { "aria-label": "Music track", disabled: busy, onchange: (e) => { set({ track: e.target.value }); renderUgc(v.id); } },
+      h("option", { value: "" }, "No music (add it in the app you post from)"),
+      tracks.map((t) => h("option", { value: t.name, selected: t.name === m.track }, t.title || t.name))),
+    m.track ? h("label", { class: "look-label" }, `Level ${Math.round((m.level ?? 0.18) * 100)}%`,
+      h("input", { type: "range", min: 0, max: 1, step: 0.01, value: m.level ?? 0.18, disabled: busy,
+        onchange: (e) => set({ level: Number(e.target.value) }) })) : null,
+    h("div", { class: "field-note" }, tracks.length ? "Check a track's licence before you post it." : "Add tracks on the Music page. With none, the video is silent: add music in TikTok or Instagram."));
+}
+
 async function renderUgc(id) {
   ugStop();
   const main = $("#main");
   if (!UG.video || UG.video.id !== id) main.replaceChildren(h("div", { class: "empty" }, h("span", { class: "spin" }), "  Loading…"));
   try {
-    const [v] = await Promise.all([api("GET", `/api/ugc/${encodeURIComponent(id)}`), ugPersonas().catch(() => []), ugDemos()]);
+    const [v] = await Promise.all([api("GET", `/api/ugc/${encodeURIComponent(id)}`), ugPersonas().catch(() => []), ugDemos(),
+      UG.voices ? null : api("GET", "/api/voices").then((r) => { UG.voices = r.voices || []; }).catch(() => { UG.voices = []; }),
+      UG.music ? null : api("GET", "/api/music").then((r) => { UG.music = r; }).catch(() => { UG.music = { tracks: [] }; })]);
     UG.video = v;
   } catch (e) {
     if (ugOn(id)) main.replaceChildren(h("div", { class: "empty" }, `${e.message}. `, h("a", { href: "#/ugc", class: "muted" }, "Back to UGC videos")));
@@ -4814,7 +4864,7 @@ async function renderUgc(id) {
   make.onclick = async () => {
     clearTimeout(UG.saveTimer);
     make.disabled = true;
-    try { UG.video = await api("PUT", `/api/ugc/${encodeURIComponent(id)}`, { timeline: UG.video.timeline });
+    try { UG.video = await api("PUT", `/api/ugc/${encodeURIComponent(id)}`, { timeline: UG.video.timeline, music: UG.video.music });
       await api("POST", `/api/ugc/${encodeURIComponent(id)}/render`); refreshJobs(); renderUgc(id); }
     catch (e) { toast(e.message, "bad"); make.disabled = false; }
   };
@@ -4841,7 +4891,7 @@ async function renderUgc(id) {
           v.video ? h("a", { class: "btn", href: v.video.split("?")[0], download: `${v.name.replace(/[^\w -]+/g, "").trim() || "ugc"}.mp4` }, icon("download", 14), " Download") : null),
         v.stale ? h("div", { class: "field-note warn" }, "You changed it since this video was made: make it again to see the change.") : null,
         v.error ? h("div", { class: "field-note warn" }, v.error) : null,
-        h("div", { class: "field-note" }, "Silent on purpose: add the music in TikTok or Instagram. Making it costs nothing."),
+        ugMusicPanel(v, busy),
         ugPostPanel(v, busy)))));
   ugDrawStatus();
   if (busy) UG.timer = setTimeout(() => { if (ugOn(id)) renderUgc(id); }, 2500);

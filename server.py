@@ -200,6 +200,7 @@ class UgcChange(BaseModel):
     # the pieces in order: {"type": "reaction", "clip", ...} or {"type": "demo", "file", ...}, each
     # with start, seconds, lines [{text, at}], style and y
     timeline: list | None = None
+    music: dict | None = None         # {"track": a file in assets/music/ or "", "level": 0-1}
 
 
 class PostIn(BaseModel):
@@ -2135,6 +2136,15 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
         except StepError as e:
             raise HTTPException(400, str(e)) from e
         return {"demos": ugc_demos()}
+
+    @app.get("/demo-thumb/{name}")
+    def ugc_demo_thumb(name: str):
+        """A thumbnail of an Iro 4.0 library clip (assets/iro-4.0/demo-library/thumbs/)."""
+        folder = ugc.LIB_DIR / "thumbs"
+        p = folder / Path(name).name
+        if Path(name).name != name or p.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp") or not p.is_file():
+            raise HTTPException(404, "no such thumbnail")
+        return FileResponse(p)
 
     @app.get("/demo-media/{kind}/{name}")
     def ugc_demo_media(kind: str, name: str):

@@ -6,15 +6,21 @@ like (up to 16):
   - a reaction: a short clip of one AI persona from VolumeReel (volumereel.py), usually first,
     as the hook ("when you realise your coworker does your job in 5 minutes"), and often again
     at the end;
-  - a demo clip: a stretch of one of your Iro demo videos (assets/demos/, or an app screen
-    recording from assets/screens/), from a start point for a few seconds. Several in a row mix
-    app clips into one demo.
+  - a demo clip: a stretch of an Iro demo video, from a start point for a few seconds. The
+    approved Iro 4.0 clips (assets/iro-4.0/demo-library/, described in its catalog.json) come
+    first, then your own (assets/demos/), then the older app screen recordings
+    (assets/screens/, Iro 3.x, marked legacy). Several in a row mix app clips into one demo.
+
+Any piece can also carry a spoken line ("say": the words and an ElevenLabs voice), heard from
+the piece's start, and the video can have a music bed ("music": a track of yours from
+assets/music/ and how loud it plays). The voice is made once per line and voice and cached in
+_ugc/_voices/.
 
 Every piece can be trimmed and carries its own lines of text, which come up one after another.
 
 Nothing is generated: the clips are downloaded once and cached, the text is burned in with
-ffmpeg, and the video comes out with a silent sound track, ready for music in the app you post
-from. Videos live in <output>/_ugc/<id>/ (meta.json, final.mp4, cover.jpg); the persona you
+ffmpeg. With no spoken line and no music the video comes out with a silent sound track, ready
+for music in the app you post from. Videos live in <output>/_ugc/<id>/ (meta.json, final.mp4, cover.jpg); the persona you
 always use is remembered in _ugc/settings.json.
 """
 from __future__ import annotations
@@ -30,7 +36,10 @@ from pathlib import Path
 from common import AUDIO_RATE, KEYFRAME_ARGS, ROOT, StepError, read_json, runs_dir, write_json
 
 DEMO_DIR = ROOT / "assets" / "demos"
-APP_DIR = ROOT / "assets" / "screens"
+APP_DIR = ROOT / "assets" / "screens"          # Iro 3.x screen recordings: legacy
+LIB_DIR = ROOT / "assets" / "iro-4.0" / "demo-library"
+LIB_CLIPS = LIB_DIR / "clips"                  # the approved Iro 4.0 clips, one flat folder
+LIB_CATALOG = LIB_DIR / "catalog.json"
 FONT_FILE = ROOT / "assets" / "fonts" / "Inter-SemiBold.otf"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{2,80}$")
 DEMO_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}\.(mp4|mov|m4v)$")
@@ -45,7 +54,11 @@ TOTAL_MAX_SECONDS = 90.0
 DEMO_UPLOAD_MAX_SECONDS = 120.0
 REACTION_Y, DEMO_Y = 0.2, 0.72    # where the text sits, as a share of the height: high over a face,
                                   # low over the app (its own words are at the top)
-RENDER_VERSION = 3            # 2: TikTok-native text; 3: the timeline
+RENDER_VERSION = 4            # 2: TikTok-native text; 3: the timeline; 4: spoken lines and music
+SAY_MAX = 300                 # characters in one spoken line
+VOICE_ID_RE = re.compile(r"^[A-Za-z0-9]{8,40}$")
+MUSIC_DEFAULT_LEVEL = 0.18    # the music under a UGC video (1 = as loud as the file)
+MUSIC_WITH_VOICE = 0.45       # the music while a line is spoken, a share of its level
 
 
 # ------------------------------------------------------------------ store ----
@@ -215,15 +228,51 @@ def clean(data: dict) -> tuple[dict, list[str]]:
         ats = [x["at"] for x in piece["lines"]]
         if ats != sorted(ats):
             problems.append(f"the lines on {where} must come in order of their time")
+        say = _clean_say(p.get("say"), where, problems)
+        if say:
+            piece["say"] = say
         pieces.append(piece)
     out = {"name": " ".join(str(data.get("name") or "").split())[:80] or "UGC video",
-           "persona": str(data.get("persona") or ""), "timeline": pieces}
+           "persona": str(data.get("persona") or ""), "timeline": pieces,
+           "music": _clean_music(data.get("music"), problems)}
     return out, problems
+
+
+def _clean_say(value, where: str, problems: list[str]) -> dict | None:
+    """A spoken line on a piece: {"text", "voice"} (an ElevenLabs voice id), or None."""
+    if value in (None, "", {}):
+        return None
+    if not isinstance(value, dict):
+        problems.append(f"{where}'s spoken line must have a text and a voice")
+        return None
+    text = " ".join(str(value.get("text") or "").split())
+    if not text:
+        return None
+    if len(text) > SAY_MAX:
+        problems.append(f"{where}'s spoken line is longer than {SAY_MAX} characters")
+        text = text[:SAY_MAX]
+    voice = str(value.get("voice") or "").strip()
+    if not VOICE_ID_RE.match(voice):
+        problems.append(f"{where}'s spoken line needs an ElevenLabs voice id")
+    return {"text": text, "voice": voice}
+
+
+def _clean_music(value, problems: list[str]) -> dict:
+    """The music bed: {"track": a file of yours in assets/music/ or "" for none, "level"}."""
+    import music
+    if not isinstance(value, dict):
+        return {"track": "", "level": MUSIC_DEFAULT_LEVEL}
+    track = str(value.get("track") or "")
+    if track and music.file_for(track) is None:
+        problems.append(f"there is no music track named {track}")
+        track = ""
+    level = _num(value.get("level"), 0.0, 1.0, "the music level", problems, MUSIC_DEFAULT_LEVEL)
+    return {"track": track, "level": level}
 
 
 def update(video_id: str, changes: dict) -> dict:
     data = load(video_id)
-    merged = {**data, "timeline": timeline_of(data), **{k: v for k, v in changes.items() if k in ("name", "persona", "timeline")}}
+    merged = {**data, "timeline": timeline_of(data), **{k: v for k, v in changes.items() if k in ("name", "persona", "timeline", "music")}}
     if "persona" in changes and changes["persona"] != data.get("persona"):
         # The reactions belong to the old face: pick them again.
         import volumereel
@@ -260,13 +309,18 @@ def missing(data: dict) -> list[str]:
 
 
 def _key(data: dict) -> str:
-    keep = {"timeline": data.get("timeline"), "v": RENDER_VERSION, "mtimes": []}
+    keep = {"timeline": data.get("timeline"), "music": data.get("music"), "v": RENDER_VERSION, "mtimes": []}
     for p in data.get("timeline") or []:
         if p.get("type") == "demo" and p.get("file"):
             try:
                 keep["mtimes"].append(int(demo_path(p["file"]).stat().st_mtime))
             except StepError:
                 keep["mtimes"].append(0)
+    track = (data.get("music") or {}).get("track")
+    if track:
+        import music
+        f = music.file_for(track)
+        keep["mtimes"].append(int(f.stat().st_mtime) if f else 0)
     return hashlib.sha1(json.dumps(keep, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -281,7 +335,7 @@ def state(video_id: str, data: dict | None = None) -> dict:
     has = (d / "final.mp4").is_file()
     fresh = has and made.get("key") == _key(tidy)
     return {"id": video_id, "name": tidy["name"], "created": data.get("created", ""), "persona": tidy["persona"],
-            "timeline": tidy["timeline"], "problems": problems, "missing": missing(tidy), "made": fresh, "stale": has and not fresh,
+            "timeline": tidy["timeline"], "music": tidy["music"], "problems": problems, "missing": missing(tidy), "made": fresh, "stale": has and not fresh,
             "seconds": made.get("seconds"), "error": data.get("error"), "posts": data.get("posts") or [],
             "post_error": data.get("post_error"), "folder": str(d)}
 
@@ -301,11 +355,36 @@ def all_videos() -> list[dict]:
 
 # ------------------------------------------------------------------ demos ----
 
+def library() -> list[dict]:
+    """The approved Iro 4.0 demo clips, from the library's catalog.json, each with its file on
+    disk. A catalog entry whose file is missing is left out."""
+    try:
+        data = read_json(LIB_CATALOG)
+    except (OSError, ValueError):
+        return []
+    out = []
+    for c in data.get("clips") or []:
+        if not isinstance(c, dict) or not isinstance(c.get("file"), str):
+            continue
+        p = LIB_CLIPS / Path(c["file"]).name
+        if p.is_file():
+            out.append({**c, "path": p})
+    return out
+
+
 def demos() -> list[dict]:
-    """Every demo video to pick from: yours (assets/demos/) first, then the app screen
-    recordings (assets/screens/*.mp4). id is "mine/<file>" or "app/<file>"."""
+    """Every demo video to pick from: the approved Iro 4.0 library first, then yours
+    (assets/demos/), then the Iro 3.x app screen recordings (assets/screens/*.mp4, legacy).
+    id is "lib/<file>", "mine/<file>" or "app/<file>"."""
     from media import probe_duration
     out = []
+    for c in library():
+        out.append({"id": f"lib/{c['path'].name}", "title": c.get("title") or c["path"].stem, "kind": "lib",
+                    "seconds": float(c.get("duration") or 0), "path": str(c["path"]), "clip": c.get("id"),
+                    "category": c.get("category") or "", "feature": c.get("feature") or "",
+                    "theme": c.get("theme") or "", "length": c.get("length") or "",
+                    "accounts": c.get("accounts") or [], "uses": c.get("uses") or [],
+                    "thumb": Path(c.get("thumbnail") or "").name, "version": c.get("app_version") or ""})
     for kind, folder in (("mine", DEMO_DIR), ("app", APP_DIR)):
         if not folder.is_dir():
             continue
@@ -316,13 +395,13 @@ def demos() -> list[dict]:
                 except StepError:
                     continue
                 out.append({"id": f"{kind}/{p.name}", "title": p.stem.replace("_", " ").replace("-", " ").strip().capitalize(),
-                            "kind": kind, "seconds": seconds, "path": str(p)})
+                            "kind": kind, "seconds": seconds, "path": str(p), "legacy": kind == "app"})
     return out
 
 
 def demo_path(demo_id: str) -> Path:
     kind, _, name = str(demo_id or "").partition("/")
-    folder = {"mine": DEMO_DIR, "app": APP_DIR}.get(kind)
+    folder = {"mine": DEMO_DIR, "app": APP_DIR, "lib": LIB_CLIPS}.get(kind)
     if folder is None or not name or "/" in name or "\\" in name or name.startswith(".") or Path(name).suffix.lower() not in VIDEO_EXT:
         raise StepError(f"{demo_id!r} is not a demo video")
     p = folder / name
@@ -515,7 +594,7 @@ def plan(data: dict) -> tuple[list[dict], float]:
         want = float(p["seconds"]) if p["seconds"] else length - start
         parts.append({"kind": p["type"], "path": path, "start": round(start, 3),
                       "seconds": round(max(0.3, min(want, length - start)), 3),
-                      "lines": p["lines"], "style": p["style"], "y": p["y"]})
+                      "lines": p["lines"], "style": p["style"], "y": p["y"], "say": p.get("say")})
     t = 0.0
     for p in parts:
         p["at"] = round(t, 3)
@@ -571,16 +650,25 @@ def produce(video_id: str, log=print) -> dict:
     n = len(parts)
     for k in range(len(texts)):
         args += ["-i", f"text_{k}.png"]
-    args += ["-f", "lavfi", "-t", f"{total:.3f}", "-i", f"anullsrc=r={AUDIO_RATE}:cl=stereo"]
+    spoken = [(p["at"], _voice(p["say"], log)) for p in parts if p.get("say")]
+    import music
+    bed = data["music"]
+    track = music.file_for(bed["track"]) if bed["track"] else None
     graph = ";".join(chains) + ";" + "".join(f"[v{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=0[c0]"
     for k, (start, end, x, y) in enumerate(places):
         graph += (f";[c{k}][{n + k}:v]overlay=x={x}:y={y}:enable='between(t,{start:.3f},{end - 0.001:.3f})'"
                   f"[c{k + 1}]")
     graph += f";[c{len(places)}]format=yuv420p[v]"
     audio_in = n + len(texts)
+    if spoken or track:
+        graph += ";" + _sound_graph(args, audio_in, spoken, track, bed["level"], total)
+        audio_map = "[a]"
+    else:
+        args += ["-f", "lavfi", "-t", f"{total:.3f}", "-i", f"anullsrc=r={AUDIO_RATE}:cl=stereo"]
+        audio_map = f"{audio_in}:a"
     log(f"[ugc] cutting {n} pieces, {total:.1f} s...")
     part = build / "final.part.mp4"
-    run_ffmpeg([*args, "-filter_complex", graph, "-map", "[v]", "-map", f"{audio_in}:a", "-t", f"{total:.3f}",
+    run_ffmpeg([*args, "-filter_complex", graph, "-map", "[v]", "-map", audio_map, "-t", f"{total:.3f}",
                 "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", *KEYFRAME_ARGS,
                 "-c:a", "aac", "-b:a", "128k", "-ar", AUDIO_RATE, "-movflags", "+faststart", part.name], "UGC video", cwd=build)
     part.replace(d / "final.mp4")
@@ -593,6 +681,53 @@ def produce(video_id: str, log=print) -> dict:
         write_json(d / "meta.json", raw)
     log(f"[ugc] done: {seconds:.1f} s -> {d / 'final.mp4'}")
     return state(video_id)
+
+
+def _voice(say: dict, log=print) -> Path:
+    """The spoken line as an mp3, made once per text and voice (ElevenLabs) and cached."""
+    import base64
+    from common import load_config
+    from steps.voice import tts_with_timestamps
+    key = hashlib.sha1(f"{say['voice']}|{say['text']}".encode()).hexdigest()[:16]
+    cache = root() / "_voices"
+    out = cache / f"{key}.mp3"
+    if out.is_file() and out.stat().st_size > 1000:
+        return out
+    cache.mkdir(parents=True, exist_ok=True)
+    log(f"[ugc] speaking: {say['text'][:60]}")
+    data = tts_with_timestamps(say["text"], say["voice"], load_config(), "UGC spoken line")
+    tmp = out.with_suffix(".part")
+    tmp.write_bytes(base64.b64decode(data["audio_base64"]))
+    tmp.replace(out)
+    return out
+
+
+def _sound_graph(args: list, first: int, spoken: list, track: Path | None, level: float, total: float) -> str:
+    """Adds the spoken lines and the music to the ffmpeg inputs and returns the filters that mix
+    them into [a]: each line from its piece's start, the music looped under everything, dipped
+    while someone speaks and faded out at the end."""
+    from media import probe_duration
+    chains, labels, k = [], [], first
+    windows = []
+    for at, path in spoken:
+        args += ["-i", str(path)]
+        ms = int(round(at * 1000))
+        windows.append((at, at + probe_duration(path)))
+        chains.append(f"[{k}:a]aresample={AUDIO_RATE},aformat=channel_layouts=stereo,adelay={ms}:all=1[s{k}]")
+        labels.append(f"[s{k}]")
+        k += 1
+    if track is not None:
+        args += ["-stream_loop", "-1", "-i", str(track)]
+        dip = "+".join(f"between(t,{a - 0.15:.3f},{b + 0.25:.3f})" for a, b in windows) or "0"
+        fade = min(0.8, total / 4)
+        chains.append(f"[{k}:a]aresample={AUDIO_RATE},aformat=channel_layouts=stereo,atrim=0:{total:.3f},asetpts=N/SR/TB,"
+                      f"volume='{level:.4f}*if(gt({dip},0),{MUSIC_WITH_VOICE},1)':eval=frame,"
+                      f"afade=t=out:st={max(0.0, total - fade):.3f}:d={fade:.3f}[m]")
+        labels.append("[m]")
+    mix = (f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:dropout_transition=0" if len(labels) > 1
+           else f"{labels[0]}anull")
+    chains.append(f"{mix},apad,atrim=0:{total:.3f}[a]")
+    return ";".join(chains)
 
 
 def add_post(video_id: str, post: dict) -> None:

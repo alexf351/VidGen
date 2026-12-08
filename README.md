@@ -1877,10 +1877,25 @@ an app clip; mix several app clips between the reactions to cut a demo out of yo
 3. A **reaction**: pick it (filter by emotion, hover to play, click to use). A reaction plays
    whole unless you set **Show for**.
 4. An **app clip**: pick the demo video, then **Start at** and **Show for** (or play it and press
-   **Start here**). *Add a demo video* uploads your own into `assets/demos/` (not committed).
+   **Start here**). The list opens on the **Iro 4.0 library** (below), one category at a time
+   from its menu; *Your demo videos* are your uploads (`assets/demos/`, not committed);
+   *Legacy: Iro 3.x screens* are the older recordings in `assets/screens/`, labelled so they
+   are never picked by mistake.
 5. Every piece has its own **text**: lines that come up at their time (seconds into the piece),
-   a style and a height.
-6. **Make the video**, then **Download** or **Post**. It is 1080x1920 with a silent sound track.
+   a style and a height, and an optional **spoken line**: the words and an ElevenLabs voice,
+   heard from the piece's start (made once per line and voice, cached in `_ugc/_voices/`).
+6. **Music** (beside the video): one of your tracks from the Music page under the whole video,
+   at the level you set, dipped while a line is spoken and faded at the end. No music = a
+   silent track, for adding music in the app you post from. Check a track's licence first.
+7. **Make the video**, then **Download** or **Post**. It is 1080x1920.
+
+**The Iro 4.0 demo library** (`assets/iro-4.0/demo-library/`) is the approved footage of the
+released app: 1080x1920 clips in five categories (learning and gameplay, AI tool mastery,
+Training Grounds, Operator, more), each described in `catalog.json` (title, feature, length,
+theme, suggested uses, the creator accounts it suits) with a thumbnail. Its README lists every
+clip. It is filmed by the Content Capture Lab in the app repo and rebuilt with
+`python tools/iro_demo_library/build.py <capture out>`. `tools/iro_demo_library/sample_ugc.py`
+makes three sample videos from it (hook, app clips, spoken line, captions, music).
 
 Videos made before the timeline open as the same three pieces (hook, demo, second reaction).
 

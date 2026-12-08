@@ -1514,3 +1514,12 @@ input[type=text], input[type=number], input[type=search], select, textarea { bor
 .ug-player { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .ug-part { display: flex; flex-direction: column; gap: 14px; }
 .ug-line-text { min-height: 38px; resize: vertical; }
+
+/* UGC: the Iro 4.0 demo library, a spoken line, the music bed */
+.ug-demo-filter { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+.ug-demo img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.ug-demo.legacy { opacity: 0.72; }
+.ug-demo.legacy .ug-clip-tag { color: #ffd9a8; }
+.ug-say { display: grid; gap: 6px; margin-top: 12px; }
+.ug-say textarea { width: 100%; resize: vertical; }
+.ug-music { display: grid; gap: 6px; margin: 12px 0; }
