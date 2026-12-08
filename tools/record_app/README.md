@@ -1,4 +1,9 @@
-# Recording the app for moving screens
+# Recording the app for moving screens (the Iro 3.20 recorder)
+
+> **Superseded for Iro 4.0.** The current screens come from the footage library made in the Iro
+> app repo (`scripts/capture-lab`, which also plays the mascot's animated loops) and are brought
+> in with `tools/iro_footage/import_footage.py`. This folder made the 3.20 set now kept in
+> `assets/archive/iro-3.20/screens/`. It still works if a one-off clip is needed.
 
 The recordings in `assets/screens/*.mp4` were made here, from the Iro app's own web build.
 Nothing in VidGen needs this folder to run; it is kept so the clips can be re-made when the

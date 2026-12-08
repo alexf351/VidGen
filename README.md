@@ -273,17 +273,21 @@ to skip that and use the picture itself as the reference.
 ### App screens
 
 The demo beat of a video shows the real app: a screenshot on a phone in the hero's hand, never
-a drawing of the app. VidGen ships a library of 24 Iro screens in `assets/screens/`, described in
-`assets/screens/library.yaml`:
+a drawing of the app. VidGen ships a library of 28 Iro screens in `assets/screens/`, described in
+`assets/screens/library.yaml`. They show **Iro 4.0**; all but three also move (a recording of
+up to six seconds sits beside the picture):
 
 | group | screens |
 |---|---|
 | Opening the app | building your path, first rank (Bronze III), learning path, choose a path |
-| Learning | lesson card, lesson question, correct answer, match the tools, lesson podcast |
-| Coach and practice | Ask Iro, Prompt Lab, duels |
-| Wins and rewards | lesson complete, streak, reward chest, rank up, unit complete, certificate |
+| Learning | lesson card, lesson question, correct answer, match the tools, combo, lesson podcast |
+| Coach and practice | Ask Iro, Prompt Lab score, prompt before and after, duels |
+| Wins and rewards | lesson complete, streak, streak ignition, reward chest, rank up, unit complete, certificate |
 | Progress and rank | after a lesson, progress, weekly league, quests, awards |
-| More of the app | create a path |
+| More of the app | create a path, your avatar |
+
+The Iro 3.20 set (the same file names, the older app) is kept in `assets/archive/iro-3.20/screens/`.
+To go back, copy that folder's files over `assets/screens/`.
 
 ```bash
 python main.py screens                                   # the library, with the names below
@@ -309,25 +313,33 @@ they are listed under their file names. Yours are offered to every format next t
 ones, can be pinned and swapped the same way, and are not in git. Give each one a real `shows`
 line: it is all the script writer knows about the picture.
 
-**Screens that move.** Twelve of the shipped screens are recordings of the app, not stills,
-and play on the phone for four or five seconds:
+**Screens that move.** Twenty-five of the shipped screens are recordings of the app, not
+stills, and play on the phone for four to six seconds:
 
 | screen | what plays |
 |---|---|
-| building your path | Iro types while the web of skills and tools lights up and the percent runs to 100 |
-| first rank | the Bronze III emblem is forged, the name lands, the rank ladder fills in |
-| learning path | the app opens: the splash, the reveal, the map |
+| building your path | Iro types as the web of skills and tools lights up and the count runs to 100 |
+| first rank | Iro runs through the six rank looks and locks into Bronze III |
+| learning path | the path map scrolls up past lessons and Iro scenes, then back to the START card |
+| choose a path | the cover banner swipes through three paths, then the list scrolls |
+| lesson card | a lesson opens on its cover art, then the next card slides in |
 | correct answer | the right answer is tapped, turns green, the bar fills, "Correct!" slides up |
 | match the tools | four pairs are matched one after another, then "Correct!" |
-| lesson complete | three stars, the XP counts up to +88 |
-| streak | the flame lights, 4 rolls to 5, the week's days tick |
-| reward chest | the chest is tapped from common to legendary and opens on +100 gems |
-| rank up | Silver to GOLD with the mascot in gold and confetti |
+| combo | a third right answer in a row: the gold COMBO x3 stamp lands |
+| Ask Iro | a question is asked, the answer streams in and Iro draws a diagram |
+| Prompt Lab score | the ring counts up to 10 out of 10 and the five bars fill |
+| prompt before and after | the vague answer above the better one, then the full comparison opens |
+| duels | searching for an opponent, the VS banners, FIGHT! |
+| lesson complete | Iro celebrates, three stars, the XP counts up to +65 |
+| streak | the flame surges, 4 rolls to 5, the week's days tick |
+| streak ignition | a swipe lights the cold flame, it erupts around Iro, day 1 |
+| reward chest | the chest is tapped to legendary, the lid snaps open on +400 gems |
+| rank up | Silver to GOLD with Iro in gold and confetti |
 | unit complete | the checklist of what you can do now stamps in line by line |
-| after a lesson | the rank bar steps up a division, the certificate and league cards land |
-| create a path | topic ideas type themselves into the create box |
-| prompt fix: 4 to 10 | a short film of the Prompt Lab: a prompt scores 4, Iro rewrites it, the same task scores 10 |
-| Iro showreel (wide) | the web of skills lights up around Iro, then "Use AI. Look insanely competent at work." |
+| after a lesson | the rank bar steps up a division, the certificate and league rows land |
+| progress, weekly league, quests, awards | each screen scrolls through its content |
+| create a path | Iro finishes building a custom path and it lands with its cover art |
+| your avatar | the avatar is randomized a few times |
 
 In the UI they carry a play mark and play when you hover over them; `python main.py screens`
 marks them `[moves, 4s]`.
@@ -345,7 +357,7 @@ recording plays inside the same phone, in the hand or in the plain frame; a reco
 than the shot holds its last frame. The script writer is told which screens move. When a
 format shows less than the whole recording (Mirror, Ladder and Revenge show 2 seconds), it
 plays from the screen's `clip_from` in `assets/screens/library.yaml`: the second its best part
-starts. "Building your path" opens on Iro alone at 0%, so it plays from 2.9 s, where the whole
+starts. "Building your path" opens on Iro alone at 0%, so it plays from 2.4 s, where the whole
 web is lit and the count runs to 100. A screen with no `clip_from` plays from its start.
 
 - Show the still instead, for one shot: untick **Play the recording** on the app screen row
@@ -358,7 +370,8 @@ web is lit and the count runs to 100. A screen with no `clip_from` plays from it
   action starts.
 
 **Wide screens go on a laptop.** Iro is a web app too, and some things worth showing are wide:
-the showreel, a recording of the web app. A picture that is wider than it is tall would be a
+a showreel, a recording of the web app (the 4.0 library ships none; the 3.20 showreel is in the
+archive). A picture that is wider than it is tall would be a
 thin strip on a phone, so an app screen shot with one shows a laptop instead. Nothing has to be
 set: the shape of the picture decides, for the library's screens and for your own (a wide
 picture or recording added under "Add your own" is kept wide). In the UI a wide screen carries
@@ -377,13 +390,28 @@ phone.
 `laptop_desk.py` holds the desk picture's prompt; finding the screen is shared with the
 hand-held phone (`phone_hand.py`).
 
-The shipped recordings were made from the app's web build one frame at a time on a paused
-clock, so they are smooth at 30 frames a second whatever the machine. Loops the app plays as
-animated images (the mascot's small movements, the chest lid) show as stills in them.
+The shipped recordings were made from the app's web build one frame at a time on a stepped
+clock, so they are smooth at 30 frames a second whatever the machine. The mascot's own
+animations and the chest lid play in them too (the 3.20 set showed those as stills). They are
+browser captures of the real app, not recordings from a phone.
 
-To change the shipped set, replace a picture in `assets/screens/` (860 x 1864 JPEG works well)
-or edit `library.yaml`: `file`, `title`, `shows`, `group`. A format's own `app_screens` list
-still works and comes first in the prompt with its own wording; the library follows.
+The whole set is generated from the Iro footage library (made in the Iro app repo with
+`scripts/capture-lab`):
+
+```bash
+python tools/iro_footage/import_footage.py /path/to/iro-4.0-content            # screens + demo videos
+python tools/iro_footage/import_footage.py /path/to/iro-4.0-content --check    # only say what would change
+```
+
+`tools/iro_footage/screens.yaml` says which clip, which frame and which seconds become each
+screen, and holds the `title`, `group` and `shows` text; the helper writes `library.yaml` from
+it. It also copies the edited app demos and a few long single takes into `assets/demos/` (as
+`iro4-<name>.mp4`) for UGC videos. File names in `assets/screens/` stay the same from one app
+version to the next, because formats and saved scripts refer to them.
+
+To change one screen by hand, replace a picture in `assets/screens/` (860 x 1864 JPEG works
+well) or edit `library.yaml`: `file`, `title`, `shows`, `group`. A format's own `app_screens`
+list still works and comes first in the prompt with its own wording; the library follows.
 
 ### Voices
 
