@@ -1,0 +1,2377 @@
+{
+ "library": "Iro 4.0 demo library",
+ "app_version": "4.0",
+ "app_commit": "161f1652",
+ "format": "1080x1920, 30 fps, H.264, no sound",
+ "count": 90,
+ "total_seconds": 786.2,
+ "total_mb": 98.2,
+ "categories": [
+  "Learning & gameplay",
+  "AI tool mastery",
+  "Training Grounds",
+  "Operator",
+  "More features"
+ ],
+ "accounts": [
+  "Official Iro",
+  "Alex Learns",
+  "Smarter with Maya",
+  "Mei Learns AI",
+  "AI with Ari"
+ ],
+ "clips": [
+  {
+   "id": "app-launch-light",
+   "title": "App launch",
+   "category": "Learning & gameplay",
+   "feature": "Launch screen and Learn map",
+   "duration": 6.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/app-launch-light.mp4",
+   "thumbnail": "thumbs/app-launch-light.jpg",
+   "size_mb": 0.59,
+   "uses": [
+    "opening shot",
+    "brand intro",
+    "end card"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "learn-map-light",
+   "title": "Learn map",
+   "category": "Learning & gameplay",
+   "feature": "Learn map",
+   "duration": 9.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/learn-map-light.mp4",
+   "thumbnail": "thumbs/learn-map-light.jpg",
+   "size_mb": 1.53,
+   "uses": [
+    "learn AI like a game",
+    "daily habit"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns",
+    "Smarter with Maya",
+    "Mei Learns AI",
+    "AI with Ari"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "learn-map-dark",
+   "title": "Learn map (dark)",
+   "category": "Learning & gameplay",
+   "feature": "Learn map",
+   "duration": 9.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/learn-map-dark.mp4",
+   "thumbnail": "thumbs/learn-map-dark.jpg",
+   "size_mb": 1.59,
+   "uses": [
+    "learn AI like a game"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns",
+    "AI with Ari"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "world-map-claude-light",
+   "title": "Claude path world",
+   "category": "Learning & gameplay",
+   "feature": "Path worlds",
+   "duration": 9.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/world-map-claude-light.mp4",
+   "thumbnail": "thumbs/world-map-claude-light.jpg",
+   "size_mb": 1.41,
+   "uses": [
+    "the Iro universe",
+    "AI tool paths"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Mei Learns AI",
+    "AI with Ari"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "paths-browse-light",
+   "title": "Browse the paths",
+   "category": "Learning & gameplay",
+   "feature": "Your Paths",
+   "duration": 10.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/paths-browse-light.mp4",
+   "thumbnail": "thumbs/paths-browse-light.jpg",
+   "size_mb": 1.42,
+   "uses": [
+    "what you can learn",
+    "recommended for you"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns",
+    "Smarter with Maya",
+    "Mei Learns AI",
+    "AI with Ari"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "lesson-open-light",
+   "title": "Start a lesson",
+   "category": "Learning & gameplay",
+   "feature": "Lesson start",
+   "duration": 6.8,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/lesson-open-light.mp4",
+   "thumbnail": "thumbs/lesson-open-light.jpg",
+   "size_mb": 0.75,
+   "uses": [
+    "start in 5 minutes",
+    "lesson demo"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns",
+    "Smarter with Maya",
+    "Mei Learns AI",
+    "AI with Ari"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "lesson-brief-light",
+   "title": "Lesson Brief",
+   "category": "Learning & gameplay",
+   "feature": "Lesson Brief",
+   "duration": 5.73,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/lesson-brief-light.mp4",
+   "thumbnail": "thumbs/lesson-brief-light.jpg",
+   "size_mb": 0.69,
+   "uses": [
+    "how lessons teach",
+    "lesson demo"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Mei Learns AI",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "lesson-brief-dark",
+   "title": "Lesson Brief (dark)",
+   "category": "Learning & gameplay",
+   "feature": "Lesson Brief",
+   "duration": 6.37,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/lesson-brief-dark.mp4",
+   "thumbnail": "thumbs/lesson-brief-dark.jpg",
+   "size_mb": 0.69,
+   "uses": [
+    "how lessons teach"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "brief-figure-light",
+   "title": "Interactive figure",
+   "category": "Learning & gameplay",
+   "feature": "Interactive Brief figure",
+   "duration": 7.17,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/brief-figure-light.mp4",
+   "thumbnail": "thumbs/brief-figure-light.jpg",
+   "size_mb": 0.32,
+   "uses": [
+    "how AI memory works",
+    "visual explainer"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "AI with Ari",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "correct-answer-light",
+   "title": "Correct answer",
+   "category": "Learning & gameplay",
+   "feature": "Multiple choice",
+   "duration": 4.2,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/correct-answer-light.mp4",
+   "thumbnail": "thumbs/correct-answer-light.jpg",
+   "size_mb": 0.35,
+   "uses": [
+    "satisfying win",
+    "lesson demo"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns",
+    "Smarter with Maya",
+    "Mei Learns AI",
+    "AI with Ari"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "sort-cards-light",
+   "title": "Sort the cards",
+   "category": "Learning & gameplay",
+   "feature": "Swipe sort",
+   "duration": 8.63,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/sort-cards-light.mp4",
+   "thumbnail": "thumbs/sort-cards-light.jpg",
+   "size_mb": 0.63,
+   "uses": [
+    "fact-checking AI",
+    "interactive exercise"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "Alex Learns",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "match-pairs-light",
+   "title": "Match pairs",
+   "category": "Learning & gameplay",
+   "feature": "Match pairs",
+   "duration": 8.87,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/match-pairs-light.mp4",
+   "thumbnail": "thumbs/match-pairs-light.jpg",
+   "size_mb": 0.63,
+   "uses": [
+    "which AI for which job",
+    "interactive exercise"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "AI with Ari",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "combo-strike-light",
+   "title": "Combo strike",
+   "category": "Learning & gameplay",
+   "feature": "Combo",
+   "duration": 3.93,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/combo-strike-light.mp4",
+   "thumbnail": "thumbs/combo-strike-light.jpg",
+   "size_mb": 0.45,
+   "uses": [
+    "satisfying gamification"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "combo-three-light",
+   "title": "Three in a row",
+   "category": "Learning & gameplay",
+   "feature": "Combo",
+   "duration": 2.4,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/combo-three-light.mp4",
+   "thumbnail": "thumbs/combo-three-light.jpg",
+   "size_mb": 0.22,
+   "uses": [
+    "satisfying gamification"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "lesson-playthrough-light",
+   "title": "Lesson playthrough",
+   "category": "Learning & gameplay",
+   "feature": "Full lesson",
+   "duration": 21.73,
+   "length": "extended",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/lesson-playthrough-light.mp4",
+   "thumbnail": "thumbs/lesson-playthrough-light.jpg",
+   "size_mb": 2.01,
+   "uses": [
+    "a lesson in 30 seconds",
+    "lesson demo"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns",
+    "Smarter with Maya",
+    "Mei Learns AI",
+    "AI with Ari"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "lesson-full-run-light",
+   "title": "Whole lesson to rewards",
+   "category": "Learning & gameplay",
+   "feature": "Full lesson and rewards",
+   "duration": 50.23,
+   "length": "extended",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/lesson-full-run-light.mp4",
+   "thumbnail": "thumbs/lesson-full-run-light.jpg",
+   "size_mb": 6.38,
+   "uses": [
+    "one full session",
+    "gameplay montage"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "lesson-complete-xp-light",
+   "title": "Lesson complete: XP",
+   "category": "Learning & gameplay",
+   "feature": "Lesson complete",
+   "duration": 10.07,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/lesson-complete-xp-light.mp4",
+   "thumbnail": "thumbs/lesson-complete-xp-light.jpg",
+   "size_mb": 0.98,
+   "uses": [
+    "reward moment",
+    "perfect lesson"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "xp-count-up-diamond-dark",
+   "title": "XP count-up (dark)",
+   "category": "Learning & gameplay",
+   "feature": "Lesson complete",
+   "duration": 11.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/xp-count-up-diamond-dark.mp4",
+   "thumbnail": "thumbs/xp-count-up-diamond-dark.jpg",
+   "size_mb": 0.83,
+   "uses": [
+    "reward moment"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "streak-after-lesson-dark",
+   "title": "Streak after a lesson",
+   "category": "Learning & gameplay",
+   "feature": "Streak",
+   "duration": 3.87,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/streak-after-lesson-dark.mp4",
+   "thumbnail": "thumbs/streak-after-lesson-dark.jpg",
+   "size_mb": 0.38,
+   "uses": [
+    "daily habit",
+    "streak"
+   ],
+   "accounts": [
+    "Alex Learns",
+    "Official Iro",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "streak-ignition-light",
+   "title": "Streak ignition",
+   "category": "Learning & gameplay",
+   "feature": "Streak",
+   "duration": 7.1,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/streak-ignition-light.mp4",
+   "thumbnail": "thumbs/streak-ignition-light.jpg",
+   "size_mb": 1.22,
+   "uses": [
+    "day one",
+    "start a habit"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "streak-ignition-dark",
+   "title": "Streak ignition (dark)",
+   "category": "Learning & gameplay",
+   "feature": "Streak",
+   "duration": 7.1,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/streak-ignition-dark.mp4",
+   "thumbnail": "thumbs/streak-ignition-dark.jpg",
+   "size_mb": 1.16,
+   "uses": [
+    "day one"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "streak-extension-light",
+   "title": "Streak extended",
+   "category": "Learning & gameplay",
+   "feature": "Streak",
+   "duration": 5.2,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/streak-extension-light.mp4",
+   "thumbnail": "thumbs/streak-extension-light.jpg",
+   "size_mb": 0.41,
+   "uses": [
+    "daily habit"
+   ],
+   "accounts": [
+    "Alex Learns",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "streak-extension-dark",
+   "title": "Streak extended (dark)",
+   "category": "Learning & gameplay",
+   "feature": "Streak",
+   "duration": 5.2,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/streak-extension-dark.mp4",
+   "thumbnail": "thumbs/streak-extension-dark.jpg",
+   "size_mb": 0.48,
+   "uses": [
+    "daily habit"
+   ],
+   "accounts": [
+    "Alex Learns",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "streak-milestone-30-light",
+   "title": "30-day streak",
+   "category": "Learning & gameplay",
+   "feature": "Streak milestone",
+   "duration": 9.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/streak-milestone-30-light.mp4",
+   "thumbnail": "thumbs/streak-milestone-30-light.jpg",
+   "size_mb": 1.03,
+   "uses": [
+    "consistency",
+    "milestone"
+   ],
+   "accounts": [
+    "Alex Learns",
+    "Official Iro",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "streak-milestone-100-dark",
+   "title": "100-day streak",
+   "category": "Learning & gameplay",
+   "feature": "Streak milestone",
+   "duration": 9.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/streak-milestone-100-dark.mp4",
+   "thumbnail": "thumbs/streak-milestone-100-dark.jpg",
+   "size_mb": 1.51,
+   "uses": [
+    "consistency",
+    "milestone"
+   ],
+   "accounts": [
+    "Alex Learns",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "streak-goal-light",
+   "title": "Streak goal",
+   "category": "Learning & gameplay",
+   "feature": "Streak goal",
+   "duration": 9.33,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/streak-goal-light.mp4",
+   "thumbnail": "thumbs/streak-goal-light.jpg",
+   "size_mb": 0.98,
+   "uses": [
+    "commit to a habit"
+   ],
+   "accounts": [
+    "Alex Learns",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "quests-after-lesson-light",
+   "title": "Quest bar fills",
+   "category": "Learning & gameplay",
+   "feature": "Daily quests",
+   "duration": 3.57,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/quests-after-lesson-light.mp4",
+   "thumbnail": "thumbs/quests-after-lesson-light.jpg",
+   "size_mb": 0.24,
+   "uses": [
+    "daily habit",
+    "reward moment"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "quest-progress-light",
+   "title": "Daily quests",
+   "category": "Learning & gameplay",
+   "feature": "Daily quests",
+   "duration": 6.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/quest-progress-light.mp4",
+   "thumbnail": "thumbs/quest-progress-light.jpg",
+   "size_mb": 0.35,
+   "uses": [
+    "daily habit"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "chest-common-light",
+   "title": "Quest chest",
+   "category": "Learning & gameplay",
+   "feature": "Chest",
+   "duration": 9.13,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/chest-common-light.mp4",
+   "thumbnail": "thumbs/chest-common-light.jpg",
+   "size_mb": 2.65,
+   "uses": [
+    "reward moment",
+    "gameplay montage"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "chest-epic-light",
+   "title": "Epic chest",
+   "category": "Learning & gameplay",
+   "feature": "Chest",
+   "duration": 8.4,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/chest-epic-light.mp4",
+   "thumbnail": "thumbs/chest-epic-light.jpg",
+   "size_mb": 2.71,
+   "uses": [
+    "reward moment",
+    "gameplay montage"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "chest-rare-dark",
+   "title": "Rare chest (dark)",
+   "category": "Learning & gameplay",
+   "feature": "Chest",
+   "duration": 8.47,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/chest-rare-dark.mp4",
+   "thumbnail": "thumbs/chest-rare-dark.jpg",
+   "size_mb": 2.59,
+   "uses": [
+    "reward moment"
+   ],
+   "accounts": [
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "chest-legendary-dark",
+   "title": "Legendary chest (dark)",
+   "category": "Learning & gameplay",
+   "feature": "Chest",
+   "duration": 8.07,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/chest-legendary-dark.mp4",
+   "thumbnail": "thumbs/chest-legendary-dark.jpg",
+   "size_mb": 2.51,
+   "uses": [
+    "reward moment",
+    "gameplay montage"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "unit-complete-light",
+   "title": "Unit complete",
+   "category": "Learning & gameplay",
+   "feature": "Unit complete",
+   "duration": 6.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/unit-complete-light.mp4",
+   "thumbnail": "thumbs/unit-complete-light.jpg",
+   "size_mb": 0.58,
+   "uses": [
+    "progress",
+    "milestone"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "progress-finale-light",
+   "title": "After the lesson",
+   "category": "Learning & gameplay",
+   "feature": "Rank and certificate progress",
+   "duration": 7.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/progress-finale-light.mp4",
+   "thumbnail": "thumbs/progress-finale-light.jpg",
+   "size_mb": 0.48,
+   "uses": [
+    "progress",
+    "certificates"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "rank-up-silver-to-gold",
+   "title": "Rank up: Gold",
+   "category": "Learning & gameplay",
+   "feature": "Rank up",
+   "duration": 8.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/rank-up-silver-to-gold.mp4",
+   "thumbnail": "thumbs/rank-up-silver-to-gold.jpg",
+   "size_mb": 2.99,
+   "uses": [
+    "level up",
+    "reward moment"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "rank-up-gold-to-platinum",
+   "title": "Rank up: Platinum",
+   "category": "Learning & gameplay",
+   "feature": "Rank up",
+   "duration": 8.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/rank-up-gold-to-platinum.mp4",
+   "thumbnail": "thumbs/rank-up-gold-to-platinum.jpg",
+   "size_mb": 3.05,
+   "uses": [
+    "level up",
+    "reward moment"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "rank-up-diamond-to-iridescent",
+   "title": "Rank up: Iridescent",
+   "category": "Learning & gameplay",
+   "feature": "Rank up",
+   "duration": 8.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/rank-up-diamond-to-iridescent.mp4",
+   "thumbnail": "thumbs/rank-up-diamond-to-iridescent.jpg",
+   "size_mb": 3.33,
+   "uses": [
+    "level up",
+    "top rank"
+   ],
+   "accounts": [
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "iro-celebrates-silver-light",
+   "title": "Iro celebrates",
+   "category": "Learning & gameplay",
+   "feature": "Lesson celebration",
+   "duration": 9.6,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/iro-celebrates-silver-light.mp4",
+   "thumbnail": "thumbs/iro-celebrates-silver-light.jpg",
+   "size_mb": 0.9,
+   "uses": [
+    "mascot moment",
+    "reward moment"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "iro-celebrates-iridescent-dark",
+   "title": "Iro celebrates (dark)",
+   "category": "Learning & gameplay",
+   "feature": "Lesson celebration",
+   "duration": 9.6,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/iro-celebrates-iridescent-dark.mp4",
+   "thumbnail": "thumbs/iro-celebrates-iridescent-dark.jpg",
+   "size_mb": 0.99,
+   "uses": [
+    "mascot moment"
+   ],
+   "accounts": [
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "weekly-recap-dark",
+   "title": "Weekly recap",
+   "category": "Learning & gameplay",
+   "feature": "Weekly recap",
+   "duration": 16.83,
+   "length": "extended",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/weekly-recap-dark.mp4",
+   "thumbnail": "thumbs/weekly-recap-dark.jpg",
+   "size_mb": 0.7,
+   "uses": [
+    "my week with AI",
+    "progress"
+   ],
+   "accounts": [
+    "Alex Learns",
+    "Official Iro",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "chatgpt-lesson-light",
+   "title": "ChatGPT lesson",
+   "category": "AI tool mastery",
+   "feature": "ChatGPT path",
+   "duration": 4.93,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/chatgpt-lesson-light.mp4",
+   "thumbnail": "thumbs/chatgpt-lesson-light.jpg",
+   "size_mb": 0.3,
+   "uses": [
+    "get more out of ChatGPT",
+    "AI tool tips"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "AI with Ari",
+    "Alex Learns",
+    "Smarter with Maya"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "claude-lesson-light",
+   "title": "Claude lesson",
+   "category": "AI tool mastery",
+   "feature": "Claude path",
+   "duration": 4.93,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/claude-lesson-light.mp4",
+   "thumbnail": "thumbs/claude-lesson-light.jpg",
+   "size_mb": 0.31,
+   "uses": [
+    "get more out of Claude",
+    "AI tool tips"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Mei Learns AI",
+    "Smarter with Maya"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "world-map-chatgpt-light",
+   "title": "ChatGPT path world",
+   "category": "AI tool mastery",
+   "feature": "ChatGPT path",
+   "duration": 9.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/world-map-chatgpt-light.mp4",
+   "thumbnail": "thumbs/world-map-chatgpt-light.jpg",
+   "size_mb": 1.49,
+   "uses": [
+    "master ChatGPT"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "AI with Ari",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "world-map-gemini-dark",
+   "title": "Gemini path world (dark)",
+   "category": "AI tool mastery",
+   "feature": "Gemini path",
+   "duration": 9.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/world-map-gemini-dark.mp4",
+   "thumbnail": "thumbs/world-map-gemini-dark.jpg",
+   "size_mb": 1.51,
+   "uses": [
+    "master Gemini"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "world-map-automation-light",
+   "title": "Automation path world",
+   "category": "AI tool mastery",
+   "feature": "Automation path",
+   "duration": 9.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/world-map-automation-light.mp4",
+   "thumbnail": "thumbs/world-map-automation-light.jpg",
+   "size_mb": 1.53,
+   "uses": [
+    "automate your work"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Smarter with Maya",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "automation-sort-light",
+   "title": "Automate or not",
+   "category": "AI tool mastery",
+   "feature": "Automation",
+   "duration": 10.4,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/automation-sort-light.mp4",
+   "thumbnail": "thumbs/automation-sort-light.jpg",
+   "size_mb": 0.82,
+   "uses": [
+    "what to automate",
+    "AI at work"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Smarter with Maya"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "productivity-compare-light",
+   "title": "Better work prompt",
+   "category": "AI tool mastery",
+   "feature": "AI for work",
+   "duration": 4.93,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/productivity-compare-light.mp4",
+   "thumbnail": "thumbs/productivity-compare-light.jpg",
+   "size_mb": 0.29,
+   "uses": [
+    "AI at work",
+    "prompt tips"
+   ],
+   "accounts": [
+    "Smarter with Maya",
+    "AI with Ari",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "prompting-compare-light",
+   "title": "Specific beats vague",
+   "category": "AI tool mastery",
+   "feature": "Prompting",
+   "duration": 4.93,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/prompting-compare-light.mp4",
+   "thumbnail": "thumbs/prompting-compare-light.jpg",
+   "size_mb": 0.28,
+   "uses": [
+    "prompt tips",
+    "beginner"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "AI with Ari",
+    "Smarter with Maya",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "compare-prompts-dark",
+   "title": "Clear prompt wins (dark)",
+   "category": "AI tool mastery",
+   "feature": "Prompting",
+   "duration": 4.23,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/compare-prompts-dark.mp4",
+   "thumbnail": "thumbs/compare-prompts-dark.jpg",
+   "size_mb": 0.35,
+   "uses": [
+    "prompt tips"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "training-grounds-lab-light",
+   "title": "Training Grounds: Prompt Lab",
+   "category": "Training Grounds",
+   "feature": "Training Grounds",
+   "duration": 4.63,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/training-grounds-lab-light.mp4",
+   "thumbnail": "thumbs/training-grounds-lab-light.jpg",
+   "size_mb": 1.39,
+   "uses": [
+    "practice AI",
+    "the Iro universe"
+   ],
+   "accounts": [
+    "Official Iro",
+    "AI with Ari",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "training-grounds-duel-dark",
+   "title": "Training Grounds: Duel",
+   "category": "Training Grounds",
+   "feature": "Training Grounds",
+   "duration": 4.63,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/training-grounds-duel-dark.mp4",
+   "thumbnail": "thumbs/training-grounds-duel-dark.jpg",
+   "size_mb": 1.23,
+   "uses": [
+    "practice AI",
+    "compete"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "training-grounds-library-light",
+   "title": "Training Grounds: Library",
+   "category": "Training Grounds",
+   "feature": "Training Grounds",
+   "duration": 4.63,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/training-grounds-library-light.mp4",
+   "thumbnail": "thumbs/training-grounds-library-light.jpg",
+   "size_mb": 1.35,
+   "uses": [
+    "prompt library",
+    "the Iro universe"
+   ],
+   "accounts": [
+    "Official Iro",
+    "AI with Ari"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "prompt-lab-build-light",
+   "title": "Prompt Lab: build",
+   "category": "Training Grounds",
+   "feature": "Prompt Lab",
+   "duration": 7.6,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/prompt-lab-build-light.mp4",
+   "thumbnail": "thumbs/prompt-lab-build-light.jpg",
+   "size_mb": 0.55,
+   "uses": [
+    "prompt engineering",
+    "practice"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Mei Learns AI",
+    "Smarter with Maya"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "prompt-lab-score-light",
+   "title": "Prompt Lab: 10 out of 10",
+   "category": "Training Grounds",
+   "feature": "Prompt Lab",
+   "duration": 8.1,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/prompt-lab-score-light.mp4",
+   "thumbnail": "thumbs/prompt-lab-score-light.jpg",
+   "size_mb": 0.42,
+   "uses": [
+    "prompt engineering",
+    "satisfying score"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Mei Learns AI",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "prompt-lab-compare-light",
+   "title": "Prompt Lab: before and after",
+   "category": "Training Grounds",
+   "feature": "Prompt Lab",
+   "duration": 11.23,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/prompt-lab-compare-light.mp4",
+   "thumbnail": "thumbs/prompt-lab-compare-light.jpg",
+   "size_mb": 0.45,
+   "uses": [
+    "why prompts matter",
+    "before and after"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Smarter with Maya",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "prompt-lab-full-light",
+   "title": "Prompt Lab: full run",
+   "category": "Training Grounds",
+   "feature": "Prompt Lab",
+   "duration": 25.87,
+   "length": "extended",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/prompt-lab-full-light.mp4",
+   "thumbnail": "thumbs/prompt-lab-full-light.jpg",
+   "size_mb": 1.21,
+   "uses": [
+    "prompt engineering",
+    "long demo"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "image-lab-light",
+   "title": "Image Lab",
+   "category": "Training Grounds",
+   "feature": "Image Lab",
+   "duration": 13.3,
+   "length": "extended",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/image-lab-light.mp4",
+   "thumbnail": "thumbs/image-lab-light.jpg",
+   "size_mb": 0.75,
+   "uses": [
+    "create with AI",
+    "image prompts"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "AI with Ari",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "image-lab-dark",
+   "title": "Image Lab (dark)",
+   "category": "Training Grounds",
+   "feature": "Image Lab",
+   "duration": 13.3,
+   "length": "extended",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/image-lab-dark.mp4",
+   "thumbnail": "thumbs/image-lab-dark.jpg",
+   "size_mb": 0.74,
+   "uses": [
+    "create with AI"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "delegate-or-diy-light",
+   "title": "Delegate or DIY",
+   "category": "Training Grounds",
+   "feature": "Delegate or DIY",
+   "duration": 4.93,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/delegate-or-diy-light.mp4",
+   "thumbnail": "thumbs/delegate-or-diy-light.jpg",
+   "size_mb": 0.22,
+   "uses": [
+    "what to hand to AI",
+    "AI at work"
+   ],
+   "accounts": [
+    "Smarter with Maya",
+    "AI with Ari",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "delegate-or-diy-dark",
+   "title": "Delegate or DIY (dark)",
+   "category": "Training Grounds",
+   "feature": "Delegate or DIY",
+   "duration": 4.93,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/delegate-or-diy-dark.mp4",
+   "thumbnail": "thumbs/delegate-or-diy-dark.jpg",
+   "size_mb": 0.22,
+   "uses": [
+    "what to hand to AI"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Smarter with Maya"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "duel-matchmaking-dark",
+   "title": "Duel: match found",
+   "category": "Training Grounds",
+   "feature": "Duel",
+   "duration": 6.4,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/duel-matchmaking-dark.mp4",
+   "thumbnail": "thumbs/duel-matchmaking-dark.jpg",
+   "size_mb": 1.38,
+   "uses": [
+    "compete",
+    "gameplay montage"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "duel-rounds-dark",
+   "title": "Duel rounds",
+   "category": "Training Grounds",
+   "feature": "Duel",
+   "duration": 6.9,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/duel-rounds-dark.mp4",
+   "thumbnail": "thumbs/duel-rounds-dark.jpg",
+   "size_mb": 1.76,
+   "uses": [
+    "compete",
+    "fast quiz"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "duel-win-dark",
+   "title": "Duel victory",
+   "category": "Training Grounds",
+   "feature": "Duel victory",
+   "duration": 6.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/duel-win-dark.mp4",
+   "thumbnail": "thumbs/duel-win-dark.jpg",
+   "size_mb": 2.29,
+   "uses": [
+    "win",
+    "reward moment"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "duel-full-match-dark",
+   "title": "A whole duel",
+   "category": "Training Grounds",
+   "feature": "Duel",
+   "duration": 30.6,
+   "length": "extended",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/duel-full-match-dark.mp4",
+   "thumbnail": "thumbs/duel-full-match-dark.jpg",
+   "size_mb": 7.86,
+   "uses": [
+    "compete",
+    "long demo"
+   ],
+   "accounts": [
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "ask-iro-answer-light",
+   "title": "Ask Iro draws the answer",
+   "category": "Training Grounds",
+   "feature": "Ask Iro",
+   "duration": 8.3,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/ask-iro-answer-light.mp4",
+   "thumbnail": "thumbs/ask-iro-answer-light.jpg",
+   "size_mb": 0.3,
+   "uses": [
+    "AI tutor",
+    "ask anything"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "AI with Ari",
+    "Smarter with Maya",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "ask-iro-answer-dark",
+   "title": "Ask Iro (dark)",
+   "category": "Training Grounds",
+   "feature": "Ask Iro",
+   "duration": 8.3,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/ask-iro-answer-dark.mp4",
+   "thumbnail": "thumbs/ask-iro-answer-dark.jpg",
+   "size_mb": 0.3,
+   "uses": [
+    "AI tutor"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "ask-iro-visual-light",
+   "title": "Ask Iro: explore a visual",
+   "category": "Training Grounds",
+   "feature": "Ask Iro",
+   "duration": 9.83,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/ask-iro-visual-light.mp4",
+   "thumbnail": "thumbs/ask-iro-visual-light.jpg",
+   "size_mb": 0.39,
+   "uses": [
+    "AI tutor",
+    "visual explainer"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "AI with Ari"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "ask-iro-quiz-dark",
+   "title": "Ask Iro quizzes you",
+   "category": "Training Grounds",
+   "feature": "Ask Iro",
+   "duration": 18.7,
+   "length": "extended",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/ask-iro-quiz-dark.mp4",
+   "thumbnail": "thumbs/ask-iro-quiz-dark.jpg",
+   "size_mb": 0.88,
+   "uses": [
+    "quiz me",
+    "AI tutor"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "progress-overview-light",
+   "title": "Operator Build",
+   "category": "Operator",
+   "feature": "Profile and six skills",
+   "duration": 9.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/progress-overview-light.mp4",
+   "thumbnail": "thumbs/progress-overview-light.jpg",
+   "size_mb": 1.2,
+   "uses": [
+    "my AI skills",
+    "progress"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns",
+    "AI with Ari"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "avatar-light",
+   "title": "Customize your avatar",
+   "category": "Operator",
+   "feature": "Avatar customization",
+   "duration": 11.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/avatar-light.mp4",
+   "thumbnail": "thumbs/avatar-light.jpg",
+   "size_mb": 0.67,
+   "uses": [
+    "make it yours",
+    "customization"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "gear-unlock-light",
+   "title": "Gear unlocked",
+   "category": "Operator",
+   "feature": "Gear unlock and equip",
+   "duration": 4.6,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/gear-unlock-light.mp4",
+   "thumbnail": "thumbs/gear-unlock-light.jpg",
+   "size_mb": 0.26,
+   "uses": [
+    "reward moment",
+    "customization"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "rank-ascension-bronze-light",
+   "title": "Starting rank: Bronze",
+   "category": "Operator",
+   "feature": "Rank progression",
+   "duration": 5.13,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/rank-ascension-bronze-light.mp4",
+   "thumbnail": "thumbs/rank-ascension-bronze-light.jpg",
+   "size_mb": 0.69,
+   "uses": [
+    "your starting rank"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "rank-ascension-gold-light",
+   "title": "Rank reveal: Gold",
+   "category": "Operator",
+   "feature": "Rank progression",
+   "duration": 5.13,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/rank-ascension-gold-light.mp4",
+   "thumbnail": "thumbs/rank-ascension-gold-light.jpg",
+   "size_mb": 0.77,
+   "uses": [
+    "rank progression"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "rank-ascension-diamond-dark",
+   "title": "Rank reveal: Diamond",
+   "category": "Operator",
+   "feature": "Rank progression",
+   "duration": 5.13,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/rank-ascension-diamond-dark.mp4",
+   "thumbnail": "thumbs/rank-ascension-diamond-dark.jpg",
+   "size_mb": 0.8,
+   "uses": [
+    "rank progression"
+   ],
+   "accounts": [
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "rank-ascension-iridescent-light",
+   "title": "Rank reveal: Iridescent",
+   "category": "Operator",
+   "feature": "Rank progression",
+   "duration": 5.13,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/rank-ascension-iridescent-light.mp4",
+   "thumbnail": "thumbs/rank-ascension-iridescent-light.jpg",
+   "size_mb": 0.92,
+   "uses": [
+    "top rank"
+   ],
+   "accounts": [
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "league-light",
+   "title": "Weekly league",
+   "category": "Operator",
+   "feature": "Weekly league",
+   "duration": 8.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/league-light.mp4",
+   "thumbnail": "thumbs/league-light.jpg",
+   "size_mb": 0.69,
+   "uses": [
+    "compete",
+    "community"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "quests-board-light",
+   "title": "Quest board",
+   "category": "Operator",
+   "feature": "Quests",
+   "duration": 7.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/quests-board-light.mp4",
+   "thumbnail": "thumbs/quests-board-light.jpg",
+   "size_mb": 0.43,
+   "uses": [
+    "daily habit"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "awards-light",
+   "title": "Badges and certificates",
+   "category": "Operator",
+   "feature": "Awards",
+   "duration": 8.5,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/awards-light.mp4",
+   "thumbnail": "thumbs/awards-light.jpg",
+   "size_mb": 0.85,
+   "uses": [
+    "achievements",
+    "certificates"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "ai-news-light",
+   "title": "AI News this week",
+   "category": "More features",
+   "feature": "AI News",
+   "duration": 10.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/ai-news-light.mp4",
+   "thumbnail": "thumbs/ai-news-light.jpg",
+   "size_mb": 0.76,
+   "uses": [
+    "keep up with AI",
+    "news"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Smarter with Maya",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "ai-news-story-light",
+   "title": "Open an AI News story",
+   "category": "More features",
+   "feature": "AI News",
+   "duration": 7.93,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/ai-news-story-light.mp4",
+   "thumbnail": "thumbs/ai-news-story-light.jpg",
+   "size_mb": 0.56,
+   "uses": [
+    "keep up with AI"
+   ],
+   "accounts": [
+    "AI with Ari",
+    "Smarter with Maya"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "prompt-library-light",
+   "title": "Prompt Library",
+   "category": "More features",
+   "feature": "Prompt Library",
+   "duration": 8.2,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/prompt-library-light.mp4",
+   "thumbnail": "thumbs/prompt-library-light.jpg",
+   "size_mb": 0.26,
+   "uses": [
+    "prompts to copy",
+    "AI at work"
+   ],
+   "accounts": [
+    "Smarter with Maya",
+    "AI with Ari",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "certificate-light",
+   "title": "Certificate",
+   "category": "More features",
+   "feature": "Certificate",
+   "duration": 3.6,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/certificate-light.mp4",
+   "thumbnail": "thumbs/certificate-light.jpg",
+   "size_mb": 0.09,
+   "uses": [
+    "LinkedIn",
+    "career"
+   ],
+   "accounts": [
+    "Smarter with Maya",
+    "Alex Learns",
+    "AI with Ari"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "podcast-player-light",
+   "title": "Lesson podcast",
+   "category": "More features",
+   "feature": "Podcast mode",
+   "duration": 3.6,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/podcast-player-light.mp4",
+   "thumbnail": "thumbs/podcast-player-light.jpg",
+   "size_mb": 0.26,
+   "uses": [
+    "learn on the go"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "create-conversation-light",
+   "title": "Create Studio: ask for any topic",
+   "category": "More features",
+   "feature": "Create Studio",
+   "duration": 9.23,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/create-conversation-light.mp4",
+   "thumbnail": "thumbs/create-conversation-light.jpg",
+   "size_mb": 0.71,
+   "uses": [
+    "learn anything",
+    "custom paths"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "Alex Learns",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "create-build-reveal-light",
+   "title": "Create Studio: path built",
+   "category": "More features",
+   "feature": "Create Studio",
+   "duration": 14.07,
+   "length": "extended",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/create-build-reveal-light.mp4",
+   "thumbnail": "thumbs/create-build-reveal-light.jpg",
+   "size_mb": 1.28,
+   "uses": [
+    "learn anything",
+    "custom paths"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "create-home-dark",
+   "title": "Create Studio home (dark)",
+   "category": "More features",
+   "feature": "Create Studio",
+   "duration": 9.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/create-home-dark.mp4",
+   "thumbnail": "thumbs/create-home-dark.jpg",
+   "size_mb": 1.13,
+   "uses": [
+    "learn anything"
+   ],
+   "accounts": [
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "create-reveal-dark",
+   "title": "Custom path reveal (dark)",
+   "category": "More features",
+   "feature": "Create Studio",
+   "duration": 8.77,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "dark",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/create-reveal-dark.mp4",
+   "thumbnail": "thumbs/create-reveal-dark.jpg",
+   "size_mb": 1.04,
+   "uses": [
+    "learn anything"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "building-path-light",
+   "title": "Building your path",
+   "category": "More features",
+   "feature": "Personal path",
+   "duration": 6.2,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/building-path-light.mp4",
+   "thumbnail": "thumbs/building-path-light.jpg",
+   "size_mb": 0.93,
+   "uses": [
+    "recommended for you",
+    "personalised"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Mei Learns AI"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "commitment-stamp-light",
+   "title": "Commitment stamp",
+   "category": "More features",
+   "feature": "Onboarding",
+   "duration": 5.2,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/commitment-stamp-light.mp4",
+   "thumbnail": "thumbs/commitment-stamp-light.jpg",
+   "size_mb": 0.22,
+   "uses": [
+    "commit to learning"
+   ],
+   "accounts": [
+    "Official Iro",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  },
+  {
+   "id": "pro-launch-light",
+   "title": "Pro launch",
+   "category": "More features",
+   "feature": "Iro Pro",
+   "duration": 3.7,
+   "length": "micro",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/pro-launch-light.mp4",
+   "thumbnail": "thumbs/pro-launch-light.jpg",
+   "size_mb": 0.39,
+   "uses": [
+    "Pro"
+   ],
+   "accounts": [
+    "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+  }
+ ]
+}

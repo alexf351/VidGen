@@ -25,7 +25,7 @@ def lib(cid: str) -> str:
 
 def demo(cid: str, seconds: float, start: float = 0.0, lines: list | None = None) -> dict:
     return {"type": "demo", "file": lib(cid), "start": start, "seconds": seconds,
-            "lines": [{"text": t, "at": a} for a, t in (lines or [])], "style": "white", "y": 0.74}
+            "lines": [{"text": t, "at": a} for a, t in (lines or [])], "style": "black", "y": 0.78}
 
 
 SAMPLES = {
@@ -60,7 +60,7 @@ SAMPLES = {
         "name": "TEST Official Iro hook + gameplay montage",
         "persona": "",
         "timeline": [
-            {**demo("iro-celebrates-silver-light", 2.6, 0.3, [(0, "Learn AI like a game")]), "y": 0.18,
+            {**demo("iro-celebrates-silver-light", 2.6, 0.3, [(0, "Learn AI like a game")]), "y": 0.07,
              "say": {"text": "Learn AI like a game. Five minutes a day.", "voice": VOICES["iro"]}},
             demo("combo-strike-light", 2.4, 0.4),
             demo("chest-legendary-dark", 3.0, 1.4),
