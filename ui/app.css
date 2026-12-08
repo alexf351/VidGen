@@ -1568,6 +1568,9 @@ input[type=text], input[type=number], input[type=search], select, textarea { bor
 .ug-lic { font-size: 11px; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
 .ug-lic.ok { color: var(--ok); background: rgba(73, 211, 154, 0.12); }
 .ug-lic.warn { color: var(--warn); background: rgba(245, 184, 75, 0.12); }
+.ug-lic.native { color: #8fb8ff; background: rgba(120, 160, 255, 0.14); }
+.ug-suggest { display: grid; gap: 6px; margin: 6px 0; }
+.ug-rights { display: grid; gap: 4px; padding: 8px 10px; border-radius: 8px; background: rgba(245, 184, 75, 0.08); }
 .ug-lib, .ug-templates { display: flex; flex-direction: column; gap: 8px; }
 .ug-lib > summary, .ug-templates > summary { cursor: pointer; font-size: 13px; }
 .ug-lib[open] > *:not(summary), .ug-templates[open] > *:not(summary) { margin-top: 8px; }
@@ -1577,6 +1580,7 @@ input[type=text], input[type=number], input[type=search], select, textarea { bor
 }
 .ug-stage-back { filter: blur(6px) brightness(0.88); transform: scale(1.08); }
 .ug-stage-front { position: absolute; object-fit: contain; aspect-ratio: 9 / 16; }
+.ug-stage-back.ug-stage-band { filter: blur(8px); transform: none; object-fit: fill; }
 /* the music panel lives in the narrow right column: everything shrinks to fit it */
 .ug-out { overflow-x: hidden; }
 .ug-music, .ug-music > *, .ug-lib, .ug-templates { min-width: 0; max-width: 100%; }

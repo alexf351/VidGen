@@ -1942,9 +1942,12 @@ an app clip; mix several app clips between the reactions to cut a demo out of yo
    and press **Start the piece here**). The list opens on the **Iro 4.0 library** (below), one
    category at a time from its menu; *Your demo videos* are your uploads (`assets/demos/`, not
    committed); *Legacy: Iro 3.x screens* are the older recordings in `assets/screens/`, labelled
-   so they are never picked by mistake. **Layout**: *Full screen*, or *Framed*: the clip sits
-   lower and smaller over a blurred copy of itself, leaving room above it for text that covers
-   none of the app (most app screens have no empty band; the editor says so).
+   so they are never picked by mistake. **Layout**: *Full width, text band on top* (the default in
+   the templates): the clip keeps the full width and is pushed down, its bottom cropped, and the
+   band above it (18% of the height, adjustable) is the clip's own top edge stretched and
+   blurred, so the text there covers none of the app. *Full screen*: text over the clip (most app
+   screens have no empty band; the editor says so). *Framed*: a smaller clip over a blurred copy
+   of itself.
 5. Every piece has its own **text overlays** (up to 6), separate from anything spoken: the words,
    a **preset**, then size, weight, text colour, outline colour and thickness, box or strip colour
    and opacity, alignment, position across and down, maximum width, and from/until (seconds into
@@ -1952,12 +1955,16 @@ an app clip; mix several app clips between the reactions to cut a demo out of yo
    the sound of a demo video that has some (VolumeReel reactions are silent).
 6. An optional **spoken line** per piece: the words, an ElevenLabs voice and when it starts. It is
    made once per line and voice and cached in `_ugc/_voices/`.
-7. **Music** (beside the video), from the VidGen music library: search by title, artist or mood,
-   filter by category and mood, listen with the play button, **Use**. Each track shows its
-   licence from the catalog: *Cleared, credit needed* (CC BY 4.0: put the credit line in the
-   caption), *TikTok-native sound* or *Not cleared* (all approved for your own accounts; say so
-   before one goes in a paid or brand post). **Cleared for commercial use only** narrows the
-   list. Then: music level, start
+7. **Music** (beside the video), from the whole VidGen music library: search by title, artist or
+   mood, filter by category and mood, listen with the play button, **Use**. **Suggest for this
+   video** ranks every track for the open video (its hook text and spoken lines, mood, pace, the
+   persona's account, its length) and says why each fits. Each track shows its licence from the
+   catalog, as information: *Cleared, credit needed* (the two CC BY 4.0 tracks: put the credit
+   line in the caption), *TikTok-native: add in TikTok* (a TikTok sound: better added in the
+   TikTok app than rendered in; ranked lower by the suggestions) or *Copyrighted: check before
+   posting* (Alex approved the whole library for his videos; a platform can still mute it, block
+   it in some countries or claim its YouTube ad revenue). The licence never limits the choice; it
+   is checked before posting (below). *Only the CC BY tracks* is an optional filter. Then: music level, start
    point in the track, fade in and out, loop to the video's length (or stop when the track ends),
    **dip under speech** and how far, and the levels of the spoken lines and the clips' own sound.
    *No music* is a choice too. The mix is brought to -16 LUFS (the loudness TikTok, Reels and
@@ -1994,16 +2001,22 @@ lines), the music and the mix. **Templates** (beside the video) lays one onto th
 gives the same video:
 
 ```bash
-python tools/ugc_make.py --list                          # templates, presets, cleared music
+python tools/ugc_make.py --list                          # templates, presets, the music library
+python tools/ugc_make.py --suggest --pace fast --mood funny --persona terrence   # rank the tracks
 python tools/ugc_make.py --template mei-snapchat-lesson  # make a video from a template
 python tools/ugc_make.py --spec my_video.json            # or from your own spec
 python tools/ugc_make.py --spec my_video.json --no-render   # create it, finish it in the editor
 ```
 
 A spec is `ugc.make()`'s dict; the templates are complete examples. A track can be any library
-id or file. `"music": {"pick": {"category": "humor", "talking": true}}` chooses for you, from the
-tracks the catalog clears for commercial use (`ugc.AUTO_PICK_CLEARED_ONLY`, on). The API has the same (`POST /api/ugc/make`,
-`/api/ugc/music-library`, `/api/ugc/text-presets`, `/api/ugc/text-layer`,
+id or file. `"music": {"pick": {"category": "humor", "mood": "funny", "pace": "fast"}}` chooses
+for you from the whole library (`ugc.pick_tracks`): category and `talking` filter, while mood,
+pace (`fast`, `medium`, `slow`), the hook's words (`hook`, or the first piece's text and spoken
+line), the persona's account and the video's length are scored. TikTok-native sounds rank lower
+unless `"native": true`; `"cleared_only": true` keeps to the CC BY tracks. The video's state
+records the choice and why (`music_pick`) and the music's rights (`music_rights`: its licence,
+the issues, whether a person should confirm). The API has the same (`POST /api/ugc/make`,
+`/api/ugc/music-library`, `/api/ugc/{id}/music-suggest`, `/api/ugc/text-presets`, `/api/ugc/text-layer`,
 `/api/ugc/{id}/frame`, `/api/ugc/templates`, `/api/ugc/{id}/apply-template`,
 `/api/ugc/{id}/template`).
 
@@ -2037,6 +2050,11 @@ TikTok and Instagram limit), then **Now** or **Schedule** a date and time.
   the app and post it yourself.
 - **YouTube title**: the caption's first line if you leave it empty (up to 100 characters).
 - **AI-generated label**: off by default; on, it sets TikTok's, YouTube's and Instagram's labels.
+- **Music rights**: before anything is uploaded the music is checked (`ugc.music_rights`). A
+  copyrighted or unknown track, a TikTok-native sound rendered into the video, or a CC BY credit
+  missing from the caption is listed, and **Post** waits for *I've checked the music for these
+  accounts* (`music_ok` in the API; without it the API answers 409 with the issues). This is the
+  one place the licence matters: making the video is never restricted.
 
 Everything is checked before the upload (an empty caption, an account that is not connected, a
 time in the past), so a mistake costs nothing. The page then remembers each post: **Check**

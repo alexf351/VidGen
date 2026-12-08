@@ -4626,7 +4626,8 @@ const UG_STYLE_FIELDS = ["size", "weight", "color", "outline_color", "outline", 
 const ugPreset = (id) => ((UG.textPresets || {}).presets || []).find((p) => p.id === id) || ((UG.textPresets || {}).presets || [])[0] || {};
 const ugOv = (ov, f) => (ov[f] !== undefined && ov[f] !== null ? ov[f] : ugPreset(ov.preset)[f]);
 
-const ugLayout = (p) => (p.layout === "framed" ? { layout: "framed", frame_scale: p.frame_scale ?? 0.72, frame_y: p.frame_y ?? 0.25 } : { layout: "full" });
+const ugLayout = (p) => (p.layout === "framed" ? { layout: "framed", frame_scale: p.frame_scale ?? 0.72, frame_y: p.frame_y ?? 0.25 }
+  : p.layout === "header" ? { layout: "header", header: p.header ?? 0.18 } : { layout: "full" });
 async function ugLayer(ov, kind, file, piece) {
   const key = JSON.stringify([ov, kind, file, piece]);
   UG.layers = UG.layers || new Map();
@@ -4657,13 +4658,19 @@ function ugStage(v, i, p) {
     poster: p.type === "reaction" && p.clip ? `/vr/poster/${encodeURIComponent(p.clip)}` : null }) : h("div", { class: "ug-stage-media ug-empty" }, "No clip yet");
   if (media.tagName === "VIDEO") media.muted = true;
   const framed = p.type === "demo" && p.layout === "framed" && media.tagName === "VIDEO";
-  const back = framed ? h("video", { class: "ug-stage-media ug-stage-back", src, muted: true, playsinline: true, preload: "auto" }) : null;
+  const header = p.type === "demo" && p.layout === "header" && media.tagName === "VIDEO";
+  const back = framed || header ? h("video", { class: `ug-stage-media ug-stage-back${header ? " ug-stage-band" : ""}`, src, muted: true, playsinline: true, preload: "auto" }) : null;
   if (back) back.muted = true;
   if (framed) { const L = ugLayout(p); media.classList.add("ug-stage-front");
     media.style.cssText = `left:${(1 - L.frame_scale) / 2 * 100}%;top:${L.frame_y * 100}%;width:${L.frame_scale * 100}%;height:auto`; }
+  // Header layout: the clip at full width pushed down (its bottom cropped), the band above it the
+  // clip's own top edge stretched and blurred, as the export draws it.
+  if (header) { const L = ugLayout(p); media.style.cssText = `top:${L.header * 100}%;height:${(1 - L.header) * 100}%;object-position:top`;
+    back.style.cssText = `height:${L.header * 100}%;object-position:top`; }
   const layer = h("div", { class: "ug-stage-text" });
   const exact = h("img", { class: "ug-stage-exact", alt: "The exact frame", hidden: true });
-  const tz = framed ? { y0: ((UG.textPresets || {}).safe_area || { top: 0.11 }).top, y1: ugLayout(p).frame_y - 0.01 } : chosen && chosen.text_zone;
+  const top = ((UG.textPresets || {}).safe_area || { top: 0.11 }).top;
+  const tz = framed ? { y0: top, y1: ugLayout(p).frame_y - 0.01 } : header ? { y0: top, y1: ugLayout(p).header } : chosen && chosen.text_zone;
   const zone = tz ? h("div", { class: "ug-zone", title: "Text here covers none of the app",
     style: `top:${tz.y0 * 100}%;height:${(tz.y1 - tz.y0) * 100}%` }) : null;
   const stage = h("div", { class: "ug-stage" }, back, media, zone, ugGuides(), layer, exact);
@@ -4820,7 +4827,7 @@ function ugSayEditor(p) {
 }
 
 // ---- music, from the VidGen music library (tools/music_library) and your own tracks
-const UG_LIC = { cleared: ["ok", "Cleared, credit needed"], platform: ["warn", "TikTok-native sound"], unverified: ["warn", "Not cleared"] };
+const UG_LIC = { cleared: ["ok", "Cleared, credit needed"], platform: ["native", "TikTok-native: add in TikTok"], unverified: ["warn", "Copyrighted: check before posting"] };
 function ugLicBadge(lic) {
   if (!lic) return h("span", { class: "ug-lic warn" }, "Licence unknown");
   const [cls, label] = UG_LIC[lic.class] || UG_LIC.unverified;
@@ -4878,7 +4885,9 @@ function ugMusicPanel(v, busy) {
       h("button", { class: "link-btn", type: "button", disabled: busy, onclick: () => setM({ track: "" }, true) }, "No music"))
       : h("div", { class: "muted" }, "No music: the video's sound is the voice and clips only (add music in the app you post from)."),
     info && info.licence && info.licence.credit ? h("div", { class: "field-note" }, `Put this credit in the caption: ${info.licence.credit}`) : null,
-    info && info.licence && info.licence.class !== "cleared" ? h("div", { class: "field-note warn" }, `${info.licence.label}. Fine for your own accounts; say so before it goes in a paid or brand post.`) : null,
+    v.music_rights && v.music_rights.issues.length ? h("div", { class: "field-note warn" },
+      `Checked again before posting: ${v.music_rights.issues.join("; ")}. Fine to make the video.`) : null,
+    v.music_pick ? h("div", { class: "field-note" }, `Picked for this video: ${v.music_pick.title}${v.music_pick.why.length ? ` (${v.music_pick.why.join(", ")})` : ""}.`) : null,
     m.track ? h("div", { class: "ug-music-grid" },
       rng("Music level", m.level, 0, 1, 0.01, pct, (x) => setM({ level: x })),
       h("label", { class: "look-label" }, "Start in the track (s)", h("input", { type: "number", min: 0, max: 600, step: 0.1, value: m.start, disabled: busy, onchange: (e) => setM({ start: Number(e.target.value) || 0 }) })),
@@ -4900,11 +4909,35 @@ function ugMusicPanel(v, busy) {
         h("select", { "aria-label": "Mood", onchange: (e) => { f.mood = e.target.value; draw(); } },
           h("option", { value: "" }, "Any mood"), moods.map((x) => h("option", { value: x, selected: f.mood === x }, x)))),
       h("label", { class: "ug-check" }, h("input", { type: "checkbox", checked: f.cleared, onchange: (e) => { f.cleared = e.target.checked; draw(); } }),
-        "Cleared for commercial use only"),
+        "Only the CC BY tracks (optional filter)"),
+      ugSuggest(v, f, busy, setM),
       list,
       own.length ? h("div", { class: "ug-row" }, h("select", { "aria-label": "Your own tracks", disabled: busy, onchange: (e) => { if (e.target.value) setM({ track: e.target.value }, true); } },
         h("option", { value: "" }, "Or one of your own tracks…"), own.map((t) => h("option", { value: t.name, selected: t.name === m.track }, t.title || t.name)))) : null,
-      h("div", { class: "field-note" }, `${lib.length} library tracks downloaded (tools/music_library/sync.py --clips). Every track is approved for your own accounts; the badge is its licence. A track a script chooses for you is a cleared one.`)));
+      h("div", { class: "field-note" }, `${lib.length} library tracks downloaded (tools/music_library/sync.py --clips). Any of them can be used, by you or by a script; the badge is its licence, and the music is checked again before posting.`)));
+}
+
+// The tracks that best fit this video (hook, spoken lines, persona, length), from the whole library:
+// the same ranking a script's music pick uses (ugc.pick_tracks).
+function ugSuggest(v, f, busy, setM) {
+  const out = h("div", { class: "ug-suggest" });
+  const pace = h("select", { "aria-label": "Pace" }, [["", "Any pace"], ["fast", "Fast"], ["medium", "Medium"], ["slow", "Slow"]].map(([val, name]) => h("option", { value: val }, name)));
+  const go = h("button", { class: "btn small", type: "button", disabled: busy, onclick: async () => {
+    go.disabled = true;
+    try {
+      const q = new URLSearchParams({ category: f.category, mood: f.mood, pace: pace.value, search: f.text, cleared: f.cleared ? "true" : "false" });
+      const r = await api("GET", `/api/ugc/${encodeURIComponent(v.id)}/music-suggest?${q}`);
+      rows.replaceChildren(...r.tracks.map((t) => h("div", { class: "ug-track" },
+        h("button", { class: "icon-btn", type: "button", title: "Listen", "aria-label": `Listen to ${t.title}`, onclick: () => ugPreviewTrack(t.file, 0) }, icon("play", 13)),
+        h("span", { class: "ug-track-name" }, h("b", {}, t.title), h("span", { class: "muted" }, ` ${t.why.join(" · ") || t.category}`)),
+        ugLicBadge(t.licence),
+        h("button", { class: "btn small", type: "button", disabled: busy, onclick: () => setM({ track: t.file, level: t.level }, true) }, "Use"))));
+    } catch (e) { toast(e.message, "bad"); }
+    go.disabled = false;
+  } }, "Suggest for this video");
+  const rows = h("div", { class: "ug-tracks" });
+  out.append(h("div", { class: "ug-row" }, go, pace, h("span", { class: "muted" }, "ranks the whole library by the hook, mood, pace and account")), rows);
+  return out;
 }
 
 // ---- templates: keep a video's settings to start the next one from
@@ -4955,13 +4988,15 @@ function ugPieceEditor(v, busy) {
       num("seconds", "Show for (s)", 0.3, 30, 0.1, p.type === "reaction" ? "the whole clip" : "4")),
     p.type === "demo" ? h("div", { class: "ug-row" },
       h("label", { class: "look-label" }, "Layout", h("select", { onchange: (e) => { p.layout = e.target.value; ugCommit(); redraw(true); } },
-        [["full", "Full screen"], ["framed", "Framed: clip lower, text above"]].map(([val, label]) => h("option", { value: val, selected: (p.layout || "full") === val }, label)))),
+        [["header", "Full width, text band on top"], ["full", "Full screen, text over the clip"], ["framed", "Framed: smaller clip, text above"]].map(([val, label]) => h("option", { value: val, selected: (p.layout || "full") === val }, label)))),
+      p.layout === "header" ? h("label", { class: "look-label" }, "Text band", h("input", { type: "range", min: 0.1, max: 0.3, step: 0.01, value: p.header ?? 0.18,
+        onchange: (e) => { p.header = Number(e.target.value); ugCommit(); redraw(true); } })) : null,
       p.layout === "framed" ? h("label", { class: "look-label" }, "Clip size", h("input", { type: "range", min: 0.5, max: 0.95, step: 0.01, value: p.frame_scale ?? 0.72,
         onchange: (e) => { p.frame_scale = Number(e.target.value); ugCommit(); redraw(true); } })) : null,
       p.layout === "framed" ? h("label", { class: "look-label" }, "Clip top", h("input", { type: "range", min: 0.12, max: 0.5, step: 0.01, value: p.frame_y ?? 0.25,
         onchange: (e) => { p.frame_y = Number(e.target.value); ugCommit(); redraw(true); } })) : null) : null,
-    p.type === "demo" && ugDemoOf(p.file) && ugDemoOf(p.file).kind === "lib" && !ugDemoOf(p.file).text_zone && p.layout !== "framed"
-      ? h("div", { class: "field-note warn" }, "This screen has no empty band: text will cover some of the app. The framed layout leaves room above the clip.") : null,
+    p.type === "demo" && ugDemoOf(p.file) && ugDemoOf(p.file).kind === "lib" && !ugDemoOf(p.file).text_zone && !["framed", "header"].includes(p.layout)
+      ? h("div", { class: "field-note warn" }, "This screen has no empty band: text will cover some of the app. \"Full width, text band on top\" keeps the clip full width and puts the text above it.") : null,
     h("label", { class: "ug-check" }, h("input", { type: "checkbox", checked: !!p.actor_audio,
       onchange: (e) => { p.actor_audio = e.target.checked; ugCommit(); } }), "Keep this clip's own sound"),
     h("span", { class: "sec-label" }, "Text on this piece"),
@@ -5028,7 +5063,8 @@ function ugPostPanel(v, busy) {
   if (!v.made) { box.append(h("div", { class: "muted" }, v.video ? "Make the video again first: it changed." : "Make the video first.")); return box; }
   const prefs = ugPostPrefs();
   const f = { accounts: new Set(prefs.accounts || []), caption: "", tiktok_draft: prefs.tiktok_draft !== false, ai_label: !!prefs.ai_label,
-    when: "now", at: "", youtube_title: "" };
+    when: "now", at: "", youtube_title: "", music_ok: false };
+  const mr = v.music_rights || { issues: [], credit: "" };
   const body = h("div", { class: "ug-post-body" }, h("span", { class: "muted" }, h("span", { class: "spin" }), " Loading your accounts…"));
   box.append(body);
   const draw = (accs) => {
@@ -5043,8 +5079,14 @@ function ugPostPanel(v, busy) {
       count.textContent = `${f.caption.length} / 2200`;
       count.classList.toggle("warn", f.caption.length > 2200);
       go.textContent = f.when === "later" ? "Schedule" : has("tiktok") && f.tiktok_draft && picked().length === 1 ? "Send to TikTok drafts" : "Post";
-      go.disabled = busy || !f.accounts.size || !f.caption.trim() || f.caption.length > 2200 || (f.when === "later" && !f.at);
+      const credit = mr.credit && !f.caption.toLowerCase().includes(mr.credit.split(" by ")[0].replace(/"/g, "").toLowerCase());
+      const issues = [...mr.issues.filter((x) => !x.startsWith("the caption needs")), ...(credit ? [`the caption needs the credit line: ${mr.credit}`] : [])];
+      go.disabled = busy || !f.accounts.size || !f.caption.trim() || f.caption.length > 2200 || (f.when === "later" && !f.at) || (issues.length && !f.music_ok);
       extra.replaceChildren(...[
+        issues.length ? h("div", { class: "ug-rights" }, h("span", { class: "sec-label" }, "Music rights"),
+          ...issues.map((x) => h("div", { class: "field-note warn" }, x)),
+          h("label", { class: "ug-check" }, h("input", { type: "checkbox", checked: f.music_ok, onchange: (e) => { f.music_ok = e.target.checked; refresh(); } }),
+            "I've checked the music for these accounts")) : null,
         has("tiktok") ? h("label", { class: "ug-check" }, h("input", { type: "checkbox", checked: f.tiktok_draft, onchange: (e) => { f.tiktok_draft = e.target.checked; refresh(); } }),
           "TikTok: send to drafts (you add the sound in the app and post it)") : null,
         has("youtube") ? h("label", { class: "ct-field" }, h("span", { class: "sec-label" }, "YouTube title"),
@@ -5079,7 +5121,7 @@ function ugPostPanel(v, busy) {
       go.disabled = true;
       try {
         await api("POST", `/api/ugc/${encodeURIComponent(v.id)}/post`, { caption: f.caption.trim(), accounts: [...f.accounts], scheduled_at: whenIso,
-          tiktok_draft: f.tiktok_draft, ai_label: f.ai_label, youtube_title: f.youtube_title.trim() });
+          tiktok_draft: f.tiktok_draft, ai_label: f.ai_label, youtube_title: f.youtube_title.trim(), music_ok: f.music_ok });
         toast("Uploading to Post Bridge…"); refreshJobs(); renderUgc(v.id);
       } catch (e) { toast(e.message, "bad"); go.disabled = false; }
     };

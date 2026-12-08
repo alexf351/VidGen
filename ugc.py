@@ -19,9 +19,9 @@ _ugc/_voices/.
 Every piece can be trimmed and carries its own text overlays (ugc_text.py: Snapchat Classic,
 TikTok Classic, TikTok Background or VidGen's own styles), each placed, sized and timed on its
 own. The editor's preview draws them with the same code as the export. The music is picked from
-the VidGen music library (tools/music_library: catalog.json, pick.py, sync.py); only tracks the
-catalog clears for commercial use are chosen for you (pick_track, make; AUTO_PICK_CLEARED_ONLY);
-any library track can be set by hand. Templates keep a
+the VidGen music library (tools/music_library: catalog.json, pick.py, sync.py): any of its tracks,
+by hand or chosen for you by mood, category, hook, pace and account (pick_tracks); the licence is
+reported, never a limit, and music_rights() flags it before posting. Templates keep a
 video's settings to reuse (assets/ugc-templates/, _ugc/_templates/), and make() builds a whole
 video from one spec, for scripts and Claude (tools/ugc_make.py).
 
@@ -72,7 +72,11 @@ ACTOR_LEVEL = 0.8             # a clip's own sound, when it is kept
 LOUDNESS = -16                # LUFS: the finished mix, as loud as the apps play videos
 VOICE_LEVEL = 1.0             # the spoken lines
 OVERLAYS_MAX = 6              # text overlays on one piece
-LAYOUTS = ("full", "framed")  # a demo clip fills the frame, or sits lower and smaller with room for text above
+# A demo clip "full" fills the frame; "header" keeps it full width and full size, pushed down so
+# a band in the app's own background colour sits above it for text (the slice it loses at the
+# bottom is where the apps put their caption anyway); "framed" sets it lower and smaller.
+LAYOUTS = ("full", "header", "framed")
+HEADER = 0.18                 # the header band's height, share of the frame
 FRAME_SCALE, FRAME_Y = 0.72, 0.25   # the framed clip's width (share of the frame) and its top (share of the height)
 TEMPLATE_DIR = ROOT / "assets" / "ugc-templates"   # templates shipped with VidGen (yours go in _ugc/_templates/)
 
@@ -209,6 +213,8 @@ def clean(data: dict) -> tuple[dict, list[str]]:
             problems.append(f"{where}'s layout must be full or framed")
             layout = "full"
         piece["layout"] = layout
+        if layout == "header":
+            piece["header"] = _num(p.get("header"), 0.1, 0.3, f"{where}'s header height", problems, HEADER)
         if layout == "framed":
             piece["frame_scale"] = _num(p.get("frame_scale"), 0.5, 0.95, f"{where}'s clip size", problems, FRAME_SCALE)
             piece["frame_y"] = _num(p.get("frame_y"), 0.12, 0.5, f"{where}'s clip top", problems, FRAME_Y)
@@ -285,7 +291,7 @@ def _clean_say(value, where: str, problems: list[str]) -> dict | None:
 def _clean_music(value, problems: list[str]) -> dict:
     """The music bed. "track" is a file in assets/music/ (or a library id like vgal-002-monkeys,
     which becomes its recommended file), or "" for no music. A track chosen for you comes from
-    the tracks cleared for commercial use: see pick_track()."""
+    the whole library: see pick_tracks()."""
     import music
     out = {"track": "", "level": MUSIC_DEFAULT_LEVEL, "start": 0.0, "loop": True, "fade_in": MUSIC_FADE_IN,
            "fade_out": MUSIC_FADE_OUT, "duck": True, "duck_level": MUSIC_WITH_VOICE}
@@ -356,23 +362,107 @@ def music_library(text: str = "", category: str = "", mood: str = "", talking: b
              "licence": pick.licence(t)} for t in hits]
 
 
-# A track chosen FOR you (make()'s "music": {"pick": ...}) comes only from the tracks the catalog
-# clears for commercial use (today the two CC BY tracks). Any library track can still be set by
-# hand or by id. Alex's library policy (tools/music_library, Dec 8 2026) allows picking any
-# track; turn this off to let make() pick from the whole library too.
-AUTO_PICK_CLEARED_ONLY = True
+# Picking a track for you (make()'s "music": {"pick": ...}) searches the WHOLE library (Alex
+# approved it for his videos, Dec 7-8 2026; tools/music_library). Licensing never limits the
+# choice: it is scored and reported, and music_rights() flags it before anything is posted.
+# TikTok-native sounds rank below embeddable tracks (they are better added in the TikTok app),
+# unless "native": true asks for them; "cleared_only": true keeps to the CC BY tracks.
+PACE_MOODS = {
+    "fast": {"energetic", "hype", "punchy", "upbeat", "aggressive", "sped-up", "epic", "festive"},
+    "medium": {"playful", "feel-good", "quirky", "funny", "inspiring", "uplifting", "focused", "clean"},
+    "slow": {"calm", "chill", "dreamy", "aesthetic", "emotional", "heartfelt", "nostalgic", "slowed", "piano", "melancholic"},
+}
+PERSONA_ACCOUNT = {"mina": "mei learns ai", "terrence": "ai with ari", "": "official iro"}
+_PICK_SKIP = {"the", "and", "for", "with", "that", "this", "you", "your", "are", "was", "but", "not", "its", "it's",
+              "how", "what", "when", "why", "who", "into", "from", "just", "like", "about", "have", "has"}
 
 
-def pick_track(category=(), mood=(), talking: bool = False, text: str = "") -> dict:
-    """The best matching track, as a music block, through pick.search(). With
-    AUTO_PICK_CLEARED_ONLY, only tracks cleared for commercial use; raises if none matches."""
+def _words(text: str) -> list[str]:
+    import re
+    return [w for w in re.findall(r"[a-z0-9']+", (text or "").lower()) if len(w) > 2 and w not in _PICK_SKIP]
+
+
+def pick_tracks(category=(), mood=(), talking: bool = False, text: str = "", hook: str = "", pace: str = "",
+                persona: str | None = None, seconds: float = 0.0, native: bool = False,
+                cleared_only: bool = False, n: int = 5) -> list[dict]:
+    """The downloaded library tracks ranked for a video, best first, each with its score, why it
+    was chosen and its licence. Category, "talking" and cleared_only filter; everything else
+    (mood, the hook's words, pace, the persona's account, length, licence) is scored."""
     pick = _pick()
-    hits = pick.search(tuple(category), tuple(mood), talking, None, text, cleared_only=AUTO_PICK_CLEARED_ONLY)
+    hits = pick.search(tuple(category), (), talking, None, "", cleared_only=cleared_only)
+    moods = {m.lower() for m in mood}
+    pace_moods = PACE_MOODS.get((pace or "").lower(), set())
+    words = _words(f"{text} {hook}")
+    account = PERSONA_ACCOUNT.get(persona) if persona is not None else None
+    out = []
+    for t in hits:
+        score, why = 0.0, []
+        tm = set(t["mood"])
+        if moods & tm:
+            score += 3 * len(moods & tm); why.append("mood " + ", ".join(sorted(moods & tm)))
+        if pace_moods & tm:
+            score += 2; why.append(f"{pace} pace")
+        blob = " ".join([t["title"], t["artist"], t["recommended_formats"], t["category"], " ".join(tm)]).lower()
+        hit = [w for w in words if w in blob]
+        if hit:
+            score += 1.5 * len(hit); why.append("fits " + ", ".join(dict.fromkeys(hit)))
+        if text and text.lower() in f"{t['title']} {t['artist']}".lower():
+            score += 8; why.append("named")
+        if account and account in t["best_accounts"].lower():
+            score += 2; why.append("suits the account")
+        if talking:
+            score += {"yes": 2, "partly": 1}.get(t["under_dialogue"], 0)
+        lic = pick.licence(t)
+        if lic["class"] == "platform":
+            if native:
+                score += 1
+            else:
+                score -= 4; why.append("TikTok-native, ranked lower")
+        seg = float(t["recommended_segment"].get("seconds") or 0)
+        if seconds and seg and seg < seconds:
+            score -= 1; why.append("loops")
+        out.append({"id": t["id"], "file": t["recommended_segment"]["file"], "title": t["title"], "artist": t["artist"],
+                    "category": t["category_key"], "mood": t["mood"], "score": round(score, 2), "why": why,
+                    "level": (t.get("ugc_music") or {}).get("level", MUSIC_DEFAULT_LEVEL), "licence": lic, "rank": t["rank"]})
+    out.sort(key=lambda r: (-r["score"], r["rank"]))
+    return out[:max(1, n)]
+
+
+def pick_track(category=(), mood=(), talking: bool = False, text: str = "", **query) -> dict:
+    """The best track for a video as a music block {track, level}, from the whole library
+    (pick_tracks). Raises only when nothing matches the filters."""
+    hits = pick_tracks(category, mood, talking, text, n=1, **query)
     if not hits:
-        raise StepError("no downloaded track " + ("cleared for commercial use " if AUTO_PICK_CLEARED_ONLY else "")
-                        + "matches; pick one by hand (the editor shows each track's licence) or use no music")
-    t = hits[0]
-    return {"track": t["recommended_segment"]["file"], "level": (t.get("ugc_music") or {}).get("level", MUSIC_DEFAULT_LEVEL)}
+        raise StepError("no downloaded library track matches; loosen the category or use no music")
+    return {"track": hits[0]["file"], "level": hits[0]["level"]}
+
+
+def music_rights(data: dict, platforms=(), caption: str | None = None, tiktok_draft: bool = True) -> dict:
+    """The music's rights, for posting: {track, title, class, label, credit, issues, review}.
+    "review" is True when a person should confirm before the video goes out: an uncleared or
+    unknown track, a TikTok-native sound embedded in the video, or a credit missing from the
+    caption. This never blocks making the video; posting asks for a confirmation (music_ok)."""
+    track = (data.get("music") or {}).get("track") or ""
+    if not track:
+        return {"track": "", "title": "", "class": "none", "label": "No music", "credit": "", "issues": [], "review": False}
+    info = track_info(track)
+    platforms = {str(p).lower() for p in platforms}
+    issues = []
+    if info is None:
+        issues.append("the music is not in the library catalog, so its rights are unknown")
+        return {"track": track, "title": track, "class": "unknown", "label": "Not in the catalog", "credit": "",
+                "issues": issues, "review": True}
+    lic = info["licence"]
+    if lic["class"] == "unverified":
+        issues.append(f"{info['title']} is {lic['label'].lower()}: a platform can mute it, block it in some countries"
+                      " or, on YouTube, claim its ad revenue")
+    elif lic["class"] == "platform":
+        issues.append(f"{info['title']} is a TikTok-native sound: rendered into the video it can be muted, and other platforms"
+                      " have no licence for it" + ("; for TikTok, post without music and add the sound in the app" if "tiktok" in platforms or not platforms else ""))
+    if lic["credit"] and caption is not None and lic["credit"].split(" by ")[0].strip('"').lower() not in (caption or "").lower():
+        issues.append(f"the caption needs the credit line: {lic['credit']}")
+    return {"track": track, "title": info["title"], "class": lic["class"], "label": lic["label"], "credit": lic["credit"],
+            "issues": issues, "review": bool(issues)}
 
 
 def update(video_id: str, changes: dict) -> dict:
@@ -391,6 +481,8 @@ def update(video_id: str, changes: dict) -> dict:
         raise StepError("; ".join(hard))
     for old in ("hook", "demo", "outro"):
         data.pop(old, None)
+    if "music" in changes and (changes.get("music") or {}).get("track") != (data.get("music") or {}).get("track"):
+        data.pop("music_pick", None)                   # chosen by hand now
     data.update(tidy)
     write_json(video_dir(video_id) / "meta.json", data)
     return data
@@ -442,7 +534,7 @@ def state(video_id: str, data: dict | None = None) -> dict:
     return {"id": video_id, "name": tidy["name"], "created": data.get("created", ""), "persona": tidy["persona"],
             "timeline": tidy["timeline"], "music": tidy["music"], "mix": tidy["mix"], "music_info": track_info(tidy["music"]["track"]),
             "warnings": warnings(tidy), "problems": problems, "missing": missing(tidy), "made": fresh, "stale": has and not fresh,
-            "seconds": made.get("seconds"), "error": data.get("error"), "posts": data.get("posts") or [],
+            "music_rights": music_rights(tidy), "music_pick": data.get("music_pick"), "seconds": made.get("seconds"), "error": data.get("error"), "posts": data.get("posts") or [],
             "post_error": data.get("post_error"), "folder": str(d)}
 
 
@@ -564,6 +656,8 @@ def text_zone(demo_id: str, piece: dict | None = None) -> dict | None:
     library clip's empty band (catalog.json "text_zone"). None when the clip has no such band."""
     if piece and piece.get("layout") == "framed":
         return {"y0": ugc_text.safe_area()["top"], "y1": round(piece.get("frame_y", FRAME_Y) - 0.01, 3), "framed": True}
+    if piece and piece.get("layout") == "header":
+        return {"y0": ugc_text.safe_area()["top"], "y1": round(piece.get("header", HEADER), 3), "header": True}
     if not demo_id.startswith("lib/"):
         return None
     name = demo_id.split("/", 1)[1]
@@ -586,6 +680,12 @@ def _fit(path: Path, piece: dict | None = None) -> str:
     """The filter that makes a video fill 1080x1920: a tall one is scaled to cover; anything
     else sits whole in the middle over a blurred, darkened copy of itself. In the framed layout
     the clip is set smaller and lower over a blurred copy, leaving room for text above it."""
+    if piece and piece.get("layout") == "header":
+        top = int(round(H * piece.get("header", HEADER)))
+        # the band is the clip's own top edge stretched up and softened, so it meets the clip
+        # without a seam on flat and gradient backgrounds alike
+        return (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},split[ha][hb];"
+                f"[ha]crop={W}:{H - top}:0:0[hm];[hb]crop={W}:6:0:0,scale={W}:{top},boxblur=12:1[hh];[hh][hm]vstack")
     if piece and piece.get("layout") == "framed":
         fw = int(W * piece.get("frame_scale", FRAME_SCALE)) // 2 * 2
         y = int(round(H * piece.get("frame_y", FRAME_Y)))
@@ -600,6 +700,22 @@ def _fit(path: Path, piece: dict | None = None) -> str:
         return f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
     return (f"split[a][b];[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=30:2,"
             f"eq=brightness=-0.12[bg];[b]scale={W}:{H}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2")
+
+
+_TOP_COLORS: dict = {}
+
+
+def top_color(path: Path) -> str:
+    """The clip's background colour at its top edge (RRGGBB), for the header band."""
+    key = (str(path), path.stat().st_mtime if path.exists() else 0)
+    if key not in _TOP_COLORS:
+        import subprocess
+        out = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", "0.5", "-i", str(path), "-frames:v", "1",
+                              "-vf", "crop=iw:ih*0.015:0:0,scale=1:1,format=rgb24", "-f", "rawvideo", "-"],
+                             capture_output=True)
+        b = out.stdout[:3]
+        _TOP_COLORS[key] = b.hex().upper() if len(b) == 3 else "000000"
+    return _TOP_COLORS[key]
 
 
 def plan(data: dict) -> tuple[list[dict], float]:
@@ -617,6 +733,7 @@ def plan(data: dict) -> tuple[list[dict], float]:
                       "seconds": round(max(0.3, min(want, length - start)), 3), "file": p.get("file", ""),
                       "overlays": p["overlays"], "say": p.get("say"), "actor_audio": p.get("actor_audio", False),
                       "layout": p.get("layout", "full"), "frame_scale": p.get("frame_scale", FRAME_SCALE),
+                      "header": p.get("header", HEADER),
                       "frame_y": p.get("frame_y", FRAME_Y)})
     t = 0.0
     for p in parts:
@@ -755,14 +872,14 @@ def warnings(data: dict) -> list[str]:
             box = ugc_text.render(ov)["box"]
             found = ugc_text.where_problems(box, p["type"], zone)
             if busy:
-                found.append("covers the app: this clip has no empty band, so use the framed layout (the clip sits lower, the text above it)")
+                found.append("covers the app: this screen has no empty band, so use the header layout (the clip stays full width, pushed down, with the text above it)")
             out += [f"piece {k + 1}, text {j + 1} {w}" for w in found]
     info = track_info(data["music"]["track"])
     if data["music"]["track"]:
         if info is None:
             out.append("the music is not in the library catalog: its licence is unknown, so keep it to your own accounts")
         elif info["licence"]["class"] != "cleared":
-            out.append(f"the music ({info['title']}) is {info['licence']['label'].lower()}")
+            out.append(f"the music ({info['title']}) is {info['licence']['label'].lower()}: fine to make; it is confirmed before posting")
         elif info["licence"]["credit"]:
             out.append(f"credit the music in the caption: {info['licence']['credit']}")
     return out
@@ -941,12 +1058,96 @@ def apply_template(video_id: str, template_id: str, part: str = "all") -> dict:
         theirs = t.get("timeline") or []
         changes = {"timeline": [{**p, "overlays": theirs[i].get("overlays", [])} if i < len(theirs) else p
                                 for i, p in enumerate(mine)]}
+    if isinstance(changes.get("timeline"), list):
+        changes["timeline"] = _auto_place(changes["timeline"])
     if "persona" in changes and changes["persona"] == data.get("persona"):
         changes.pop("persona")
     if "persona" in changes:
         # change the persona first (it clears the old reactions), then lay the template's clips on
         update(video_id, {"persona": changes.pop("persona")})
     return update(video_id, changes)
+
+
+def clear_spot(path: Path, start: float, seconds: float, ov: dict, kind: str = "demo",
+               layout: str = "full", header: float = HEADER) -> float:
+    """The height (share of the frame) where this text covers the least of the clip, over the
+    frames the piece shows: the calmest band between the apps' header and caption. On a question
+    screen that is usually the gap under the answers; on a reaction, above the face."""
+    import subprocess
+    import tempfile as _tmp
+    from PIL import Image, ImageFilter
+    r = ugc_text.render({**ov, "y": 0.5})
+    box_h = (r["box"][3] - r["box"][1]) / H
+    gap = (r["box"][1] - 0.5 * H) / H                    # from the overlay's y to its visible top
+    sa = ugc_text.safe_area()
+    if layout == "header":
+        # centred in the band between the apps' header and the clip
+        return round((sa["top"] + header) / 2 - box_h / 2 - gap, 3)
+    lo, hi = sa["top"] + 0.005, 1 - sa["bottom"] - box_h - 0.005
+    if kind == "reaction":
+        hi = min(hi, 0.3 - box_h)                        # keep it above the face
+    n = 320
+    rows = [0.0] * n
+    with _tmp.TemporaryDirectory() as tmp:
+        for k in range(6):
+            out = Path(tmp) / f"f{k}.png"
+            at = start + seconds * (k + 0.5) / 6
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{at:.2f}", "-i", str(path), "-frames:v", "1",
+                            "-vf", f"{_fit(path)},scale=180:{n},format=gray", str(out)], check=True)
+            col = Image.open(out).convert("L").filter(ImageFilter.FIND_EDGES).resize((1, n), Image.BOX)
+            rows = [max(v, col.getpixel((0, y))) for y, v in enumerate(rows)]
+    band = max(1, int(round(box_h * n)))
+    best = None
+    for y in range(int(lo * n), int(hi * n) + 1):
+        score = sum(rows[y:y + band]) / band
+        if best is None or score < best[0] - 0.01:
+            best = (score, y)
+    if best is None:
+        return round(max(lo, 0.0), 3)
+    return round(best[1] / n - gap, 3)
+
+
+def _auto_place(timeline: list) -> list:
+    """Overlays with "y": "auto" get a measured clear spot (clear_spot)."""
+    import volumereel
+    out = []
+    for p in timeline:
+        p = dict(p)
+        ovs = p.get("overlays") or []
+        if any(isinstance(o, dict) and o.get("y") == "auto" for o in ovs):
+            path = volumereel.clip(p["clip"]) if p.get("type") == "reaction" else demo_path(p.get("file") or "")
+            from media import probe_duration
+            start = float(p.get("start") or 0)
+            seconds = float(p.get("seconds") or probe_duration(path) - start)
+            p["overlays"] = [{**o, "y": clear_spot(path, start, seconds, o, p.get("type", "demo"),
+                                                   p.get("layout", "full"), float(p.get("header") or HEADER))}
+                             if isinstance(o, dict) and o.get("y") == "auto" else o for o in ovs]
+        out.append(p)
+    return out
+
+
+def _pick_for(video_id: str, q: dict) -> dict:
+    """make()'s music pick: the query, filled in from the video itself where it says nothing
+    (the hook = the first piece's text and spoken line, talking = any spoken line or clip
+    sound, the persona's account, the length). Records what was chosen and why."""
+    st = state(video_id)
+    tl = st["timeline"]
+    first = tl[0] if tl else {}
+    hook = q.get("hook") or " ".join([ov.get("text", "") for ov in first.get("overlays", [])]
+                                     + [(first.get("say") or {}).get("text", "")])
+    talking = bool(q["talking"]) if "talking" in q else any(p.get("say") or p.get("actor_audio") for p in tl)
+    seconds = sum(float(p.get("seconds") or 2.9) for p in tl)
+    cat = q.get("category") or ()
+    mood = q.get("mood") or ()
+    hits = pick_tracks([cat] if isinstance(cat, str) else list(cat), [mood] if isinstance(mood, str) else list(mood),
+                       talking, q.get("search") or "", hook=hook, pace=q.get("pace") or "",
+                       persona=st["persona"], seconds=seconds, native=bool(q.get("native")),
+                       cleared_only=bool(q.get("cleared_only")), n=3)
+    if not hits:
+        raise StepError("no downloaded library track matches the music pick; loosen the category or use no music")
+    record = {"query": q, "chosen": hits[0]["id"], "title": hits[0]["title"], "why": hits[0]["why"],
+              "licence": hits[0]["licence"]["label"], "runners_up": [h["id"] for h in hits[1:]]}
+    return {"track": hits[0]["file"], "level": hits[0]["level"]}, record
 
 
 def make(spec: dict, render: bool = True, log=print) -> dict:
@@ -956,24 +1157,32 @@ def make(spec: dict, render: bool = True, log=print) -> dict:
          "timeline": [...], "music": {...} or {"pick": {"category", "mood", "talking", "search"}},
          "mix": {...}}
 
-    "music": {"pick": ...} chooses the best track cleared for commercial use, never one whose
-    use is unknown. Returns the video's state (rendered when render is True)."""
+    An overlay's "y": "auto" is placed where it covers the least of its clip (clear_spot).
+
+    "music": {"pick": {...}} chooses the best library track (pick_tracks: category, mood,
+    talking, search, hook, pace, persona, native, cleared_only); its rights are reported in
+    "music_rights" and checked again before posting. Returns the video's state (rendered when render is True)."""
     spec = dict(spec)
     music_spec = spec.get("music")
-    if isinstance(music_spec, dict) and isinstance(music_spec.get("pick"), dict):
-        q = music_spec["pick"]
-        chosen = pick_track(q.get("category") and [q["category"]] or (), q.get("mood") and [q["mood"]] or (),
-                            bool(q.get("talking")), q.get("search") or "")
-        spec["music"] = {**{k: v for k, v in music_spec.items() if k != "pick"}, **chosen,
-                         **({"level": music_spec["level"]} if "level" in music_spec else {})}
+    query = music_spec.get("pick") if isinstance(music_spec, dict) and isinstance(music_spec.get("pick"), dict) else None
+    if query is not None:
+        spec.pop("music")
     vid = new(spec.get("name") or "UGC video", spec.get("persona") or "")["id"]
     if spec.get("template"):
         apply_template(vid, spec["template"], "all")
+    if isinstance(spec.get("timeline"), list):
+        spec["timeline"] = _auto_place(spec["timeline"])
     changes = {k: spec[k] for k in ("persona", "timeline", "music", "mix") if k in spec}
     if "persona" in changes:
         update(vid, {"persona": changes.pop("persona")})
     if changes:
         update(vid, changes)
+    if query is not None:
+        block, record = _pick_for(vid, query)
+        update(vid, {"music": {**{k: v for k, v in music_spec.items() if k != "pick"}, **block}})
+        data = load(vid)
+        data["music_pick"] = record
+        write_json(video_dir(vid) / "meta.json", data)
     st = state(vid)
     if st["problems"] or st["missing"]:
         raise StepError(f"video {vid} is not ready: " + "; ".join(st["problems"] + st["missing"]))

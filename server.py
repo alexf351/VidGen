@@ -235,6 +235,7 @@ class PostIn(BaseModel):
     tiktok_draft: bool = True         # to TikTok's drafts, to finish in the app (add a sound)
     ai_label: bool = False            # the platforms' "AI-generated" labels
     youtube_title: str = ""
+    music_ok: bool = False            # the music's rights were checked (ugc.music_rights)
 
 
 class UgcPersona(BaseModel):
@@ -2189,6 +2190,25 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
         return {"tracks": ugc.music_library(text, category, mood, talking, cleared),
                 "categories": {k: sorted(v) for k, v in sorted(cats.items())}}
 
+    @app.get("/api/ugc/{video_id}/music-suggest")
+    def ugc_music_suggest(video_id: str, category: str = "", mood: str = "", pace: str = "", search: str = "",
+                          native: bool = False, cleared: bool = False) -> dict:
+        """The library tracks that best fit this video (its hook, spoken lines, persona and
+        length), from the whole library: the same ranking make()'s music pick uses."""
+        ugc_or_404(video_id)
+        st = ugc.state(video_id)
+        tl = st["timeline"]
+        first = tl[0] if tl else {}
+        hook = " ".join([ov.get("text", "") for ov in first.get("overlays", [])] + [(first.get("say") or {}).get("text", "")])
+        try:
+            hits = ugc.pick_tracks([category] if category else (), [mood] if mood else (),
+                                   any(x.get("say") or x.get("actor_audio") for x in tl), search, hook=hook, pace=pace,
+                                   persona=st["persona"], seconds=sum(float(x.get("seconds") or 2.9) for x in tl),
+                                   native=native, cleared_only=cleared, n=6)
+        except StepError as e:
+            raise HTTPException(400, str(e)) from e
+        return {"tracks": hits, "hook": hook}
+
     @app.get("/api/ugc/text-presets")
     def ugc_text_presets() -> dict:
         return {"presets": ugc_text.presets_out(), "safe_zones": ugc_text.SAFE_ZONES,
@@ -2208,7 +2228,7 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
         zone = ugc.text_zone(body.file, body.piece) if body.kind == "demo" else None
         found = ugc_text.where_problems(tuple(place["box"]), body.kind, zone)
         if body.kind == "demo" and zone is None and ugc.clear_band_known(body.file):
-            found.append("covers the app: this clip has no empty band, so use the framed layout (the clip sits lower, the text above it)")
+            found.append("covers the app: this screen has no empty band, so use the header layout (the clip stays full width, pushed down, with the text above it)")
         return {"png": "data:image/png;base64," + base64.b64encode(png).decode(), **place, "problems": problems,
                 "warnings": found, "text_zone": zone}
 
@@ -2315,9 +2335,16 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
             raise HTTPException(400, "make the video first" if not video.is_file() else "the video changed since it was made: make it again first")
         choice = body.model_dump()
         try:
-            postbridge.post_settings(choice, {a["id"]: a for a in postbridge.accounts()})
+            accs = {a["id"]: a for a in postbridge.accounts()}
+            postbridge.post_settings(choice, accs)
         except StepError as e:
             raise HTTPException(400, str(e)) from e
+        # Music rights never stop a video being made; they are confirmed before it goes out.
+        rights = ugc.music_rights(ugc.load(video_id), [accs[i]["platform"] for i in body.accounts if i in accs],
+                                  body.caption, body.tiktok_draft)
+        if rights["review"] and not body.music_ok:
+            raise HTTPException(409, "check the music before posting: " + "; ".join(rights["issues"])
+                                + ". Confirm with music_ok, change the track, or post without music.")
 
         def fn(job) -> None:
             try:

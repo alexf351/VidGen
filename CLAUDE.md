@@ -52,12 +52,20 @@ specs in `assets/ugc-templates/`, and ugc.make()). Creators: Mei is VolumeReel p
 (voice Mia `NCXuWNJQQvNzPsNoESwl`), Ari is `terrence` (voice Liam `TX3LPaxmHKxFdv7VOQHJ`), Official
 Iro has no persona (voice `UgBBYS2sOqTuMpoF3BR0`). App clips come from the Iro 4.0 library
 (`lib/<id>.mp4`, assets/iro-4.0/demo-library/catalog.json); legacy 3.x screens only when asked.
-- Music: a track id or file (any library track, per the licensing note above), or
-  `"music": {"pick": {...}}`, which chooses from the CC BY tracks only (ugc.AUTO_PICK_CLEARED_ONLY).
-  Put a CC BY track's credit line in the caption.
+- Music: any library track, picked for the video's creative fit, never limited to the CC BY two.
+  Set a track id or file, or `"music": {"pick": {"category", "mood", "pace", "hook", "talking"}}`,
+  which ranks the whole library (ugc.pick_tracks; `python tools/ugc_make.py --suggest ...` shows
+  the ranking and why). TikTok-native sounds rank lower (better added in the TikTok app; allow
+  them with `"native": true`); `"cleared_only": true` is an optional filter. Put a CC BY track's
+  credit line in the caption.
+- Rights before posting: the state's `music_rights` lists what needs a person's look (a
+  copyrighted or unknown track, a TikTok-native sound rendered in, a missing CC BY credit).
+  VidGen's Post asks for `music_ok`; when posting any other way (the Post Bridge MCP), name these
+  issues to Alex first and get his yes. Never skip the check to post faster.
 - Text: overlays with a preset (`snapchat_classic`, `tiktok_classic`, `tiktok_background`, or
-  the `vidgen_*` looks). Read the state's `warnings`: on most app screens use `"layout": "framed"`
-  and put the text above the clip; on a reaction keep it above the face (y about 0.12-0.15).
+  the `vidgen_*` looks). App clips use `"layout": "header"` (full width, pushed down, text in the
+  band above) with `"y": "auto"`; read the state's `warnings`. On a reaction keep the text above
+  the face (y about 0.12-0.15).
 - Clips flagged in the catalog (fixture AI output, simulated score, sample names, seeded
   progress) are fine for organic posts; say so before one goes in an ad or a claim.
 - A spoken line costs ElevenLabs characters once (cached). Nothing here posts anything.
