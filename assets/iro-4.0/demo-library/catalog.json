@@ -46,7 +46,9 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "learn-map-light",
@@ -75,7 +77,9 @@
     "Mei Learns AI",
     "AI with Ari"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "learn-map-dark",
@@ -101,7 +105,9 @@
     "Alex Learns",
     "AI with Ari"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "world-map-claude-light",
@@ -128,7 +134,9 @@
     "Mei Learns AI",
     "AI with Ari"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "paths-browse-light",
@@ -157,7 +165,9 @@
     "Mei Learns AI",
     "AI with Ari"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "lesson-open-light",
@@ -186,7 +196,9 @@
     "Mei Learns AI",
     "AI with Ari"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "lesson-brief-light",
@@ -213,7 +225,9 @@
     "Mei Learns AI",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "lesson-brief-dark",
@@ -238,7 +252,9 @@
     "Official Iro",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "brief-figure-light",
@@ -265,7 +281,9 @@
     "AI with Ari",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "correct-answer-light",
@@ -294,7 +312,9 @@
     "Mei Learns AI",
     "AI with Ari"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "sort-cards-light",
@@ -321,7 +341,9 @@
     "Alex Learns",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "match-pairs-light",
@@ -348,7 +370,9 @@
     "AI with Ari",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "combo-strike-light",
@@ -373,7 +397,9 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "combo-three-light",
@@ -398,7 +424,12 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": {
+    "y0": 0.244,
+    "y1": 0.316
+   }
   },
   {
    "id": "lesson-playthrough-light",
@@ -427,7 +458,9 @@
     "Mei Learns AI",
     "AI with Ari"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "lesson-full-run-light",
@@ -454,7 +487,9 @@
     "Alex Learns",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "lesson-complete-xp-light",
@@ -480,7 +515,9 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "xp-count-up-diamond-dark",
@@ -505,7 +542,11 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "streak-after-lesson-dark",
@@ -532,7 +573,11 @@
     "Official Iro",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "streak-ignition-light",
@@ -559,7 +604,9 @@
     "Alex Learns",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "streak-ignition-dark",
@@ -584,7 +631,9 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "streak-extension-light",
@@ -609,7 +658,9 @@
     "Alex Learns",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "streak-extension-dark",
@@ -634,7 +685,9 @@
     "Alex Learns",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "streak-milestone-30-light",
@@ -661,7 +714,11 @@
     "Official Iro",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "streak-milestone-100-dark",
@@ -687,7 +744,11 @@
     "Alex Learns",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "streak-goal-light",
@@ -712,7 +773,9 @@
     "Alex Learns",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "quests-after-lesson-light",
@@ -738,7 +801,9 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "quest-progress-light",
@@ -763,7 +828,9 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "chest-common-light",
@@ -789,7 +856,9 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "chest-epic-light",
@@ -815,7 +884,9 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "chest-rare-dark",
@@ -839,7 +910,9 @@
    "accounts": [
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "chest-legendary-dark",
@@ -865,7 +938,9 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "unit-complete-light",
@@ -892,7 +967,9 @@
     "Alex Learns",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "progress-finale-light",
@@ -918,7 +995,11 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "rank-up-silver-to-gold",
@@ -944,7 +1025,11 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "rank-up-gold-to-platinum",
@@ -970,7 +1055,11 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "rank-up-diamond-to-iridescent",
@@ -995,7 +1084,11 @@
    "accounts": [
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "iro-celebrates-silver-light",
@@ -1021,7 +1114,11 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "iro-celebrates-iridescent-dark",
@@ -1045,7 +1142,11 @@
    "accounts": [
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "weekly-recap-dark",
@@ -1072,7 +1173,12 @@
     "Official Iro",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "sample names",
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "chatgpt-lesson-light",
@@ -1100,7 +1206,9 @@
     "Alex Learns",
     "Smarter with Maya"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "claude-lesson-light",
@@ -1127,7 +1235,9 @@
     "Mei Learns AI",
     "Smarter with Maya"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "world-map-chatgpt-light",
@@ -1153,7 +1263,9 @@
     "AI with Ari",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "world-map-gemini-dark",
@@ -1178,7 +1290,9 @@
     "AI with Ari",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "world-map-automation-light",
@@ -1204,7 +1318,9 @@
     "Smarter with Maya",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "automation-sort-light",
@@ -1230,7 +1346,9 @@
     "AI with Ari",
     "Smarter with Maya"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "productivity-compare-light",
@@ -1257,7 +1375,9 @@
     "AI with Ari",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "prompting-compare-light",
@@ -1285,7 +1405,9 @@
     "Smarter with Maya",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "compare-prompts-dark",
@@ -1310,7 +1432,12 @@
     "AI with Ari",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": {
+    "y0": 0.628,
+    "y1": 0.738
+   }
   },
   {
    "id": "training-grounds-lab-light",
@@ -1337,7 +1464,11 @@
     "AI with Ari",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "simulated score"
+   ],
+   "text_zone": null
   },
   {
    "id": "training-grounds-duel-dark",
@@ -1363,7 +1494,12 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "simulated score",
+    "sample names"
+   ],
+   "text_zone": null
   },
   {
    "id": "training-grounds-library-light",
@@ -1389,7 +1525,9 @@
     "Official Iro",
     "AI with Ari"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "prompt-lab-build-light",
@@ -1416,7 +1554,11 @@
     "Mei Learns AI",
     "Smarter with Maya"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output"
+   ],
+   "text_zone": null
   },
   {
    "id": "prompt-lab-score-light",
@@ -1443,7 +1585,12 @@
     "Mei Learns AI",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output",
+    "simulated score"
+   ],
+   "text_zone": null
   },
   {
    "id": "prompt-lab-compare-light",
@@ -1470,7 +1617,12 @@
     "Smarter with Maya",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output",
+    "simulated score"
+   ],
+   "text_zone": null
   },
   {
    "id": "prompt-lab-full-light",
@@ -1496,7 +1648,12 @@
     "AI with Ari",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output",
+    "simulated score"
+   ],
+   "text_zone": null
   },
   {
    "id": "image-lab-light",
@@ -1523,7 +1680,11 @@
     "AI with Ari",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output"
+   ],
+   "text_zone": null
   },
   {
    "id": "image-lab-dark",
@@ -1548,7 +1709,11 @@
     "AI with Ari",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output"
+   ],
+   "text_zone": null
   },
   {
    "id": "delegate-or-diy-light",
@@ -1575,7 +1740,9 @@
     "AI with Ari",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "delegate-or-diy-dark",
@@ -1600,7 +1767,9 @@
     "AI with Ari",
     "Smarter with Maya"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "duel-matchmaking-dark",
@@ -1626,7 +1795,12 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "simulated score",
+    "sample names"
+   ],
+   "text_zone": null
   },
   {
    "id": "duel-rounds-dark",
@@ -1652,7 +1826,12 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "simulated score",
+    "sample names"
+   ],
+   "text_zone": null
   },
   {
    "id": "duel-win-dark",
@@ -1678,7 +1857,12 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "simulated score",
+    "sample names"
+   ],
+   "text_zone": null
   },
   {
    "id": "duel-full-match-dark",
@@ -1703,7 +1887,12 @@
    "accounts": [
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "simulated score",
+    "sample names"
+   ],
+   "text_zone": null
   },
   {
    "id": "ask-iro-answer-light",
@@ -1731,7 +1920,11 @@
     "Smarter with Maya",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output"
+   ],
+   "text_zone": null
   },
   {
    "id": "ask-iro-answer-dark",
@@ -1756,7 +1949,11 @@
     "AI with Ari",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output"
+   ],
+   "text_zone": null
   },
   {
    "id": "ask-iro-visual-light",
@@ -1782,7 +1979,11 @@
     "Mei Learns AI",
     "AI with Ari"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output"
+   ],
+   "text_zone": null
   },
   {
    "id": "ask-iro-quiz-dark",
@@ -1808,7 +2009,11 @@
     "Mei Learns AI",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output"
+   ],
+   "text_zone": null
   },
   {
    "id": "progress-overview-light",
@@ -1835,7 +2040,11 @@
     "Alex Learns",
     "AI with Ari"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "avatar-light",
@@ -1862,7 +2071,11 @@
     "Alex Learns",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "gear-unlock-light",
@@ -1888,7 +2101,14 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": {
+    "y0": 0.116,
+    "y1": 0.241
+   }
   },
   {
    "id": "rank-ascension-bronze-light",
@@ -1913,7 +2133,11 @@
     "Official Iro",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "rank-ascension-gold-light",
@@ -1938,7 +2162,11 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "rank-ascension-diamond-dark",
@@ -1962,7 +2190,11 @@
    "accounts": [
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "rank-ascension-iridescent-light",
@@ -1986,7 +2218,11 @@
    "accounts": [
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "league-light",
@@ -2012,7 +2248,12 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "sample names",
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "quests-board-light",
@@ -2037,7 +2278,11 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "awards-light",
@@ -2063,7 +2308,12 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "sample names",
+    "seeded progress"
+   ],
+   "text_zone": null
   },
   {
    "id": "ai-news-light",
@@ -2090,7 +2340,11 @@
     "Smarter with Maya",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "real AI News stories (published briefings, replayed)"
+   ],
+   "text_zone": null
   },
   {
    "id": "ai-news-story-light",
@@ -2115,7 +2369,11 @@
     "AI with Ari",
     "Smarter with Maya"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "real AI News stories (published briefings, replayed)"
+   ],
+   "text_zone": null
   },
   {
    "id": "prompt-library-light",
@@ -2142,7 +2400,9 @@
     "AI with Ari",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "certificate-light",
@@ -2169,7 +2429,14 @@
     "Alex Learns",
     "AI with Ari"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "sample names"
+   ],
+   "text_zone": {
+    "y0": 0.116,
+    "y1": 0.297
+   }
   },
   {
    "id": "podcast-player-light",
@@ -2194,7 +2461,9 @@
     "Mei Learns AI",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "create-conversation-light",
@@ -2221,7 +2490,11 @@
     "Alex Learns",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output"
+   ],
+   "text_zone": null
   },
   {
    "id": "create-build-reveal-light",
@@ -2247,7 +2520,11 @@
     "Mei Learns AI",
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output"
+   ],
+   "text_zone": null
   },
   {
    "id": "create-home-dark",
@@ -2271,7 +2548,9 @@
    "accounts": [
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "create-reveal-dark",
@@ -2296,7 +2575,11 @@
     "Official Iro",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output"
+   ],
+   "text_zone": null
   },
   {
    "id": "building-path-light",
@@ -2322,7 +2605,9 @@
     "Official Iro",
     "Mei Learns AI"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "commitment-stamp-light",
@@ -2347,7 +2632,9 @@
     "Official Iro",
     "Alex Learns"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": null
   },
   {
    "id": "pro-launch-light",
@@ -2371,7 +2658,19 @@
    "accounts": [
     "Official Iro"
    ],
-   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app"
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [],
+   "text_zone": {
+    "y0": 0.559,
+    "y1": 0.738
+   }
   }
- ]
+ ],
+ "flag_meanings": {
+  "fixture AI output": "the AI's answers or picture were recorded for the shot, not generated live",
+  "simulated score": "a score, grade or match result made up for the shot",
+  "sample names": "other learners' names and avatars are made up",
+  "seeded progress": "XP, streak, rank or stats were set up for the shot",
+  "real AI News stories (published briefings, replayed)": "real published AI News briefings, replayed from a recording"
+ }
 }

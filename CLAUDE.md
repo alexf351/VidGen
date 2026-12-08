@@ -29,3 +29,19 @@ segment, source URL, licensing, platform restrictions, local path). Follow these
 - Every track is approved for Alex's own accounts, but most are **not cleared for commercial
   use**. Read `licensing.platform_restrictions`, and if the video is a paid ad or for a brand
   account, say so before you use a track.
+
+## A UGC video (a reaction hook, then Iro)
+Make it with `python tools/ugc_make.py --template <id>` or `--spec <file>` (see `--list`, the
+specs in `assets/ugc-templates/`, and ugc.make()). Creators: Mei is VolumeReel persona `mina`
+(voice Mia `NCXuWNJQQvNzPsNoESwl`), Ari is `terrence` (voice Liam `TX3LPaxmHKxFdv7VOQHJ`), Official
+Iro has no persona (voice `UgBBYS2sOqTuMpoF3BR0`). App clips come from the Iro 4.0 library
+(`lib/<id>.mp4`, assets/iro-4.0/demo-library/catalog.json); legacy 3.x screens only when asked.
+- Music: `"music": {"pick": {...}}` or a cleared track id; tell the user to put the catalog's
+  credit line in the caption. Never choose a track that is not cleared for a paid or brand post.
+- Text: overlays with a preset (`snapchat_classic`, `tiktok_classic`, `tiktok_background`, or
+  the `vidgen_*` looks). Read the state's `warnings`: on most app screens use `"layout": "framed"`
+  and put the text above the clip; on a reaction keep it above the face (y about 0.12-0.15).
+- Clips flagged in the catalog (fixture AI output, simulated score, sample names, seeded
+  progress) are fine for organic posts; say so before one goes in an ad or a claim.
+- A spoken line costs ElevenLabs characters once (cached). Nothing here posts anything.
+

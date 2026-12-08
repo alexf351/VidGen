@@ -16,11 +16,17 @@ the piece's start, and the video can have a music bed ("music": a track of yours
 assets/music/ and how loud it plays). The voice is made once per line and voice and cached in
 _ugc/_voices/.
 
-Every piece can be trimmed and carries its own lines of text, which come up one after another.
+Every piece can be trimmed and carries its own text overlays (ugc_text.py: Snapchat Classic,
+TikTok Classic, TikTok Background or VidGen's own styles), each placed, sized and timed on its
+own. The editor's preview draws them with the same code as the export. The music is picked from
+the VidGen music library (tools/music_library: catalog.json, pick.py, sync.py); only tracks the
+catalog clears for commercial use are ever chosen for you (pick_track, make). Templates keep a
+video's settings to reuse (assets/ugc-templates/, _ugc/_templates/), and make() builds a whole
+video from one spec, for scripts and Claude (tools/ugc_make.py).
 
 Nothing is generated: the clips are downloaded once and cached, the text is burned in with
-ffmpeg. With no spoken line and no music the video comes out with a silent sound track, ready
-for music in the app you post from. Videos live in <output>/_ugc/<id>/ (meta.json, final.mp4, cover.jpg); the persona you
+ffmpeg. With no spoken line, no clip sound and no music the video comes out with a silent sound
+track, ready for music in the app you post from. Videos live in <output>/_ugc/<id>/ (meta.json, final.mp4, cover.jpg); the persona you
 always use is remembered in _ugc/settings.json.
 """
 from __future__ import annotations
@@ -33,6 +39,7 @@ import tempfile
 import time
 from pathlib import Path
 
+import ugc_text
 from common import AUDIO_RATE, KEYFRAME_ARGS, ROOT, StepError, read_json, runs_dir, write_json
 
 DEMO_DIR = ROOT / "assets" / "demos"
@@ -46,7 +53,6 @@ DEMO_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,80}\.(mp4|mov|m4v)$")
 VIDEO_EXT = (".mp4", ".mov", ".m4v")
 W, H, FPS = 1080, 1920, 30
 TEXT_MAX = 120               # characters in one line of text
-LINES_MAX = 8                # lines over one piece
 PIECES_MAX = 16              # pieces in one video
 PIECE_MAX_SECONDS = 30.0
 DEMO_DEFAULT_SECONDS = 4.0
@@ -54,11 +60,20 @@ TOTAL_MAX_SECONDS = 90.0
 DEMO_UPLOAD_MAX_SECONDS = 120.0
 REACTION_Y, DEMO_Y = 0.2, 0.72    # where the text sits, as a share of the height: high over a face,
                                   # low over the app (its own words are at the top)
-RENDER_VERSION = 4            # 2: TikTok-native text; 3: the timeline; 4: spoken lines and music
+RENDER_VERSION = 5            # 2: TikTok-native text; 3: the timeline; 4: spoken lines and music; 5: overlays, full mix
 SAY_MAX = 300                 # characters in one spoken line
 VOICE_ID_RE = re.compile(r"^[A-Za-z0-9]{8,40}$")
 MUSIC_DEFAULT_LEVEL = 0.18    # the music under a UGC video (1 = as loud as the file)
-MUSIC_WITH_VOICE = 0.45       # the music while a line is spoken, a share of its level
+MUSIC_WITH_VOICE = 0.45       # the music while a line is spoken, a share of its level (ducking)
+MUSIC_FADE_IN = 0.3           # seconds
+MUSIC_FADE_OUT = 0.8          # seconds
+ACTOR_LEVEL = 0.8             # a clip's own sound, when it is kept
+LOUDNESS = -16                # LUFS: the finished mix, as loud as the apps play videos
+VOICE_LEVEL = 1.0             # the spoken lines
+OVERLAYS_MAX = 6              # text overlays on one piece
+LAYOUTS = ("full", "framed")  # a demo clip fills the frame, or sits lower and smaller with room for text above
+FRAME_SCALE, FRAME_Y = 0.72, 0.25   # the framed clip's width (share of the frame) and its top (share of the height)
+TEMPLATE_DIR = ROOT / "assets" / "ugc-templates"   # templates shipped with VidGen (yours go in _ugc/_templates/)
 
 
 # ------------------------------------------------------------------ store ----
@@ -119,8 +134,8 @@ def new(name: str = "", persona: str = "") -> dict:
 def blank(kind: str) -> dict:
     """A new piece of the timeline: a reaction (a VolumeReel clip) or a demo clip."""
     if kind == "reaction":
-        return {"type": "reaction", "clip": "", "start": 0.0, "seconds": None, "lines": [], "style": DEFAULT_STYLE, "y": REACTION_Y}
-    return {"type": "demo", "file": "", "start": 0.0, "seconds": DEMO_DEFAULT_SECONDS, "lines": [], "style": DEFAULT_STYLE, "y": DEMO_Y}
+        return {"type": "reaction", "clip": "", "start": 0.0, "seconds": None, "overlays": [], "actor_audio": False}
+    return {"type": "demo", "file": "", "start": 0.0, "seconds": DEMO_DEFAULT_SECONDS, "overlays": [], "actor_audio": False}
 
 
 def timeline_of(data: dict) -> list:
@@ -130,25 +145,13 @@ def timeline_of(data: dict) -> list:
         return data["timeline"]
     out = []
     hook, demo, outro = data.get("hook") or {}, data.get("demo") or {}, data.get("outro")
-    out.append({**blank("reaction"), "clip": hook.get("clip") or "", "style": hook.get("style") or DEFAULT_STYLE,
+    out.append({**blank("reaction"), "clip": hook.get("clip") or "", "style": hook.get("style") or DEFAULT_STYLE, "y": REACTION_Y,
                 "lines": [{"text": hook["text"], "at": 0}] if hook.get("text") else []})
     out.append({**blank("demo"), **{k: demo[k] for k in ("file", "start", "seconds", "lines", "style", "y") if k in demo}})
     if isinstance(outro, dict):
-        out.append({**blank("reaction"), "clip": outro.get("clip") or "", "style": outro.get("style") or DEFAULT_STYLE,
+        out.append({**blank("reaction"), "clip": outro.get("clip") or "", "style": outro.get("style") or DEFAULT_STYLE, "y": REACTION_Y,
                     "lines": [{"text": outro["text"], "at": 0}] if outro.get("text") else []})
     return out
-
-
-def _clean_text(value, where: str, problems: list[str]) -> str:
-    if value in (None, ""):
-        return ""
-    if not isinstance(value, str):
-        problems.append(f"{where} must be text")
-        return ""
-    text = "\n".join(" ".join(part.split()) for part in value.replace("\r", "").split("\n")).strip()
-    if len(text) > TEXT_MAX:
-        problems.append(f"{where} is {len(text)} characters; keep it to {TEXT_MAX}")
-    return text
 
 
 def _clean_clip(value, where: str, problems: list[str]) -> str:
@@ -158,15 +161,6 @@ def _clean_clip(value, where: str, problems: list[str]) -> str:
     if not isinstance(value, str) or not volumereel.ID_RE.match(value):
         problems.append(f"{where} is not a VolumeReel clip id")
         return ""
-    return value
-
-
-def _style(value, where: str, problems: list[str]) -> str:
-    if value in (None, ""):
-        return DEFAULT_STYLE
-    if value not in STYLES:
-        problems.append(f"the text style of {where} must be one of {', '.join(STYLES)}")
-        return DEFAULT_STYLE
     return value
 
 
@@ -208,34 +202,63 @@ def clean(data: dict) -> tuple[dict, list[str]]:
         piece["start"] = _num(p.get("start"), 0, 600, f"{where}'s start", problems, 0.0)
         default = None if kind == "reaction" else DEMO_DEFAULT_SECONDS
         piece["seconds"] = _num(p.get("seconds"), 0.3, PIECE_MAX_SECONDS, f"{where}'s length", problems, default)
-        piece["style"] = _style(p.get("style"), where, problems)
-        piece["y"] = _num(p.get("y"), 0.04, 0.9, f"{where}'s text height", problems, REACTION_Y if kind == "reaction" else DEMO_Y)
-        lines = p.get("lines") or []
-        if not isinstance(lines, list):
-            problems.append(f"{where}'s lines must be a list")
-            lines = []
-        if len(lines) > LINES_MAX:
-            problems.append(f"at most {LINES_MAX} lines on {where}")
-        piece["lines"] = []
-        for j, line in enumerate(lines[:LINES_MAX]):
-            if not isinstance(line, dict):
-                problems.append(f"{where}, line {j + 1} must have a text and a time")
-                continue
-            text = _clean_text(line.get("text"), f"{where}, line {j + 1}", problems)
-            at = _num(line.get("at"), 0, PIECE_MAX_SECONDS, f"{where}, line {j + 1}'s time", problems, 0.0)
-            if text:
-                piece["lines"].append({"text": text, "at": at})
-        ats = [x["at"] for x in piece["lines"]]
-        if ats != sorted(ats):
-            problems.append(f"the lines on {where} must come in order of their time")
+        piece["overlays"] = _clean_overlays(p, kind, where, problems)
+        layout = p.get("layout") or "full"
+        if layout not in LAYOUTS:
+            problems.append(f"{where}'s layout must be full or framed")
+            layout = "full"
+        piece["layout"] = layout
+        if layout == "framed":
+            piece["frame_scale"] = _num(p.get("frame_scale"), 0.5, 0.95, f"{where}'s clip size", problems, FRAME_SCALE)
+            piece["frame_y"] = _num(p.get("frame_y"), 0.12, 0.5, f"{where}'s clip top", problems, FRAME_Y)
+        piece["actor_audio"] = bool(p.get("actor_audio"))
         say = _clean_say(p.get("say"), where, problems)
         if say:
             piece["say"] = say
         pieces.append(piece)
     out = {"name": " ".join(str(data.get("name") or "").split())[:80] or "UGC video",
            "persona": str(data.get("persona") or ""), "timeline": pieces,
-           "music": _clean_music(data.get("music"), problems)}
+           "music": _clean_music(data.get("music"), problems),
+           "mix": _clean_mix(data.get("mix"), problems)}
     return out, problems
+
+
+def _legacy_overlays(p: dict, kind: str) -> list[dict]:
+    """A piece made before overlays: its lines, one after another, in its old style and height."""
+    lines = [x for x in (p.get("lines") or []) if isinstance(x, dict) and str(x.get("text") or "").strip()]
+    preset = ugc_text.LEGACY_STYLES.get(p.get("style") or DEFAULT_STYLE, "vidgen_white")
+    y = p.get("y") if isinstance(p.get("y"), (int, float)) else (REACTION_Y if kind == "reaction" else DEMO_Y)
+    out = []
+    for k, line in enumerate(lines):
+        at = line.get("at") if isinstance(line.get("at"), (int, float)) else 0.0
+        nxt = lines[k + 1].get("at") if k + 1 < len(lines) else None
+        out.append({"text": line["text"], "preset": preset, "y": y, "start": at,
+                    "end": nxt if isinstance(nxt, (int, float)) and nxt > at else None})
+    return out
+
+
+def _clean_overlays(p: dict, kind: str, where: str, problems: list[str]) -> list[dict]:
+    raw = p.get("overlays")
+    if raw is None:
+        raw = _legacy_overlays(p, kind)
+    if not isinstance(raw, list):
+        problems.append(f"{where}'s overlays must be a list")
+        return []
+    if len(raw) > OVERLAYS_MAX:
+        problems.append(f"at most {OVERLAYS_MAX} text overlays on {where}")
+    out = []
+    for j, ov in enumerate(raw[:OVERLAYS_MAX]):
+        got = ugc_text.clean_overlay(ov, f"{where}, text {j + 1}", problems)
+        if got:
+            out.append(got)
+    return out
+
+
+def _clean_mix(value, problems: list[str]) -> dict:
+    """How loud the spoken lines and the clips' own sound play: {"voice", "actor"} (1 = as recorded)."""
+    value = value if isinstance(value, dict) else {}
+    return {"voice": _num(value.get("voice"), 0.0, 2.0, "the voice level", problems, VOICE_LEVEL),
+            "actor": _num(value.get("actor"), 0.0, 2.0, "the clips' own sound level", problems, ACTOR_LEVEL)}
 
 
 def _clean_say(value, where: str, problems: list[str]) -> dict | None:
@@ -254,25 +277,99 @@ def _clean_say(value, where: str, problems: list[str]) -> dict | None:
     voice = str(value.get("voice") or "").strip()
     if not VOICE_ID_RE.match(voice):
         problems.append(f"{where}'s spoken line needs an ElevenLabs voice id")
-    return {"text": text, "voice": voice}
+    at = _num(value.get("at"), 0.0, PIECE_MAX_SECONDS, f"{where}'s spoken line's time", problems, 0.0)
+    return {"text": text, "voice": voice, "at": at}
 
 
 def _clean_music(value, problems: list[str]) -> dict:
-    """The music bed: {"track": a file of yours in assets/music/ or "" for none, "level"}."""
+    """The music bed. "track" is a file in assets/music/ (or a library id like vgal-002-monkeys,
+    which becomes its recommended file), or "" for no music. A track is only ever chosen for you
+    from tracks cleared for commercial use: see pick_track()."""
     import music
+    out = {"track": "", "level": MUSIC_DEFAULT_LEVEL, "start": 0.0, "loop": True, "fade_in": MUSIC_FADE_IN,
+           "fade_out": MUSIC_FADE_OUT, "duck": True, "duck_level": MUSIC_WITH_VOICE}
     if not isinstance(value, dict):
-        return {"track": "", "level": MUSIC_DEFAULT_LEVEL}
+        return out
     track = str(value.get("track") or "")
+    if track.startswith("vgal-"):
+        t = library_track(track)
+        if t is None:
+            problems.append(f"there is no library track {track}")
+            track = ""
+        else:
+            track = t["recommended_segment"]["file"]
     if track and music.file_for(track) is None:
-        problems.append(f"there is no music track named {track}")
+        problems.append(f"there is no music track named {track} (run tools/music_library/sync.py --clips)")
         track = ""
-    level = _num(value.get("level"), 0.0, 1.0, "the music level", problems, MUSIC_DEFAULT_LEVEL)
-    return {"track": track, "level": level}
+    out["track"] = track
+    out["level"] = _num(value.get("level"), 0.0, 1.0, "the music level", problems, MUSIC_DEFAULT_LEVEL)
+    out["start"] = _num(value.get("start"), 0.0, 600.0, "the music start", problems, 0.0)
+    out["fade_in"] = _num(value.get("fade_in"), 0.0, 5.0, "the music fade-in", problems, MUSIC_FADE_IN)
+    out["fade_out"] = _num(value.get("fade_out"), 0.0, 5.0, "the music fade-out", problems, MUSIC_FADE_OUT)
+    out["duck_level"] = _num(value.get("duck_level"), 0.0, 1.0, "the music level under speech", problems, MUSIC_WITH_VOICE)
+    for f in ("loop", "duck"):
+        if f in value:
+            out[f] = bool(value[f])
+    return out
+
+
+# ------------------------------------------------------------ music library ----
+# The track catalog and picker are tools/music_library (catalog.json + pick.py); nothing here
+# chooses tracks another way.
+
+def _pick():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("vidgen_music_pick", ROOT / "tools" / "music_library" / "pick.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def library_track(track_id: str) -> dict | None:
+    for t in _pick().catalog():
+        if t["id"] == track_id:
+            return t
+    return None
+
+
+def track_info(name: str) -> dict | None:
+    """The catalog entry for a file in assets/music/, with its licence; None if not in the catalog."""
+    if not name:
+        return None
+    pick = _pick()
+    for t in pick.catalog():
+        if any(f["name"] == name for f in t["files"]):
+            return {"id": t["id"], "title": t["title"], "artist": t["artist"], "category": t["category_key"],
+                    "mood": t["mood"], "under_dialogue": t["under_dialogue"], "licence": pick.licence(t)}
+    return None
+
+
+def music_library(text: str = "", category: str = "", mood: str = "", talking: bool = False,
+                  cleared: bool = False) -> list[dict]:
+    """The downloaded library tracks for the editor's picker, through pick.search()."""
+    pick = _pick()
+    hits = pick.search([category] if category else (), [mood] if mood else (), talking, None, text, cleared)
+    return [{"id": t["id"], "file": t["recommended_segment"]["file"], "title": t["title"], "artist": t["artist"],
+             "category": t["category_key"], "mood": t["mood"], "under_dialogue": t["under_dialogue"],
+             "seconds": t["recommended_segment"]["seconds"], "level": (t.get("ugc_music") or {}).get("level", MUSIC_DEFAULT_LEVEL),
+             "licence": pick.licence(t)} for t in hits]
+
+
+def pick_track(category=(), mood=(), talking: bool = False, text: str = "") -> dict:
+    """The best matching track cleared for commercial use, as a music block. Never picks a track
+    whose commercial use is unknown or platform-only; raises if none is cleared."""
+    pick = _pick()
+    hits = pick.search(tuple(category), tuple(mood), talking, None, text, cleared=True)
+    if not hits:
+        raise StepError("no downloaded track cleared for commercial use matches; pick one by hand "
+                        "(the catalog says which are cleared) or use no music")
+    t = hits[0]
+    return {"track": t["recommended_segment"]["file"], "level": (t.get("ugc_music") or {}).get("level", MUSIC_DEFAULT_LEVEL)}
 
 
 def update(video_id: str, changes: dict) -> dict:
     data = load(video_id)
-    merged = {**data, "timeline": timeline_of(data), **{k: v for k, v in changes.items() if k in ("name", "persona", "timeline", "music")}}
+    merged = {**data, "timeline": timeline_of(data), **{k: v for k, v in changes.items() if k in ("name", "persona", "timeline", "music", "mix")}}
     if "persona" in changes and changes["persona"] != data.get("persona"):
         # The reactions belong to the old face: pick them again.
         import volumereel
@@ -281,7 +378,7 @@ def update(video_id: str, changes: dict) -> dict:
         merged["timeline"] = [{**p, "clip": ""} if isinstance(p, dict) and p.get("type") == "reaction" else p
                               for p in merged["timeline"]]
     tidy, problems = clean(merged)
-    hard = [p for p in problems if "must" in p or "is not" in p or "keep it" in p or "at most" in p]
+    hard = [p for p in problems if "must" in p or "is not" in p or "keep it" in p or "at most" in p or "there is no" in p]
     if hard:
         raise StepError("; ".join(hard))
     for old in ("hook", "demo", "outro"):
@@ -309,7 +406,7 @@ def missing(data: dict) -> list[str]:
 
 
 def _key(data: dict) -> str:
-    keep = {"timeline": data.get("timeline"), "music": data.get("music"), "v": RENDER_VERSION, "mtimes": []}
+    keep = {"timeline": data.get("timeline"), "music": data.get("music"), "mix": data.get("mix"), "v": RENDER_VERSION, "mtimes": []}
     for p in data.get("timeline") or []:
         if p.get("type") == "demo" and p.get("file"):
             try:
@@ -335,7 +432,8 @@ def state(video_id: str, data: dict | None = None) -> dict:
     has = (d / "final.mp4").is_file()
     fresh = has and made.get("key") == _key(tidy)
     return {"id": video_id, "name": tidy["name"], "created": data.get("created", ""), "persona": tidy["persona"],
-            "timeline": tidy["timeline"], "music": tidy["music"], "problems": problems, "missing": missing(tidy), "made": fresh, "stale": has and not fresh,
+            "timeline": tidy["timeline"], "music": tidy["music"], "mix": tidy["mix"], "music_info": track_info(tidy["music"]["track"]),
+            "warnings": warnings(tidy), "problems": problems, "missing": missing(tidy), "made": fresh, "stale": has and not fresh,
             "seconds": made.get("seconds"), "error": data.get("error"), "posts": data.get("posts") or [],
             "post_error": data.get("post_error"), "folder": str(d)}
 
@@ -384,7 +482,8 @@ def demos() -> list[dict]:
                     "category": c.get("category") or "", "feature": c.get("feature") or "",
                     "theme": c.get("theme") or "", "length": c.get("length") or "",
                     "accounts": c.get("accounts") or [], "uses": c.get("uses") or [],
-                    "thumb": Path(c.get("thumbnail") or "").name, "version": c.get("app_version") or ""})
+                    "thumb": Path(c.get("thumbnail") or "").name, "version": c.get("app_version") or "",
+                    "text_zone": c.get("text_zone"), "flags": c.get("flags") or []})
     for kind, folder in (("mine", DEMO_DIR), ("app", APP_DIR)):
         if not folder.is_dir():
             continue
@@ -445,131 +544,45 @@ def delete_demo(demo_id: str) -> None:
 
 
 # ----------------------------------------------------------------- render ----
-# The text is drawn the way TikTok's own text tool draws it, so it reads as added in the app:
-# TikTok Sans, centred, a few words a line, and in the box styles one rounded box per line,
-# each as wide as its own line, the boxes running into each other. It pops in and out with
-# no fade, the way TikTok shows it.
+# Text is drawn by ugc_text.render, the same function the editor's preview uses, and burned in
+# where it says. It pops in and out with no fade, the way the apps show their own text.
 
-STYLES = {
-    # name: (text colour, box colour or None, outline colour or None, label in the UI)
-    "white":   ((0, 0, 0, 255), (255, 255, 255, 255), None, "White box"),
-    "black":   ((255, 255, 255, 255), (0, 0, 0, 205), None, "Dark box"),
-    "classic": ((255, 255, 255, 255), None, None, "Plain"),
-    "outline": ((255, 255, 255, 255), None, (0, 0, 0, 255), "Outline"),
-}
-DEFAULT_STYLE = "white"
-TT_FONT = ROOT / "assets" / "fonts" / "TikTokSans-SemiBold.ttf"
-TT_SIZE = 58                   # measured off TikTok's own text on a 1080-wide video
-TT_LINE = 1.25                 # each line's box is this tall (share of the size); the boxes touch
-TT_WRAP = 0.80                 # the widest a line of text gets, a share of the width
-TT_PAD_X = 0.24                # the box beyond the text on each side, share of the size
-TT_RADIUS = 0.2                # its rounded corners, share of the size
+DEFAULT_STYLE = "white"          # the old per-piece style, read when a piece has no overlays yet
 
 
-def _font(size: int):
-    from PIL import ImageFont
-    for path in (TT_FONT, FONT_FILE):
-        try:
-            return ImageFont.truetype(str(path), size)
-        except OSError:
-            continue
-    return ImageFont.load_default()
+def text_zone(demo_id: str, piece: dict | None = None) -> dict | None:
+    """Where text can sit on a demo piece without covering the app's buttons, questions or
+    rewards, as shares of the height {"y0", "y1"}: above the clip in the framed layout, or a
+    library clip's empty band (catalog.json "text_zone"). None when the clip has no such band."""
+    if piece and piece.get("layout") == "framed":
+        return {"y0": ugc_text.safe_area()["top"], "y1": round(piece.get("frame_y", FRAME_Y) - 0.01, 3), "framed": True}
+    if not demo_id.startswith("lib/"):
+        return None
+    name = demo_id.split("/", 1)[1]
+    for c in library():
+        if c["path"].name == name:
+            z = c.get("text_zone")
+            return z if isinstance(z, dict) and "y0" in z and "y1" in z else None
+    return None
 
 
-def _wrap(text: str, font, width: int) -> list[str]:
-    out = []
-    for para in text.split("\n"):
-        words, line = para.split(), ""
-        for w in words:
-            trial = f"{line} {w}".strip()
-            if not line or font.getlength(trial) <= width:
-                line = trial
-            else:
-                out.append(line)
-                line = w
-        out.append(line)
-    return [x for x in out if x.strip()] or [""]
+def clear_band_known(demo_id: str) -> bool:
+    """A library clip measured for an empty band (whether or not it has one)."""
+    if not demo_id.startswith("lib/"):
+        return False
+    name = demo_id.split("/", 1)[1]
+    return any(c["path"].name == name and "text_zone" in c for c in library())
 
 
-def _boxes_mask(widths: list[int], cw: int, top: int, lh: int, pad_x: int, r: int):
-    """TikTok's box behind the text: one box per line, the boxes touching, each line's corners
-    rounded where they stand free and curving inwards where a narrower line meets a wider one."""
-    from PIL import Image, ImageChops, ImageDraw
-    mask = Image.new("L", (cw, top * 2 + lh * len(widths)), 0)
-    d = ImageDraw.Draw(mask)
-    boxes = [((cw - w) // 2 - pad_x, top + i * lh, (cw + w) // 2 + pad_x, top + (i + 1) * lh) for i, w in enumerate(widths)]
-    n = len(boxes)
-    for i, (x0, y0, x1, y1) in enumerate(boxes):
-        # a corner is round where nothing as wide continues beyond it
-        above = boxes[i - 1] if i else None
-        below = boxes[i + 1] if i + 1 < n else None
-        tl = not above or above[0] > x0
-        tr = not above or above[2] < x1
-        bl = not below or below[0] > x0
-        br = not below or below[2] < x1
-        d.rounded_rectangle((x0, y0, x1 - 1, y1 - 1), radius=r, fill=255, corners=(tl, tr, br, bl))
-    fillets = Image.new("L", mask.size, 0)
-    fd = ImageDraw.Draw(fillets)
-    for i in range(n - 1):
-        ax0, _, ax1, y = boxes[i]
-        bx0, _, bx1, _ = boxes[i + 1]
-        for side in (0, 1):
-            a_edge, b_edge = (ax0, bx0) if side == 0 else (ax1, bx1)
-            step = abs(a_edge - b_edge)
-            if step < 1:
-                continue
-            f = min(r, step)
-            upper_wider = (a_edge < b_edge) if side == 0 else (a_edge > b_edge)
-            edge = b_edge if upper_wider else a_edge             # the narrower line's edge
-            sgn = -1 if side == 0 else 1                         # the fillet sits outside it
-            ys = (y, y + f) if upper_wider else (y - f, y)
-            xs = (edge - f, edge) if sgn < 0 else (edge, edge + f)
-            piece = Image.new("L", mask.size, 0)
-            pd = ImageDraw.Draw(piece)
-            pd.rectangle((xs[0], ys[0], xs[1] - 1, ys[1] - 1), fill=255)
-            cx = edge + sgn * f
-            cy = ys[1] if upper_wider else ys[0]
-            pd.ellipse((cx - f, cy - f, cx + f, cy + f), fill=0)
-            fillets = ImageChops.lighter(fillets, piece)
-    return ImageChops.lighter(mask, fillets)
-
-
-def text_image(text: str, style: str = DEFAULT_STYLE, size: int = TT_SIZE):
-    """One piece of text as a transparent picture, drawn like TikTok's text tool. Returns the
-    picture and its margin (the empty border round the box)."""
-    from PIL import Image, ImageDraw, ImageFilter
-    fg, box, edge, _ = STYLES.get(style, STYLES[DEFAULT_STYLE])
-    font = _font(size)
-    lines = _wrap(text, font, int(W * TT_WRAP))
-    lh = int(round(size * TT_LINE))
-    pad_x, r = int(round(size * TT_PAD_X)), int(round(size * TT_RADIUS))
-    widths = [int(round(font.getlength(l))) for l in lines]
-    margin = 24
-    cw = max(widths) + 2 * pad_x + 2 * margin
-    ch = lh * len(lines) + 2 * margin
-    img = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-    asc, desc = font.getmetrics()
-    # the text sits in the middle of its line's box
-    base = (lh - (asc + desc)) // 2
-    if box:
-        img.paste(Image.new("RGBA", (cw, ch), box), (0, 0), _boxes_mask(widths, cw, margin, lh, pad_x, r))
-    elif not edge:
-        # Plain text: TikTok's soft shadow under it.
-        shadow = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(shadow)
-        for i, (l, wl) in enumerate(zip(lines, widths)):
-            sd.text(((cw - wl) // 2, margin + i * lh + base + 3), l, font=font, fill=(0, 0, 0, 120))
-        img = Image.alpha_composite(img, shadow.filter(ImageFilter.GaussianBlur(5)))
-    d = ImageDraw.Draw(img)
-    for i, (l, wl) in enumerate(zip(lines, widths)):
-        kw = {"stroke_width": max(2, size // 16), "stroke_fill": edge} if edge else {}
-        d.text(((cw - wl) // 2, margin + i * lh + base), l, font=font, fill=fg, **kw)
-    return img, margin
-
-
-def _fit(path: Path) -> str:
+def _fit(path: Path, piece: dict | None = None) -> str:
     """The filter that makes a video fill 1080x1920: a tall one is scaled to cover; anything
-    else sits whole in the middle over a blurred, darkened copy of itself."""
+    else sits whole in the middle over a blurred, darkened copy of itself. In the framed layout
+    the clip is set smaller and lower over a blurred copy, leaving room for text above it."""
+    if piece and piece.get("layout") == "framed":
+        fw = int(W * piece.get("frame_scale", FRAME_SCALE)) // 2 * 2
+        y = int(round(H * piece.get("frame_y", FRAME_Y)))
+        return (f"split[a][b];[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=30:2,"
+                f"eq=brightness=-0.12[bg];[b]scale={fw}:-2[fg];[bg][fg]overlay=(W-w)/2:{y}")
     from media import _probe
     try:
         w, h = (int(x) for x in _probe(path, "stream=width,height", stream="v:0").splitlines()[0].split(",")[:2])
@@ -582,8 +595,8 @@ def _fit(path: Path) -> str:
 
 
 def plan(data: dict) -> tuple[list[dict], float]:
-    """The pieces in order, each {kind, path, start, seconds, at, lines, style, y}, and the total
-    length. A reaction plays whole unless it is trimmed; a piece never runs past its clip."""
+    """The pieces in order, each {kind, path, start, seconds, at, overlays, say, actor_audio}, and
+    the total length. A reaction plays whole unless it is trimmed; a piece never runs past its clip."""
     import volumereel
     from media import probe_duration
     parts = []
@@ -593,8 +606,10 @@ def plan(data: dict) -> tuple[list[dict], float]:
         start = min(float(p["start"]), max(0.0, length - 0.3))
         want = float(p["seconds"]) if p["seconds"] else length - start
         parts.append({"kind": p["type"], "path": path, "start": round(start, 3),
-                      "seconds": round(max(0.3, min(want, length - start)), 3),
-                      "lines": p["lines"], "style": p["style"], "y": p["y"], "say": p.get("say")})
+                      "seconds": round(max(0.3, min(want, length - start)), 3), "file": p.get("file", ""),
+                      "overlays": p["overlays"], "say": p.get("say"), "actor_audio": p.get("actor_audio", False),
+                      "layout": p.get("layout", "full"), "frame_scale": p.get("frame_scale", FRAME_SCALE),
+                      "frame_y": p.get("frame_y", FRAME_Y)})
     t = 0.0
     for p in parts:
         p["at"] = round(t, 3)
@@ -604,21 +619,33 @@ def plan(data: dict) -> tuple[list[dict], float]:
     return parts, round(t, 3)
 
 
-def events(data: dict, parts: list[dict]) -> list[tuple[float, float, str, float, str]]:
-    """Every piece of text: (start, end, text, y as a share of the height, style). A line stays
-    until the next line of its piece, or to the piece's end."""
+def texts(parts: list[dict]) -> list[dict]:
+    """Every overlay on the video: {start, end (seconds into the video), overlay}."""
     out = []
     for p in parts:
-        lines = [x for x in p["lines"] if x["at"] < p["seconds"]]
-        for k, line in enumerate(lines):
-            end = lines[k + 1]["at"] if k + 1 < len(lines) else p["seconds"]
-            out.append((p["at"] + line["at"], p["at"] + end, line["text"], float(p["y"]), p["style"]))
+        for ov in p["overlays"]:
+            start = min(float(ov.get("start") or 0.0), p["seconds"])
+            end = min(float(ov["end"]) if ov.get("end") is not None else p["seconds"], p["seconds"])
+            if end - start > 0.02:
+                out.append({"start": p["at"] + start, "end": p["at"] + end, "overlay": ov})
     return out
+
+
+def _draw_texts(items: list[dict], build: Path, prefix: str) -> list[tuple]:
+    for old in build.glob(f"{prefix}_*.png"):
+        old.unlink()
+    places = []
+    for k, it in enumerate(items):
+        r = ugc_text.render(it["overlay"])
+        r["image"].save(build / f"{prefix}_{k}.png")
+        places.append((it["start"], it["end"], r["left"], r["top"]))
+    return places
 
 
 def produce(video_id: str, log=print) -> dict:
     """Make final.mp4 (and cover.jpg) for one UGC video. Downloads the reaction clips it uses
-    the first time; makes nothing with a model."""
+    the first time and speaks each spoken line once (ElevenLabs, cached); nothing else is made
+    with a model."""
     from media import probe_duration, require_ffmpeg, run_ffmpeg
     require_ffmpeg()
     d = video_dir(video_id)
@@ -631,46 +658,37 @@ def produce(video_id: str, log=print) -> dict:
     parts, total = plan(data)
     build = d / "build"
     build.mkdir(exist_ok=True)
-    for old in build.glob("text_*.png"):
-        old.unlink()
-    texts = [e for e in events(data, parts) if e[2] and e[1] > e[0]]
-    places = []
-    for k, (start, end, text, y, style) in enumerate(texts):
-        img, margin = text_image(text, style)
-        img.save(build / f"text_{k}.png")
-        # centred across; its first line's box starts at the height asked for
-        places.append((start, end, (W - img.width) // 2, int(round(H * y)) - margin))
+    places = _draw_texts(texts(parts), build, "text")
     args, chains = [], []
     for k, p in enumerate(parts):
         if p["start"] > 0:
             args += ["-ss", f"{p['start']:.3f}"]
         args += ["-t", f"{p['seconds']:.3f}", "-i", str(p["path"])]
-        chains.append(f"[{k}:v]{_fit(p['path'])},fps={FPS},setsar=1,format=yuv420p,"
+        chains.append(f"[{k}:v]{_fit(p['path'], p)},fps={FPS},setsar=1,format=yuv420p,"
                       f"tpad=stop_mode=clone:stop_duration=1,trim=0:{p['seconds']:.3f},setpts=PTS-STARTPTS[v{k}]")
     n = len(parts)
-    for k in range(len(texts)):
+    for k in range(len(places)):
         args += ["-i", f"text_{k}.png"]
-    spoken = [(p["at"], _voice(p["say"], log)) for p in parts if p.get("say")]
-    import music
-    bed = data["music"]
-    track = music.file_for(bed["track"]) if bed["track"] else None
     graph = ";".join(chains) + ";" + "".join(f"[v{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=0[c0]"
     for k, (start, end, x, y) in enumerate(places):
         graph += (f";[c{k}][{n + k}:v]overlay=x={x}:y={y}:enable='between(t,{start:.3f},{end - 0.001:.3f})'"
                   f"[c{k + 1}]")
     graph += f";[c{len(places)}]format=yuv420p[v]"
-    audio_in = n + len(texts)
-    if spoken or track:
-        graph += ";" + _sound_graph(args, audio_in, spoken, track, bed["level"], total)
+    sound = _sound_graph(args, parts, n + len(places), data, total, log)
+    if sound:
+        gain = _loudness_gain(args, sound, build)
+        # one fixed gain to the loudness the apps play at, and a limiter for the peaks: the balance
+        # and the dips under speech stay as they are (a dynamic normaliser would undo the dips)
+        graph += f";{sound};[mix]volume={gain:.2f}dB,alimiter=limit=0.89:level=false[a]"
         audio_map = "[a]"
     else:
         args += ["-f", "lavfi", "-t", f"{total:.3f}", "-i", f"anullsrc=r={AUDIO_RATE}:cl=stereo"]
-        audio_map = f"{audio_in}:a"
+        audio_map = f"{n + len(places)}:a"
     log(f"[ugc] cutting {n} pieces, {total:.1f} s...")
     part = build / "final.part.mp4"
     run_ffmpeg([*args, "-filter_complex", graph, "-map", "[v]", "-map", audio_map, "-t", f"{total:.3f}",
                 "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", *KEYFRAME_ARGS,
-                "-c:a", "aac", "-b:a", "128k", "-ar", AUDIO_RATE, "-movflags", "+faststart", part.name], "UGC video", cwd=build)
+                "-c:a", "aac", "-b:a", "160k", "-ar", AUDIO_RATE, "-movflags", "+faststart", part.name], "UGC video", cwd=build)
     part.replace(d / "final.mp4")
     run_ffmpeg(["-ss", f"{min(0.6, total / 2):.2f}", "-i", "final.mp4", "-frames:v", "1", "-update", "1",
                 "-q:v", "3", "cover.jpg"], "cover", cwd=d)
@@ -681,6 +699,65 @@ def produce(video_id: str, log=print) -> dict:
         write_json(d / "meta.json", raw)
     log(f"[ugc] done: {seconds:.1f} s -> {d / 'final.mp4'}")
     return state(video_id)
+
+
+def frame(video_id: str, at: float, piece: int | None = None) -> Path:
+    """One frame of the video at a time, made exactly as the export makes it (the same clip
+    fitting and the same text pictures at the same places), for checking the preview. Needs no
+    spoken lines or music. `at` is seconds into the video, or into piece `piece` (0-based) when
+    given. Returns a JPEG in the video's build folder."""
+    from media import require_ffmpeg, run_ffmpeg
+    require_ffmpeg()
+    d = video_dir(video_id)
+    data, _ = clean(load(video_id))
+    if missing(data):
+        raise StepError("pick every clip first: " + "; ".join(missing(data)))
+    parts, total = plan(data)
+    if piece is not None:
+        if not 0 <= piece < len(parts):
+            raise StepError(f"there is no piece {piece + 1}")
+        at = parts[piece]["at"] + max(0.0, min(float(at), parts[piece]["seconds"] - 0.04))
+    at = max(0.0, min(float(at), total - 0.04))
+    p = next((x for x in parts if x["at"] <= at < x["at"] + x["seconds"]), parts[-1])
+    build = d / "build"
+    build.mkdir(exist_ok=True)
+    live = [it for it in texts(parts) if it["start"] <= at < it["end"]]
+    places = _draw_texts(live, build, "still")
+    args = ["-ss", f"{p['start'] + (at - p['at']):.3f}", "-i", str(p["path"])]
+    for k in range(len(places)):
+        args += ["-i", f"still_{k}.png"]
+    graph = f"[0:v]{_fit(p['path'], p)},setsar=1,format=yuva420p[c0]"
+    for k, (_, _, x, y) in enumerate(places):
+        graph += f";[c{k}][{k + 1}:v]overlay=x={x}:y={y}[c{k + 1}]"
+    graph += f";[c{len(places)}]format=yuvj420p[v]"
+    out = build / "frame.jpg"
+    run_ffmpeg([*args, "-filter_complex", graph, "-map", "[v]", "-frames:v", "1", "-update", "1", "-q:v", "2",
+                out.name], "preview frame", cwd=build)
+    return out
+
+
+def warnings(data: dict) -> list[str]:
+    """Things worth a look that do not stop the video being made: text where an app's buttons,
+    the app's own UI or a face would be, and music that is not cleared for commercial use."""
+    out = []
+    for k, p in enumerate(data["timeline"]):
+        zone = text_zone(p.get("file") or "", p) if p["type"] == "demo" else None
+        busy = p["type"] == "demo" and zone is None and clear_band_known(p.get("file") or "")
+        for j, ov in enumerate(p["overlays"]):
+            box = ugc_text.render(ov)["box"]
+            found = ugc_text.where_problems(box, p["type"], zone)
+            if busy:
+                found.append("covers the app: this clip has no empty band, so use the framed layout (the clip sits lower, the text above it)")
+            out += [f"piece {k + 1}, text {j + 1} {w}" for w in found]
+    info = track_info(data["music"]["track"])
+    if data["music"]["track"]:
+        if info is None:
+            out.append("the music is not in the library catalog: its licence is unknown, so keep it to your own accounts")
+        elif info["licence"]["class"] != "cleared":
+            out.append(f"the music ({info['title']}) is {info['licence']['label'].lower()}")
+        elif info["licence"]["credit"]:
+            out.append(f"credit the music in the caption: {info['licence']['credit']}")
+    return out
 
 
 def _voice(say: dict, log=print) -> Path:
@@ -702,32 +779,197 @@ def _voice(say: dict, log=print) -> Path:
     return out
 
 
-def _sound_graph(args: list, first: int, spoken: list, track: Path | None, level: float, total: float) -> str:
-    """Adds the spoken lines and the music to the ffmpeg inputs and returns the filters that mix
-    them into [a]: each line from its piece's start, the music looped under everything, dipped
-    while someone speaks and faded out at the end."""
+def _loudness_gain(args: list, sound: str, build: Path) -> float:
+    """The gain (dB) that brings the mix to LOUDNESS: the sound is mixed once on its own and measured."""
+    import re
+    import subprocess
+    out = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *args, "-filter_complex", sound + ";[mix]ebur128=framelog=quiet[o]",
+                          "-map", "[o]", "-f", "null", "-"], cwd=build, capture_output=True, text=True)
+    found = re.findall(r"I:\s+(-?[\d.]+) LUFS", out.stderr)
+    if out.returncode != 0 or not found:
+        raise StepError("could not measure the sound: " + out.stderr.strip()[-300:])
+    return max(-20.0, min(20.0, LOUDNESS - float(found[-1])))
+
+
+def _has_audio(path: Path) -> bool:
+    from media import _probe
+    try:
+        return bool(_probe(path, "stream=index", stream="a").strip())
+    except StepError:
+        return False
+
+
+def _duck_expr(windows: list[tuple[float, float]], depth: float) -> str:
+    """A volume factor that eases down to `depth` over each spoken window (0.2 s in, 0.35 s out)."""
+    if not windows:
+        return "1"
+    ramps = [f"clip(min((t-{a - 0.2:.3f})/0.2,({b + 0.35:.3f}-t)/0.35),0,1)" for a, b in windows]
+    w = ramps[0]
+    for r in ramps[1:]:
+        w = f"max({w},{r})"
+    return f"(1-{1 - depth:.3f}*{w})"
+
+
+def _sound_graph(args: list, parts: list[dict], first: int, data: dict, total: float, log=print) -> str:
+    """Adds the sound to the ffmpeg inputs and returns the filters that mix it into [a] (or ""
+    for a silent video): each clip's own sound where kept, each spoken line from its time, and the
+    music from its start, looped or not, faded in and out and ducked under every voice."""
+    import music
     from media import probe_duration
-    chains, labels, k = [], [], first
-    windows = []
-    for at, path in spoken:
+    mix, bed = data["mix"], data["music"]
+    chains, labels, windows = [], [], []
+    k = first
+    for i, p in enumerate(parts):
+        if p["actor_audio"] and _has_audio(p["path"]):
+            ms = int(round(p["at"] * 1000))
+            chains.append(f"[{i}:a]aresample={AUDIO_RATE},aformat=channel_layouts=stereo,atrim=0:{p['seconds']:.3f},"
+                          f"asetpts=N/SR/TB,volume={mix['actor']:.3f},adelay={ms}:all=1[x{i}]")
+            labels.append(f"[x{i}]")
+            windows.append((p["at"], p["at"] + p["seconds"]))
+    for p in parts:
+        if not p.get("say"):
+            continue
+        path = _voice(p["say"], log)
+        at = p["at"] + min(float(p["say"].get("at") or 0.0), p["seconds"])
         args += ["-i", str(path)]
-        ms = int(round(at * 1000))
         windows.append((at, at + probe_duration(path)))
-        chains.append(f"[{k}:a]aresample={AUDIO_RATE},aformat=channel_layouts=stereo,adelay={ms}:all=1[s{k}]")
+        chains.append(f"[{k}:a]aresample={AUDIO_RATE},aformat=channel_layouts=stereo,volume={mix['voice']:.3f},"
+                      f"adelay={int(round(at * 1000))}:all=1[s{k}]")
         labels.append(f"[s{k}]")
         k += 1
+    track = music.file_for(bed["track"]) if bed["track"] else None
     if track is not None:
-        args += ["-stream_loop", "-1", "-i", str(track)]
-        dip = "+".join(f"between(t,{a - 0.15:.3f},{b + 0.25:.3f})" for a, b in windows) or "0"
-        fade = min(0.8, total / 4)
-        chains.append(f"[{k}:a]aresample={AUDIO_RATE},aformat=channel_layouts=stereo,atrim=0:{total:.3f},asetpts=N/SR/TB,"
-                      f"volume='{level:.4f}*if(gt({dip},0),{MUSIC_WITH_VOICE},1)':eval=frame,"
-                      f"afade=t=out:st={max(0.0, total - fade):.3f}:d={fade:.3f}[m]")
+        if bed["loop"]:
+            args += ["-stream_loop", "-1"]
+        if bed["start"] > 0:
+            args += ["-ss", f"{bed['start']:.3f}"]
+        args += ["-i", str(track)]
+        duck = _duck_expr(windows, bed["duck_level"]) if bed["duck"] else "1"
+        fade_out = min(bed["fade_out"], total / 3)
+        chain = (f"[{k}:a]aresample={AUDIO_RATE},aformat=channel_layouts=stereo,atrim=0:{total:.3f},asetpts=N/SR/TB,"
+                 f"volume='{bed['level']:.4f}*{duck}':eval=frame")
+        if bed["fade_in"] > 0:
+            chain += f",afade=t=in:st=0:d={min(bed['fade_in'], total / 3):.3f}"
+        if fade_out > 0:
+            chain += f",afade=t=out:st={max(0.0, total - fade_out):.3f}:d={fade_out:.3f}"
+        chains.append(chain + "[m]")
         labels.append("[m]")
-    mix = (f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:dropout_transition=0" if len(labels) > 1
-           else f"{labels[0]}anull")
-    chains.append(f"{mix},apad,atrim=0:{total:.3f}[a]")
+    if not labels:
+        return ""
+    joined = (f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:dropout_transition=0" if len(labels) > 1
+              else f"{labels[0]}anull")
+    chains.append(f"{joined},apad,atrim=0:{total:.3f}[mix]")
     return ";".join(chains)
+
+
+# -------------------------------------------------------------- templates ----
+# A template is a video's settings without its id: the timeline (clips, trims, text, spoken
+# lines), the music and the mix. Shipped ones are in assets/ugc-templates/, yours in
+# _ugc/_templates/. Start a video from one, or lay just its sound or its text onto a video.
+
+TEMPLATE_PARTS = ("all", "sound", "text")
+
+
+def _template_dirs() -> list[Path]:
+    return [root() / "_templates", TEMPLATE_DIR]
+
+
+def templates() -> list[dict]:
+    out, seen = [], set()
+    for folder in _template_dirs():
+        if not folder.is_dir():
+            continue
+        for f in sorted(folder.glob("*.json")):
+            if f.stem in seen:
+                continue
+            try:
+                t = read_json(f)
+            except (OSError, ValueError):
+                continue
+            seen.add(f.stem)
+            out.append({"id": f.stem, "name": t.get("name") or f.stem, "description": t.get("description") or "",
+                        "shipped": folder == TEMPLATE_DIR, "pieces": len(t.get("timeline") or [])})
+    return out
+
+
+def template(template_id: str) -> dict:
+    if not ID_RE.match(template_id or ""):
+        raise StepError(f"{template_id!r} is not a template name")
+    for folder in _template_dirs():
+        f = folder / f"{template_id}.json"
+        if f.is_file():
+            return read_json(f)
+    raise StepError(f"no template named {template_id}")
+
+
+def save_template(video_id: str, name: str, description: str = "") -> dict:
+    data, _ = clean(load(video_id))
+    tid = _slug(name)
+    if not ID_RE.match(tid):
+        raise StepError("give the template a name of at least 3 letters")
+    folder = root() / "_templates"
+    folder.mkdir(parents=True, exist_ok=True)
+    body = {"name": " ".join(name.split())[:80], "description": " ".join(description.split())[:300],
+            "persona": data["persona"], "timeline": data["timeline"], "music": data["music"], "mix": data["mix"]}
+    write_json(folder / f"{tid}.json", body)
+    return {"id": tid, **body}
+
+
+def apply_template(video_id: str, template_id: str, part: str = "all") -> dict:
+    """Lays a template onto a video: "all" (everything), "sound" (music and mix) or "text" (the
+    template's text, piece by piece, onto the video's pieces in order)."""
+    if part not in TEMPLATE_PARTS:
+        raise StepError(f"part must be one of {', '.join(TEMPLATE_PARTS)}")
+    t = template(template_id)
+    data = load(video_id)
+    if part == "all":
+        changes = {k: t[k] for k in ("timeline", "music", "mix") if k in t}
+        if t.get("persona"):
+            changes["persona"] = t["persona"]
+    elif part == "sound":
+        changes = {k: t[k] for k in ("music", "mix") if k in t}
+    else:
+        mine = timeline_of(data)
+        theirs = t.get("timeline") or []
+        changes = {"timeline": [{**p, "overlays": theirs[i].get("overlays", [])} if i < len(theirs) else p
+                                for i, p in enumerate(mine)]}
+    if "persona" in changes and changes["persona"] == data.get("persona"):
+        changes.pop("persona")
+    if "persona" in changes:
+        # change the persona first (it clears the old reactions), then lay the template's clips on
+        update(video_id, {"persona": changes.pop("persona")})
+    return update(video_id, changes)
+
+
+def make(spec: dict, render: bool = True, log=print) -> dict:
+    """Makes a UGC video from a spec in one call (for scripts and for Claude):
+
+        {"name": ..., "persona": ..., "template": "<id>" (optional, laid first),
+         "timeline": [...], "music": {...} or {"pick": {"category", "mood", "talking", "search"}},
+         "mix": {...}}
+
+    "music": {"pick": ...} chooses the best track cleared for commercial use, never one whose
+    use is unknown. Returns the video's state (rendered when render is True)."""
+    spec = dict(spec)
+    music_spec = spec.get("music")
+    if isinstance(music_spec, dict) and isinstance(music_spec.get("pick"), dict):
+        q = music_spec["pick"]
+        chosen = pick_track(q.get("category") and [q["category"]] or (), q.get("mood") and [q["mood"]] or (),
+                            bool(q.get("talking")), q.get("search") or "")
+        spec["music"] = {**{k: v for k, v in music_spec.items() if k != "pick"}, **chosen,
+                         **({"level": music_spec["level"]} if "level" in music_spec else {})}
+    vid = new(spec.get("name") or "UGC video", spec.get("persona") or "")["id"]
+    if spec.get("template"):
+        apply_template(vid, spec["template"], "all")
+    changes = {k: spec[k] for k in ("persona", "timeline", "music", "mix") if k in spec}
+    if "persona" in changes:
+        update(vid, {"persona": changes.pop("persona")})
+    if changes:
+        update(vid, changes)
+    st = state(vid)
+    if st["problems"] or st["missing"]:
+        raise StepError(f"video {vid} is not ready: " + "; ".join(st["problems"] + st["missing"]))
+    return produce(vid, log=log) if render else st
 
 
 def add_post(video_id: str, post: dict) -> None:

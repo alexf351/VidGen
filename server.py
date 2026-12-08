@@ -44,6 +44,7 @@ import explainer
 import lessons
 import postbridge
 import ugc
+import ugc_text
 import volumereel
 from common import (KEY_ENV, PROVIDERS, ROOT, STEP_ORDER, StepError, available_app_screens,
                     run_cast, run_engine, run_format, runs_dir, write_json)
@@ -198,9 +199,33 @@ class UgcChange(BaseModel):
     name: str | None = None
     persona: str | None = None        # another face for this video (its clips are then picked again)
     # the pieces in order: {"type": "reaction", "clip", ...} or {"type": "demo", "file", ...}, each
-    # with start, seconds, lines [{text, at}], style and y
+    # with start, seconds, overlays [ugc_text overlay], say {text, voice, at}, actor_audio
     timeline: list | None = None
-    music: dict | None = None         # {"track": a file in assets/music/ or "", "level": 0-1}
+    # {"track", "level", "start", "loop", "fade_in", "fade_out", "duck", "duck_level"} (ugc._clean_music)
+    music: dict | None = None
+    mix: dict | None = None           # {"voice", "actor"}: levels of the spoken lines and the clips' own sound
+
+
+class UgcTextLayer(BaseModel):
+    overlay: dict
+    kind: str = "demo"                # reaction | demo: what it sits on, for the warnings
+    file: str = ""                    # the demo clip, for its clear band
+    piece: dict | None = None         # its layout {"layout", "frame_scale", "frame_y"}
+
+
+class UgcTemplateSave(BaseModel):
+    name: str
+    description: str = ""
+
+
+class UgcTemplateApply(BaseModel):
+    template: str
+    part: str = "all"                 # all | sound | text
+
+
+class UgcMake(BaseModel):
+    spec: dict                        # ugc.make()'s spec
+    render: bool = True
 
 
 class PostIn(BaseModel):
@@ -2153,6 +2178,55 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
         except StepError as e:
             raise HTTPException(404, str(e)) from e
 
+    @app.get("/api/ugc/music-library")
+    def ugc_music_library(text: str = "", category: str = "", mood: str = "", talking: bool = False,
+                          cleared: bool = False) -> dict:
+        """The VidGen music library (tools/music_library) as the picker shows it, with licences."""
+        cats = {}
+        for t in ugc.music_library():
+            c = cats.setdefault(t["category"], set())
+            c.update(t["mood"])
+        return {"tracks": ugc.music_library(text, category, mood, talking, cleared),
+                "categories": {k: sorted(v) for k, v in sorted(cats.items())}}
+
+    @app.get("/api/ugc/text-presets")
+    def ugc_text_presets() -> dict:
+        return {"presets": ugc_text.presets_out(), "safe_zones": ugc_text.SAFE_ZONES,
+                "safe_area": ugc_text.safe_area(), "default": ugc_text.DEFAULT_PRESET,
+                "frame": {"width": ugc_text.W, "height": ugc_text.H}}
+
+    @app.post("/api/ugc/text-layer")
+    def ugc_text_layer(body: UgcTextLayer) -> dict:
+        """One text overlay drawn by the export's own renderer, for the preview: a PNG and where
+        it goes on the 1080x1920 frame."""
+        import base64
+        problems: list[str] = []
+        ov = ugc_text.clean_overlay(body.overlay, "the text", problems)
+        if ov is None:
+            return {"png": None, "problems": problems, "warnings": []}
+        png, place = ugc_text.layer_png(ov)
+        zone = ugc.text_zone(body.file, body.piece) if body.kind == "demo" else None
+        found = ugc_text.where_problems(tuple(place["box"]), body.kind, zone)
+        if body.kind == "demo" and zone is None and ugc.clear_band_known(body.file):
+            found.append("covers the app: this clip has no empty band, so use the framed layout (the clip sits lower, the text above it)")
+        return {"png": "data:image/png;base64," + base64.b64encode(png).decode(), **place, "problems": problems,
+                "warnings": found, "text_zone": zone}
+
+    @app.get("/api/ugc/templates")
+    def ugc_templates() -> dict:
+        return {"templates": ugc.templates()}
+
+    @app.post("/api/ugc/make", status_code=202)
+    def ugc_make(body: UgcMake) -> dict:
+        """Makes a video from a spec (ugc.make); renders it in the background when asked."""
+        try:
+            st = ugc.make(body.spec, render=False)
+        except StepError as e:
+            raise HTTPException(400, str(e)) from e
+        if not body.render:
+            return ugc_detail(st["id"])
+        return ugc_render(st["id"])
+
     @app.post("/api/ugc", status_code=201)
     def ugc_new(body: UgcNew) -> dict:
         return ugc_detail(ugc.new(body.name)["id"])
@@ -2169,6 +2243,34 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
         changes = {k: v for k, v in body.model_dump().items() if v is not None}
         try:
             ugc.update(video_id, changes)
+        except StepError as e:
+            raise HTTPException(422, str(e)) from e
+        return ugc_detail(video_id)
+
+    @app.get("/api/ugc/{video_id}/frame")
+    def ugc_frame(video_id: str, t: float = 0.0, piece: int | None = None):
+        """One frame made exactly as the export makes it, to check the preview against."""
+        ugc_or_404(video_id)
+        try:
+            return FileResponse(ugc.frame(video_id, t, piece), headers={"Cache-Control": "no-store"})
+        except StepError as e:
+            raise HTTPException(400, str(e)) from e
+
+    @app.post("/api/ugc/{video_id}/template", status_code=201)
+    def ugc_save_template(video_id: str, body: UgcTemplateSave) -> dict:
+        ugc_or_404(video_id)
+        try:
+            return {"saved": ugc.save_template(video_id, body.name, body.description), "templates": ugc.templates()}
+        except StepError as e:
+            raise HTTPException(400, str(e)) from e
+
+    @app.post("/api/ugc/{video_id}/apply-template")
+    def ugc_apply_template(video_id: str, body: UgcTemplateApply) -> dict:
+        ugc_or_404(video_id)
+        if ugc_job(video_id) is not None:
+            raise HTTPException(409, "this video is being made; wait for it to finish")
+        try:
+            ugc.apply_template(video_id, body.template, body.part)
         except StepError as e:
             raise HTTPException(422, str(e)) from e
         return ugc_detail(video_id)

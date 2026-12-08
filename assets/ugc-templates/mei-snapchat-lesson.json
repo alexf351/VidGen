@@ -1,0 +1,18 @@
+{
+ "name": "Mei: Snapchat-style lesson demo",
+ "description": "Mei Learns AI (persona mina). A surprised hook, then one lesson from start to XP, captioned in Snapchat Classic. Music: Monkeys Spinning Monkeys (CC BY 4.0, credit Kevin MacLeod in the caption).",
+ "persona": "mina",
+ "timeline": [
+  {"type": "reaction", "clip": "mina-surprise-09", "start": 0, "seconds": 2.6,
+   "overlays": [{"text": "me realising I can actually learn AI in 5 minutes a day", "preset": "snapchat_classic", "y": 0.13}],
+   "say": {"text": "Okay, five minutes a day and I actually get AI now.", "voice": "NCXuWNJQQvNzPsNoESwl", "at": 0.1}},
+  {"type": "demo", "file": "lib/lesson-open-light.mp4", "start": 0, "seconds": 4.0, "layout": "framed",
+   "overlays": [{"text": "it starts like a game", "preset": "snapchat_classic", "y": 0.155}]},
+  {"type": "demo", "file": "lib/correct-answer-light.mp4", "start": 0, "seconds": 3.8, "layout": "framed",
+   "overlays": [{"text": "bite-sized questions, no jargon", "preset": "snapchat_classic", "y": 0.155}]},
+  {"type": "demo", "file": "lib/lesson-complete-xp-light.mp4", "start": 1.0, "seconds": 4.2, "layout": "framed",
+   "overlays": [{"text": "and you actually level up", "preset": "snapchat_classic", "y": 0.155}]}
+ ],
+ "music": {"track": "vgal-002-monkeys", "level": 0.16, "start": 0, "loop": true, "fade_in": 0.4, "fade_out": 1.0, "duck": true, "duck_level": 0.4},
+ "mix": {"voice": 1.0, "actor": 0.8}
+}

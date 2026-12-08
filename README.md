@@ -1933,36 +1933,86 @@ an app clip; mix several app clips between the reactions to cut a demo out of yo
    after the open one; the arrows move a piece earlier or later; the cross removes it.
 3. A **reaction**: pick it (filter by emotion, hover to play, click to use). A reaction plays
    whole unless you set **Show for**.
-4. An **app clip**: pick the demo video, then **Start at** and **Show for** (or play it and press
-   **Start here**). The list opens on the **Iro 4.0 library** (below), one category at a time
-   from its menu; *Your demo videos* are your uploads (`assets/demos/`, not committed);
-   *Legacy: Iro 3.x screens* are the older recordings in `assets/screens/`, labelled so they
-   are never picked by mistake.
-5. Every piece has its own **text**: lines that come up at their time (seconds into the piece),
-   a style and a height, and an optional **spoken line**: the words and an ElevenLabs voice,
-   heard from the piece's start (made once per line and voice, cached in `_ugc/_voices/`).
-6. **Music** (beside the video): one of your tracks from the Music page under the whole video,
-   at the level you set, dipped while a line is spoken and faded at the end. No music = a
-   silent track, for adding music in the app you post from. Check a track's licence first.
-7. **Make the video**, then **Download** or **Post**. It is 1080x1920.
+4. An **app clip**: pick the demo video, then **Start at** and **Show for** (or scrub the preview
+   and press **Start the piece here**). The list opens on the **Iro 4.0 library** (below), one
+   category at a time from its menu; *Your demo videos* are your uploads (`assets/demos/`, not
+   committed); *Legacy: Iro 3.x screens* are the older recordings in `assets/screens/`, labelled
+   so they are never picked by mistake. **Layout**: *Full screen*, or *Framed*: the clip sits
+   lower and smaller over a blurred copy of itself, leaving room above it for text that covers
+   none of the app (most app screens have no empty band; the editor says so).
+5. Every piece has its own **text overlays** (up to 6), separate from anything spoken: the words,
+   a **preset**, then size, weight, text colour, outline colour and thickness, box or strip colour
+   and opacity, alignment, position across and down, maximum width, and from/until (seconds into
+   the piece). **Drag a text in the preview** to move it. **Keep this clip's own sound** mixes in
+   the sound of a demo video that has some (VolumeReel reactions are silent).
+6. An optional **spoken line** per piece: the words, an ElevenLabs voice and when it starts. It is
+   made once per line and voice and cached in `_ugc/_voices/`.
+7. **Music** (beside the video), from the VidGen music library: search by title, artist or mood,
+   filter by category and mood, listen with the play button, **Use**. Each track shows its
+   licence from the catalog: *Cleared, credit needed* (CC BY 4.0: put the credit line in the
+   caption), *Platform library only* or *Not cleared* (fine for your own accounts, not for paid or
+   brand posts). **Cleared for commercial use only** is on by default. Then: music level, start
+   point in the track, fade in and out, loop to the video's length (or stop when the track ends),
+   **dip under speech** and how far, and the levels of the spoken lines and the clips' own sound.
+   *No music* is a choice too. The mix is brought to -16 LUFS (the loudness TikTok, Reels and
+   Shorts play at) with one fixed gain, so the balance and the dips stay as set.
+8. **Make the video**, then **Download** or **Post**. It is 1080x1920.
+
+**The preview is the export.** The editor never draws text itself: each overlay is drawn on the
+server by the same code that burns it into the video (`ugc_text.py`), and shown at the place it
+will be. **Exact frame** makes the frame at the preview's time exactly as the export will (same
+clip fitting, same text pictures) to compare. The **guides** show where TikTok, Instagram Reels
+and YouTube Shorts put their header, buttons and caption; the **green band** is where text covers
+none of the app (above a framed clip, or an empty band of a library clip). Neither is ever drawn
+into the video. A text over a face, under an app's buttons or over the app's own UI is listed
+under the video's name ("N to check").
+
+**Text presets** (`ugc_text.PRESETS`), drawn with free fonts that ship with their licences in
+`assets/fonts/` (TikTok Sans and Inter, SIL OFL; the apps' own fonts are not bundled):
+
+- **Snapchat Classic**: regular white sans, centred, on a semi-transparent black strip across the
+  whole width, as tall as the lines, compact, no rounding or effects.
+- **TikTok Classic**: bold white with a black outline (thickness adjustable), tight lines, no box;
+  centred, or left or right.
+- **TikTok Background**: a compact box behind each line that follows the text, subtly rounded;
+  text and box colours adjustable.
+- **VidGen white box, dark box, plain, outline**: the earlier VidGen look (videos made before the
+  presets keep it).
+
+**Templates** keep a video's settings to reuse: the timeline (clips, trims, layout, text, spoken
+lines), the music and the mix. **Templates** (beside the video) lays one onto the open video:
+*Use all*, *Sound only* or *Text only*; **Save this video as a template** keeps yours in
+`_ugc/_templates/`. Three ship in `assets/ugc-templates/` (Mei, Ari and Official Iro).
+
+**From a script, or by Claude.** The same thing without the editor, and the same spec always
+gives the same video:
+
+```bash
+python tools/ugc_make.py --list                          # templates, presets, cleared music
+python tools/ugc_make.py --template mei-snapchat-lesson  # make a video from a template
+python tools/ugc_make.py --spec my_video.json            # or from your own spec
+python tools/ugc_make.py --spec my_video.json --no-render   # create it, finish it in the editor
+```
+
+A spec is `ugc.make()`'s dict; the templates are complete examples. `"music": {"pick":
+{"category": "humor", "talking": true}}` chooses the best track the catalog clears for commercial
+use and never a track whose use is unknown. The API has the same (`POST /api/ugc/make`,
+`/api/ugc/music-library`, `/api/ugc/text-presets`, `/api/ugc/text-layer`,
+`/api/ugc/{id}/frame`, `/api/ugc/templates`, `/api/ugc/{id}/apply-template`,
+`/api/ugc/{id}/template`).
 
 **The Iro 4.0 demo library** (`assets/iro-4.0/demo-library/`) is the approved footage of the
 released app: 1080x1920 clips in five categories (learning and gameplay, AI tool mastery,
 Training Grounds, Operator, more), each described in `catalog.json` (title, feature, length,
-theme, suggested uses, the creator accounts it suits) with a thumbnail. Its README lists every
-clip. It is filmed by the Content Capture Lab in the app repo and rebuilt with
-`python tools/iro_demo_library/build.py <capture out>`. `tools/iro_demo_library/sample_ugc.py`
-makes three sample videos from it (hook, app clips, spoken line, captions, music).
+theme, suggested uses, the creator accounts it suits, a thumbnail). Each clip also says what is
+not a real learner's real result (`flags`: fixture AI output, simulated score, sample names,
+seeded progress, replayed real AI News) and where text covers none of the app (`text_zone`, or
+null when the screen has no empty band). Light and dark clips cut together without a seam. Its
+README lists every clip. It is filmed by the Content Capture Lab in the app repo and rebuilt with
+`python tools/iro_demo_library/build.py <capture out>` (`--meta-only` refreshes the flags and
+text zones). `tools/iro_demo_library/sample_ugc.py` makes the three template videos.
 
 Videos made before the timeline open as the same three pieces (hook, demo, second reaction).
-
-**The text looks added in TikTok.** It is drawn the way TikTok's own text tool draws it:
-TikTok Sans SemiBold (TikTok's open-licence font, in `assets/fonts/` with its licence) at the
-size TikTok uses, centred, one tight rounded box per line, the boxes flush, curving inwards
-where a line steps in, popping in and out with no fade. Each piece
-has its own style, the same four the slideshow tool uses: **White box** (black text on white,
-the default), **Dark box**, **Plain** (white with TikTok's soft shadow) and **Outline**. Emoji
-are not drawn; add those in the app.
 
 ### Posting through Post Bridge
 

@@ -1,0 +1,22 @@
+{
+ "name": "Official Iro: gameplay montage, TikTok Background text",
+ "description": "Official Iro. Iro opens with a spoken line, then a fast montage of light and dark gameplay and rewards. TikTok Background text. Music: Monkeys Spinning Monkeys from 12 s in (CC BY 4.0, credit Kevin MacLeod in the caption).",
+ "persona": "",
+ "timeline": [
+  {"type": "demo", "file": "lib/iro-celebrates-silver-light.mp4", "start": 0.3, "seconds": 2.6, "layout": "framed",
+   "overlays": [{"text": "Learn AI like a game", "preset": "tiktok_background", "y": 0.15}],
+   "say": {"text": "Learn AI like a game. Five minutes a day.", "voice": "UgBBYS2sOqTuMpoF3BR0", "at": 0.1}},
+  {"type": "demo", "file": "lib/combo-strike-light.mp4", "start": 0.4, "seconds": 2.4, "layout": "framed",
+   "overlays": [{"text": "combos", "preset": "tiktok_background", "y": 0.16}]},
+  {"type": "demo", "file": "lib/chest-legendary-dark.mp4", "start": 1.4, "seconds": 3.0, "layout": "framed",
+   "overlays": [{"text": "chests", "preset": "tiktok_background", "y": 0.16, "color": "#FFFFFF", "bg_color": "#7B3FE4"}]},
+  {"type": "demo", "file": "lib/rank-up-silver-to-gold.mp4", "start": 2.5, "seconds": 3.0, "layout": "framed",
+   "overlays": [{"text": "ranks", "preset": "tiktok_background", "y": 0.16}]},
+  {"type": "demo", "file": "lib/streak-milestone-30-light.mp4", "start": 1.0, "seconds": 2.6, "layout": "framed",
+   "overlays": [{"text": "streaks", "preset": "tiktok_background", "y": 0.16}]},
+  {"type": "demo", "file": "lib/duel-win-dark.mp4", "start": 2.0, "seconds": 3.0, "layout": "framed",
+   "overlays": [{"text": "search Iro on the App Store", "preset": "tiktok_background", "y": 0.15, "color": "#FFFFFF", "bg_color": "#7B3FE4"}]}
+ ],
+ "music": {"track": "vgal-002-monkeys", "level": 0.2, "start": 12, "loop": true, "fade_in": 0.3, "fade_out": 1.0, "duck": true, "duck_level": 0.4},
+ "mix": {"voice": 1.0, "actor": 0.8}
+}

@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -140,6 +141,83 @@ CLIPS: dict[str, tuple[str, str, str, list[str], list[str]]] = {
 
 THEME = lambda cid: "dark" if cid.endswith("-dark") or cid in {"duel-matchmaking-dark"} else "light"
 
+# What a clip shows that is not a real learner's real result. Footage is the released app, but
+# some screens were filled for filming; say so before a clip goes in an ad or a claim.
+FIXTURE_AI = "fixture AI output"        # the AI's answers or picture were recorded, not live
+SIMULATED_SCORE = "simulated score"     # a score or grade made up for the shot
+SAMPLE_NAMES = "sample names"           # other learners' names and avatars are made up
+SEEDED_PROGRESS = "seeded progress"     # XP, streak, rank or stats set up for the shot
+REAL_NEWS = "real AI News stories (published briefings, replayed)"
+
+
+def flags_for(cid: str) -> list[str]:
+    out = []
+    if cid.startswith(("prompt-lab-", "image-lab-", "ask-iro-", "create-conversation", "create-build-reveal", "create-reveal")):
+        out.append(FIXTURE_AI)
+    if cid.startswith(("prompt-lab-score", "prompt-lab-full", "prompt-lab-compare", "duel-", "training-grounds-lab", "training-grounds-duel")):
+        out.append(SIMULATED_SCORE)
+    if cid.startswith(("league", "duel-", "awards", "weekly-recap", "certificate", "training-grounds-duel")):
+        out.append(SAMPLE_NAMES)
+    if cid.startswith(("streak-milestone", "streak-after", "rank-", "progress-", "league", "awards", "quests-board",
+                       "weekly-recap", "xp-count-up", "iro-celebrates", "avatar", "gear-unlock")):
+        out.append(SEEDED_PROGRESS)
+    if cid.startswith("ai-news"):
+        out.append(REAL_NEWS)
+    return out
+
+
+# Where text can go on a clip without covering the app: the longest run of rows that stay empty
+# (no edges) in every sampled frame, inside the area TikTok, Reels and Shorts all keep clear
+# (ugc_text.safe_area). Most app screens have no such band; then "text_zone" is null and the
+# editor says to use the framed layout (the clip set lower and smaller, the text above it).
+ZONE_TOP, ZONE_BOTTOM, ZONE_MIN = 0.11, 0.745, 0.075
+EMPTY_ROW = 5.0                       # a row's edge energy (0-255, at 180x320) below which it is empty
+
+
+def text_zone(path: Path) -> dict | None:
+    from PIL import Image, ImageFilter
+    info = probe(path)
+    n = 320
+    rows = [0.0] * n
+    with tempfile.TemporaryDirectory() as tmp:
+        for k in range(8):
+            out = Path(tmp) / f"f{k}.png"
+            ffmpeg("-ss", f"{info['duration'] * (k + 0.5) / 8:.2f}", "-i", str(path), "-frames:v", "1",
+                   "-vf", f"scale=180:{n},format=gray", str(out))
+            edges = Image.open(out).convert("L").filter(ImageFilter.FIND_EDGES).resize((1, n), Image.BOX)
+            rows = [max(a, edges.getpixel((0, y))) for y, a in enumerate(rows)]
+    best, run = (0, 0), None
+    for y in range(int(ZONE_TOP * n), int(ZONE_BOTTOM * n)):
+        if rows[y] <= EMPTY_ROW:
+            run = y if run is None else run
+            if y + 1 - run > best[1] - best[0]:
+                best = (run, y + 1)
+        else:
+            run = None
+    if (best[1] - best[0]) / n < ZONE_MIN:
+        return None
+    pad = 2                            # keep off the edges of the content around it
+    return {"y0": round((best[0] + pad) / n, 3), "y1": round((best[1] - pad) / n, 3)}
+
+
+def update_metadata() -> int:
+    """Adds the content flags and the text zones to the existing catalog (no clip re-encoded)."""
+    path = LIB / "catalog.json"
+    cat = json.loads(path.read_text())
+    for c in cat["clips"]:
+        c["flags"] = flags_for(c["id"])
+        c["text_zone"] = text_zone(LIB / c["file"])
+        z = c["text_zone"]
+        print(f"{c['id']:34} {'zone %.2f-%.2f' % (z['y0'], z['y1']) if z else 'no clear band'}  {', '.join(c['flags'])}")
+    cat["flag_meanings"] = {FIXTURE_AI: "the AI's answers or picture were recorded for the shot, not generated live",
+                            SIMULATED_SCORE: "a score, grade or match result made up for the shot",
+                            SAMPLE_NAMES: "other learners' names and avatars are made up",
+                            SEEDED_PROGRESS: "XP, streak, rank or stats were set up for the shot",
+                            REAL_NEWS: "real published AI News briefings, replayed from a recording"}
+    path.write_text(json.dumps(cat, indent=1, ensure_ascii=False) + "\n")
+    write_readme(cat)
+    return 0
+
 
 def length_class(seconds: float) -> str:
     return "micro" if seconds <= 5.5 else "standard" if seconds <= 12.5 else "extended"
@@ -161,10 +239,15 @@ def ffmpeg(*args: str) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("capture_out", type=Path, help="the Capture Lab's out folder (holds raw/<group>/<id>.mp4)")
+    ap.add_argument("capture_out", type=Path, nargs="?", help="the Capture Lab's out folder (holds raw/<group>/<id>.mp4)")
+    ap.add_argument("--meta-only", action="store_true", help="only add flags and text zones to the existing catalog")
     ap.add_argument("--commit", default="", help="the app commit the footage was filmed from")
     ap.add_argument("--crf", type=int, default=21)
     a = ap.parse_args()
+    if a.meta_only:
+        return update_metadata()
+    if a.capture_out is None:
+        ap.error("give the Capture Lab's out folder, or --meta-only")
     found = {p.stem: p for p in (a.capture_out / "raw").glob("*/*.mp4")}
     (LIB / "clips").mkdir(parents=True, exist_ok=True)
     (LIB / "thumbs").mkdir(parents=True, exist_ok=True)
@@ -190,6 +273,7 @@ def main() -> int:
             "file": f"clips/{cid}.mp4", "thumbnail": f"thumbs/{cid}.jpg",
             "size_mb": round(dst.stat().st_size / 1e6, 2), "uses": uses, "accounts": accounts,
             "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+            "flags": flags_for(cid), "text_zone": text_zone(dst),
         })
     stale = sorted(p.stem for p in (LIB / "clips").glob("*.mp4") if p.stem not in {c["id"] for c in clips})
     for s in stale:
@@ -212,7 +296,10 @@ def main() -> int:
 def write_readme(cat: dict) -> None:
     rows = []
     for c in cat["clips"]:
-        rows.append(f"| `{c['id']}` | {c['title']} | {c['feature']} | {c['duration']:.1f} s ({c['length']}) | {c['theme']} | {', '.join(c['accounts'])} |")
+        z = c.get("text_zone")
+        zone = f"{z['y0']:.2f}-{z['y1']:.2f}" if z else "none (use framed)"
+        rows.append(f"| `{c['id']}` | {c['title']} | {c['feature']} | {c['duration']:.1f} s ({c['length']}) | {c['theme']} | "
+                    f"{', '.join(c['accounts'])} | {', '.join(c.get('flags') or []) or '-'} | {zone} |")
     by_cat = {k: [c for c in cat["clips"] if c["category"] == k] for k in cat["categories"]}
     summary = "\n".join(f"| {k} | {len(v)} | {sum(c['duration'] for c in v):.0f} s |" for k, v in by_cat.items())
     lengths = {k: sum(1 for c in cat["clips"] if c["length"] == k) for k in ("micro", "standard", "extended")}
@@ -228,12 +315,17 @@ Lengths: {lengths['micro']} micro (up to 5.5 s), {lengths['standard']} standard 
 {lengths['extended']} extended (longer; pick a stretch with the UGC editor's start and length).
 
 `catalog.json` holds every clip's metadata (id, title, category, feature, duration, length
-class, resolution, fps, theme, app version, file, thumbnail, suggested uses, creator accounts).
+class, resolution, fps, theme, app version, file, thumbnail, suggested uses, creator accounts),
+plus `flags` (what on screen is not a real learner's real result: fixture AI output, simulated
+score, sample names, seeded progress, replayed real AI News) and `text_zone` (a band, as shares
+of the height, where text covers none of the app, measured over the clip's frames; null when the
+screen has no empty band, then use the UGC editor's framed layout and put the text above the clip).
 The UGC editor lists these clips first, grouped by category. The older Iro 3.x screen
 recordings in `assets/screens/` are legacy: the editor labels them and keeps them out of the
 default list.
 
-Rebuild after filming again: `python tools/iro_demo_library/build.py <capture out> --commit <sha>`.
+Rebuild after filming again: `python tools/iro_demo_library/build.py <capture out> --commit <sha>`
+(`--meta-only` refreshes the flags and text bands without re-encoding).
 
 ## By category
 
@@ -243,8 +335,8 @@ Rebuild after filming again: `python tools/iro_demo_library/build.py <capture ou
 
 ## Clips
 
-| id | Title | Feature | Length | Theme | Accounts |
-|---|---|---|---|---|---|
+| id | Title | Feature | Length | Theme | Accounts | Not real (flags) | Clear text band |
+|---|---|---|---|---|---|---|---|
 {chr(10).join(rows)}
 
 ## Limits
