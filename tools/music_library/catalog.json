@@ -7,6 +7,13 @@
  },
  "generated": "2026-12-08",
  "note": "Metadata only. The audio lives as release assets on the private repo above; run `python tools/music_library/sync.py` to download it into assets/music/. Usage counts are dated snapshots.",
+ "licensing_summary": {
+  "rule": "Auto-select a track for published content only when licensing.auto_select_for_published_content is true. Everything else is approved for Alex's own small accounts only, on his explicit say-so.",
+  "cleared_with_attribution": 2,
+  "tiktok_native_only": 15,
+  "not_cleared": 82,
+  "unknown": 4
+ },
  "track_count": 103,
  "file_count": 178,
  "total_bytes": 538135092,
@@ -60,9 +67,14 @@
    },
    "licensing": {
     "status": "unknown",
-    "evidence": "",
-    "commercial_usage": "Unknown: source not recorded.",
+    "evidence": "Source and license not recorded; it was in assets/music before the library.",
+    "commercial_use": "unknown",
+    "commercial_usage": "Unknown: source not recorded. Treat as not cleared.",
     "platform_restrictions": "Unknown.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Alex's own pick, already in his library."
@@ -135,8 +147,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "DataSocial: 'Cleared for business', non-vocal. Off-TikTok rights not granted by TikTok (CML terms). Chartex label: Chill Tone Records, distributor Calm and Collected.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -218,8 +235,13 @@
    "licensing": {
     "status": "CC BY 4.0 (Kevin MacLeod); informational only",
     "evidence": "CC BY 4.0 per incompetech.com/music/royalty-free/licenses (credit 'Kevin MacLeod (incompetech.com), Licensed under CC BY 4.0' in caption) or paid Standard License for no attribution. TikTok sound's ISRC matches the incompetech piece (USUAN1400011).",
-    "commercial_usage": "Allowed with attribution (CC BY 4.0): credit 'Kevin MacLeod (incompetech.com), licensed under CC BY 4.0'.",
-    "platform_restrictions": "None beyond attribution in the caption or description.",
+    "commercial_use": "cleared_with_attribution",
+    "commercial_usage": "Allowed, including commercial use, with attribution (CC BY 4.0, Kevin MacLeod).",
+    "platform_restrictions": "No platform restriction beyond attribution in the caption or description.",
+    "attribution_required": true,
+    "attribution": "Monkeys Spinning Monkeys by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/). Changes: loudness-normalized and trimmed.",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": true,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -301,8 +323,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Chris_record (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -375,8 +402,13 @@
    "licensing": {
     "status": "Licensing unverified",
     "evidence": "Label The Other Songs, ISRC SGB502243482 (Tokchart). No DataSocial record, so the TikTok business flag is unknown. No public commercial license found.",
+    "commercial_use": "unknown",
     "commercial_usage": "Unknown: licensing not verified. Treat as not cleared for commercial use.",
     "platform_restrictions": "May be muted or removed on any platform, especially business accounts.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -458,8 +490,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label BCD Studio, distributor SoundOn (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -541,8 +578,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "DataSocial flags it 'Cleared for business' (TikTok Commercial Sounds). Per TikTok CML terms, commercial use outside TikTok needs a rights-holder license. Label Sounds Reel, ISRC GBBGY1743613. Chartex shows Cavendish Music / Jonne Music.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -624,8 +666,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "DataSocial: 'Cleared for business', non-vocal; distributed via SoundOn. Off-TikTok rights unverified.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -698,8 +745,13 @@
    "licensing": {
     "status": "Licensing unverified",
     "evidence": "Label The Other Songs, ISRC AEA0Q2182007 (Tokchart). No DataSocial record. No public commercial license found.",
+    "commercial_use": "unknown",
     "commercial_usage": "Unknown: licensing not verified. Treat as not cleared for commercial use.",
     "platform_restrictions": "May be muted or removed on any platform, especially business accounts.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -782,8 +834,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "General-library song. TikTok's general library is licensed for personal, non-commercial use; business accounts can't use it, and TikTok's CML terms say commercial uses outside TikTok need rights-holder licenses. Not flagged 'cleared for business' (DataSocial has no record). Label Columbia (Tokchart); Chartex lists Sony Music Entertainment.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -865,8 +922,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "DataSocial: NOT flagged for business. Sources disagree on the rights chain: Tokchart says 'Oh-No' by Lil Sicko (All Day Everyday Records); Chartex says Lil Lucky / OverKnight, dist. EMPIRE.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -949,8 +1011,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "DataSocial: 'Cleared for business'; top uses include #JergensPartner and #CharminPartner branded posts. Chartex tags it 'AI'. Off-TikTok rights unverified.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1024,8 +1091,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label 650589 Records DK, distributor DistroKid (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1099,8 +1171,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Columbia, distributor Sony Music Entertainment (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1182,8 +1259,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Forest Sound Works (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1256,8 +1338,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Gold-Tiger, distributor RouteNote (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1339,8 +1426,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Adrian Rover (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1413,8 +1505,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Asylum Records UK, a division of Atlantic Records UK. A Warner Music Group company, distributor Warner Music Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1498,8 +1595,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "DataSocial: official release, non-vocal, NOT flagged 'cleared for business'. Exclusive license to dreamscape (Kurate Music), per Spotify credits.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1582,8 +1684,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1657,8 +1764,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label WZ Beat, distributor SoundOn (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1740,8 +1852,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Columbia Records, a Division of Sony Music Entertainment, distributor Sony Music Entertainment (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1823,8 +1940,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1906,8 +2028,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Burden Ghost, distributor Amuse (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1981,8 +2108,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label OYOY, Inc., under exclusive license to Interscope Records, distributor Universal Music Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2064,8 +2196,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label davi.media, distributor TuneCore (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2138,8 +2275,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Parra X (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2212,8 +2354,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label 12392737 Records DK, distributor DistroKid (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2287,8 +2434,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label MEYY under exclusive license to Unity Records, distributor FUGA (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2370,8 +2522,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2453,8 +2610,13 @@
    "licensing": {
     "status": "Licensing unverified",
     "evidence": "No DataSocial record. Chartex lists Python Records. Business flag unknown.",
+    "commercial_use": "unknown",
     "commercial_usage": "Unknown: licensing not verified. Treat as not cleared for commercial use.",
     "platform_restrictions": "May be muted or removed on any platform, especially business accounts.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2527,8 +2689,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2610,8 +2777,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2693,8 +2865,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "DataSocial: non-vocal, NOT flagged 'cleared for business'. Bandcamp says 'all rights reserved' (L'ordre Music).",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2776,8 +2953,13 @@
    "licensing": {
     "status": "CC BY 4.0 (Kevin MacLeod); informational only",
     "evidence": "CC BY 4.0 per incompetech.com/music/royalty-free/licenses (credit 'Kevin MacLeod (incompetech.com), Licensed under CC BY 4.0' in caption) or paid Standard License for no attribution. TikTok sound's ISRC matches the incompetech piece (USUAN1100772). The TikTok upload is credited to another name, so use the incompetech file, not a TikTok rip.",
-    "commercial_usage": "Allowed with attribution (CC BY 4.0): credit 'Kevin MacLeod (incompetech.com), licensed under CC BY 4.0'.",
-    "platform_restrictions": "None beyond attribution in the caption or description.",
+    "commercial_use": "cleared_with_attribution",
+    "commercial_usage": "Allowed, including commercial use, with attribution (CC BY 4.0, Kevin MacLeod).",
+    "platform_restrictions": "No platform restriction beyond attribution in the caption or description.",
+    "attribution_required": true,
+    "attribution": "Sneaky Snitch by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/). Changes: loudness-normalized and trimmed.",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": true,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2859,8 +3041,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label The copyright in this sound recording is owned by Pink Floyd Music Ltd., marketed and distributed by Sony Music Entertainment, distributor Sony Music Entertainment (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2942,8 +3129,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Alfchrzt Distribution, distributor Believe (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3016,8 +3208,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "This is a rendition of Nintendo's Mii Channel theme; the underlying composition is Nintendo's. No business flag found.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3100,8 +3297,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Dark Music Entertainment, distributor Virgin Music Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3184,8 +3386,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label UMG Recordings, distributor Universal Music Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3267,8 +3474,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label 661545 Records DK, distributor DistroKid (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3350,8 +3562,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "Film score; WaterTower Music (Warner). DataSocial: non-vocal, NOT flagged for business.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3433,8 +3650,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label King Record Co. (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3516,8 +3738,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Top Dawg Entertainment, under exclusive license to RCA Records, distributor Sony Music Entertainment (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3591,8 +3818,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3674,8 +3906,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3757,8 +3994,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Conkarah under exclusive license to S-Curve Records, distributor BMG (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3841,8 +4083,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3925,8 +4172,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Global Records (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3999,8 +4251,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "Label UME - Global Clearing House (Universal), per Tokchart. No business flag found.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4082,8 +4339,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4165,8 +4427,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Lynk Lee, distributor Believe (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4248,8 +4515,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label 14201276 Records DK, distributor DistroKid (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4322,8 +4594,13 @@
    "licensing": {
     "status": "Informational only",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4406,8 +4683,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4489,8 +4771,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Top Dawg Entertainment, LLC, under exclusive license to UMG Recordings, distributor Universal Music Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4572,8 +4859,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4655,8 +4947,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4738,8 +5035,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Andrea Kevin, distributor SoundOn (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4812,8 +5114,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4895,8 +5202,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Muggelig Records GmbH, distributor SoundOn (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4969,8 +5281,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label UMG Recordings, distributor Universal Music Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5052,8 +5369,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5135,8 +5457,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5218,8 +5545,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5301,8 +5633,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5384,8 +5721,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5467,8 +5809,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5550,8 +5897,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5634,8 +5986,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Geek Music, distributor Symphonic Distribution (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5717,8 +6074,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5800,8 +6162,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "DataSocial: 'Cleared for business'. Chartex credits a Blood Orange sample licensed from Domino, so off-TikTok use needs both master and sample clearance.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5874,8 +6241,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5957,8 +6329,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Darkroom/Interscope Records, distributor Universal Music Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6040,8 +6417,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Gatica dj (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6114,8 +6496,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6197,8 +6584,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6271,8 +6663,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label A Warner Records UK Release., ℗ 2025 PinkPantheress, distributor Warner Music Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6355,8 +6752,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Sony Music Entertainment (UK), distributor Sony Music Entertainment (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6438,8 +6840,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6512,8 +6919,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6586,8 +6998,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label AWGE/Interscope Records, distributor Universal Music Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6670,8 +7087,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6754,8 +7176,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6828,8 +7255,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6911,8 +7343,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6994,8 +7431,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "Black 17 Media (Spotify credit); DataSocial NOT flagged for business.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7077,8 +7519,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Arbutus Records under exclusive license to 4AD, distributor Beggars Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7160,8 +7607,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7243,8 +7695,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7326,8 +7783,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label RCA Records, a division of Sony Music Entertainment, distributor Sony Music Entertainment (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7409,8 +7871,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7492,8 +7959,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7575,8 +8047,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7659,8 +8136,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Jamie Miller, under exclusive license to Republic Records, a division of UMG Recordings, distributor Universal Music Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7742,8 +8224,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Label Quality Control Music, LLC, under exclusive license to UMG Recordings, distributor Universal Music Group (Chartex)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7816,8 +8303,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7899,8 +8391,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7974,8 +8471,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8057,8 +8559,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "Label Decca (UMO), Universal (Tokchart). General library.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8140,8 +8647,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8223,8 +8735,13 @@
    "licensing": {
     "status": "Informational only: general-library/label track, not checked for business clearance",
     "evidence": "Not checked (Alex: personal accounts under 5K; legal review waived)",
+    "commercial_use": "not_cleared",
     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": false,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8307,8 +8824,13 @@
    "licensing": {
     "status": "Platform-specific usage only",
     "evidence": "DataSocial: 'Cleared for business'; top use is an 'AD | Cult Beauty' post. Off-TikTok rights unverified.",
-    "commercial_usage": "TikTok only: usable for business when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
-    "platform_restrictions": "Add it natively in the TikTok app where possible. Rendered into the video file and posted to Instagram or YouTube it can be muted or removed.",
+    "commercial_use": "tiktok_native_only",
+    "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+    "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+    "attribution_required": false,
+    "attribution": "",
+    "tiktok_native_only": true,
+    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."

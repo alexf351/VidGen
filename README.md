@@ -1704,15 +1704,15 @@ your own tracks are untouched. Run it again any time; it picks up where it stopp
 **Choosing a track.** Each entry in `catalog.json` has `id`, `title`, `artist`,
 `duration_seconds`, `category` / `category_key`, `mood`, `under_dialogue` (yes / partly / no),
 `recommended_segment`, `source` (the original source URL, the TikTok sound URL and usage
-counts), `licensing` (status, commercial usage, platform restrictions) and `files` (local path,
-size, sha256). `recommended_segment.file` is the file to use. It is the TikTok section already,
-so `start` is 0. The section's offset in the full song is there too, for when you want it to run
-longer. To pick a track:
+counts), `licensing` and `files` (local path, size, sha256). `recommended_segment.file` is the
+file to use. It is the TikTok section already, so `start` is 0. The section's offset in the
+full song is there too, for when you want it to run longer. To pick a track:
 
 ```bash
 python tools/music_library/pick.py --list-categories
 python tools/music_library/pick.py --category educational --talking      # under a spoken line
 python tools/music_library/pick.py --mood hype -n 3 --json
+python tools/music_library/pick.py --category chill --allow-uncleared    # only when you decide to
 ```
 
 It prints the music block for both kinds of video. A UGC video (`ugc.py`) takes
@@ -1720,10 +1720,18 @@ It prints the music block for both kinds of video. A UGC video (`ugc.py`) takes
 (`track`, `level`, `loud`, `voices`, `speed`, `start`). Categories: `upbeat`, `emotional`,
 `humor`, `chill`, `high_energy`, `suspense`, `educational`, `cinematic`.
 
-**Licensing.** Apart from two CC BY tracks (credit Kevin MacLeod), the music is **not cleared
-for commercial use**. It is approved for Alex's own small accounts only, and posting it rendered
-into a video can still get the video muted or taken down. Check `licensing.platform_restrictions`
-before you use a track for a brand account or an ad. Never commit the audio to this repo.
+**Licensing: the picker chooses cleared tracks only.** Of the 102 tracks, **2 are cleared for
+commercial and published use** (Monkeys Spinning Monkeys and Sneaky Snitch by Kevin MacLeod,
+CC BY 4.0: the credit is printed with the pick and goes in the caption). The other 100 are
+approved only for Alex's own small accounts: 82 label tracks not checked for commercial use, 15
+TikTok sounds that are usable for business only when added inside TikTok, and 3 whose license is
+unverified. PIXY LEGACY's source is unknown. `licensing` in the catalog holds, per track,
+`commercial_use`, `commercial_usage`, `platform_restrictions`, `attribution`,
+`tiktok_native_only` and `auto_select_for_published_content`. By default `pick.py` considers
+only tracks with that last flag set, so an automatic pick can't be an uncleared song. The
+`--allow-uncleared` flag includes the rest, and is for a person who has decided to take the
+risk: a rendered video can still be muted or taken down. This guards the picker only: the Music
+panel still lists every file, and anyone can choose one there. Never commit the audio to this repo.
 
 ### Sound effects
 
