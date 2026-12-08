@@ -811,10 +811,16 @@ A scene:
 | field | what it does |
 |---|---|
 | `say` | what the voice reads (up to 40 words); the captions are these words, four at a time |
-| `pose` | `rest`, `wave`, `cheer`, `proud`, `victory` or `down` |
+| `pose` | `rest`, `wave`, `cheer`, `proud`, `victory`, `down` (the app's share stills) or `notes`, `teach` (wand), `read` (book), `laptop`, `think`, `surprised`, `talk`, `encourage` (rendered from the app's rig by `tools/iro_poses/render.js`) |
 | `prop` | `{"type": "circles", "items": ["chatgpt", "claude", "gemini"]}` logos (or words) in round stickers; `chips` word labels; `phone` an Iro 4.0 screen (`screen`, optional `badge`); `drafts` paper sheets (`items`, `pick`); `thought` a thought cloud (`text`); `calendar` (`text`, `label`); `image` any picture (`path`); `none` |
 | `layout` | `"cover"` for the title card: `title`, `subtitle`, `list` (a numbered list beside Iro) |
 | `captions` | `false` to show no caption words on this scene (the cover) |
+| `step` | which list line this scene fills in (default: its place after the cover) |
+
+When the cover has a `list`, the list stays on screen for the whole video (finthe's "in 6 steps" look): the
+cover shows only the numbers, each step's scene fills in its line, the prop sits across the page under the
+captions, and Iro stands bottom right. Set `"list_spine": false` on the video for the old layout (whole list
+on the cover, prop above a centred Iro).
 
 Iro's name is read "eye-roh": the voice gets `Eye-roh`, the captions keep `Iro`. Add other words the
 voice says wrong with `"pronounce": {"word": "how to say it"}` on the video.

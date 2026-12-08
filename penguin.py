@@ -50,7 +50,9 @@ TITLE_FONT = FONT_DIR / "Poppins-Black.ttf"
 CAPTION_FONT = FONT_DIR / "TikTokSans-Bold.ttf"
 TEXT_FONT = FONT_DIR / "TikTokSans-SemiBold.ttf"
 
-POSES = ("rest", "wave", "cheer", "proud", "victory", "down")
+POSES = ("rest", "wave", "cheer", "proud", "victory", "down",       # the app's own share stills
+         "notes", "teach", "read", "laptop", "think", "surprised", "talk", "encourage")
+# notes .. encourage are rendered from the app's rig by tools/iro_poses/render.js (same framing).
 RANKS = ("bronze", "silver", "gold", "platinum", "diamond", "iridescent")
 PROPS = ("circles", "chips", "phone", "drafts", "thought", "calendar", "image", "none")
 
@@ -69,6 +71,13 @@ CENTER_X = 520
 CAP_TOP, CAP_MAX_W, CAP_SIZE = 300, 860, 100
 PROP_Y = 745                               # the middle of the prop
 IRO_FEET, IRO_H = 1490, 560
+
+# The list layout (a video whose cover has a "list"): captions on top, the prop across the page
+# under them, and the bottom half shared by the numbered list (left), which stays for the whole
+# video and fills in one line per step, and Iro (right).
+LIST_X, LIST_TOP, LIST_ROW, LIST_W = 70, 900, 92, 360
+SPINE_PROP_Y, SPINE_PROP_W, SPINE_PROP_H = 715, 880, 300
+SPINE_IRO_X, SPINE_IRO_H = 790, 560
 TAIL = 0.8                                 # the last still holds this long after the last word
 PAUSE_WORDS = 0.12                         # the longest silence kept inside a sentence (seconds)
 PAUSE_SENTENCES = 0.22                     # ...and between sentences: finthe videos never breathe
@@ -410,44 +419,54 @@ def _badge(page, text: str, cx: float, cy: float, r: int = 105) -> None:
     _paste_layer(page, pic, cx, cy)
 
 
-def still(spec: dict, i: int):
-    """Scene i as a clean still (no captions)."""
-    from PIL import ImageDraw
+def _list_items(spec: dict) -> list[str]:
+    cover = spec["scenes"][0] if spec["scenes"] and spec["scenes"][0].get("layout") == "cover" else {}
+    return [str(x) for x in (cover.get("list") or [])][:8]
+
+
+def list_spine(spec: dict) -> bool:
+    """True when the video keeps its numbered list on screen (the default when the cover has one)."""
+    return bool(_list_items(spec)) and spec.get("list_spine", True) is not False
+
+
+def step_of(spec: dict, i: int) -> int:
+    """Which list line scene i fills in (1-based): its "step", else its place after the cover."""
     s = spec["scenes"][i]
-    page = _page(spec)
-    pose = str(s.get("pose") or "rest")
-    if s.get("layout") == "cover":
-        d = ImageDraw.Draw(page)
-        title_font = _fit(d, s["title"], TITLE_FONT, 104, 2 * CAP_MAX_W, 60)
-        lines = _wrap(d, s["title"].split(), title_font, CAP_MAX_W)[:3]
-        y = CAP_TOP
-        for line in lines:
-            d.text((CENTER_X, y), line, font=title_font, fill=WHITE, anchor="ma")
-            y += int(title_font.size * 1.12)
-        if s.get("subtitle"):
-            sub = _font(TEXT_FONT, 58)
-            d.text((CENTER_X, y + 10), s["subtitle"], font=sub, fill=(225, 232, 250), anchor="ma")
-            y += 90
-        items = [str(x) for x in (s.get("list") or [])][:8]
-        if items:
-            row = 96 if len(items) <= 6 else 80
-            f = _font(CAPTION_FONT, 64 if len(items) <= 6 else 54)
-            top = max(y + 70, 740)
-            for k, item in enumerate(items):
-                d.text((96, top + k * row), f"{k + 1}.", font=f, fill=(225, 232, 250))
-                d.text((180, top + k * row), item, font=f, fill=WHITE)
-        _put_iro(page, spec, pose, 760 if items else CENTER_X, IRO_FEET, 680 if items else 640)
-        return page
-    prop = s.get("prop") or {"type": "none"}
+    if s.get("step"):
+        return int(s["step"])
+    first = 1 if spec["scenes"][0].get("layout") == "cover" else 0
+    return i - first + 1
+
+
+def _draw_list(page, items: list[str], filled: int, current: int, top: int = LIST_TOP) -> None:
+    """The numbered list: lines up to `filled` show their words, the rest only their number.
+    The line being explained is white and full size; earlier ones are a touch dimmer."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(page)
+    row = LIST_ROW if len(items) <= 6 else 82
+    size = 60 if len(items) <= 6 else 52
+    num_f = _font(CAPTION_FONT, size)
+    for k, item in enumerate(items, 1):
+        y = top + (k - 1) * row
+        on = k == current
+        d.text((LIST_X, y), f"{k}.", font=num_f, fill=WHITE if on else (196, 210, 240))
+        if k <= filled:
+            f = _fit(d, item, CAPTION_FONT, size, LIST_W, 36)
+            d.text((LIST_X + 74, y + (size - f.size) // 2), item, font=f, fill=WHITE if on else (214, 224, 246))
+
+
+def _prop_layer(spec: dict, prop: dict):
+    """The prop drawn on its own transparent page, cropped to itself."""
+    from PIL import Image
+    canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    _draw_prop(canvas, prop)
+    box = canvas.getchannel("A").getbbox()
+    return canvas.crop(box) if box else None
+
+
+def _draw_prop(page, prop: dict) -> None:
     kind = prop.get("type", "none")
-    iro_x, iro_h = CENTER_X, IRO_H
-    if kind == "phone":
-        iro_x, iro_h = 760, 520
-        ph = _phone(str(prop.get("screen") or "01-learn-map"), 760)
-        page.paste(ph, (int(330 - ph.width / 2), 640), ph)
-        if prop.get("badge"):
-            _badge(page, str(prop["badge"]), 760, 770)
-    elif kind == "circles":
+    if kind == "circles":
         _prop_circles(page, prop)
     elif kind == "chips":
         _prop_chips(page, prop)
@@ -459,6 +478,71 @@ def still(spec: dict, i: int):
         _prop_calendar(page, prop)
     elif kind == "image":
         _prop_image(page, prop)
+
+
+def _cover(spec: dict, s: dict):
+    from PIL import ImageDraw
+    page = _page(spec)
+    d = ImageDraw.Draw(page)
+    title_font = _fit(d, s["title"], TITLE_FONT, 104, 2 * CAP_MAX_W, 60)
+    lines = _wrap(d, s["title"].split(), title_font, CAP_MAX_W)[:3]
+    y = CAP_TOP
+    for line in lines:
+        d.text((CENTER_X, y), line, font=title_font, fill=WHITE, anchor="ma")
+        y += int(title_font.size * 1.12)
+    if s.get("subtitle"):
+        d.text((CENTER_X, y + 10), s["subtitle"], font=_font(TEXT_FONT, 58), fill=(225, 232, 250), anchor="ma")
+        y += 90
+    items = [str(x) for x in (s.get("list") or [])][:8]
+    pose = str(s.get("pose") or "rest")
+    if items:
+        # The list layout opens on empty numbers (the steps are the reason to keep watching);
+        # "list_spine": false shows the whole list on the cover as before.
+        _draw_list(page, items, 0 if list_spine(spec) else len(items), 0, max(y + 70, LIST_TOP))
+    _put_iro(page, spec, pose, 760 if items else CENTER_X, IRO_FEET, 680 if items else 640)
+    return page
+
+
+def still(spec: dict, i: int):
+    """Scene i as a clean still (no captions)."""
+    from PIL import Image
+    s = spec["scenes"][i]
+    if s.get("layout") == "cover":
+        return _cover(spec, s)
+    page = _page(spec)
+    pose = str(s.get("pose") or "rest")
+    prop = s.get("prop") or {"type": "none"}
+    kind = prop.get("type", "none")
+
+    if list_spine(spec):
+        items = _list_items(spec)
+        step = min(step_of(spec, i), len(items))
+        _draw_list(page, items, step, step)
+        if kind == "phone":
+            ph = _phone(str(prop.get("screen") or "01-learn-map"), 600)
+            page.paste(ph, (int(670 - ph.width / 2), 560), ph)
+            if prop.get("badge"):
+                _badge(page, str(prop["badge"]), 900, 650, r=88)
+            _put_iro(page, spec, pose, 880, IRO_FEET, 430)
+            return page
+        if kind != "none":
+            layer = _prop_layer(spec, prop)
+            if layer is not None:
+                k = min(1.0, SPINE_PROP_W / layer.width, SPINE_PROP_H / layer.height)
+                layer = layer.resize((max(1, round(layer.width * k)), max(1, round(layer.height * k))), Image.LANCZOS)
+                page.paste(layer, (int(CENTER_X - layer.width / 2), int(SPINE_PROP_Y - layer.height / 2)), layer)
+        _put_iro(page, spec, pose, SPINE_IRO_X, IRO_FEET, SPINE_IRO_H)
+        return page
+
+    iro_x, iro_h = CENTER_X, IRO_H
+    if kind == "phone":
+        iro_x, iro_h = 760, 520
+        ph = _phone(str(prop.get("screen") or "01-learn-map"), 760)
+        page.paste(ph, (int(330 - ph.width / 2), 640), ph)
+        if prop.get("badge"):
+            _badge(page, str(prop["badge"]), 760, 770)
+    else:
+        _draw_prop(page, prop)
     _put_iro(page, spec, pose, iro_x, IRO_FEET, iro_h)
     return page
 
