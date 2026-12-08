@@ -148,6 +148,24 @@ def voiceover(spec: dict) -> str:
     return " ".join(" ".join(str(s["say"]).split()) for s in spec["scenes"])
 
 
+# How the voice should say a word that ElevenLabs gets wrong (the captions keep the real spelling).
+# "Iro" alone is read "ee-roh"; it is "eye-roh". A video can add its own: "pronounce": {"word": "say"}.
+PRONOUNCE = {"Iro": "Eye-roh"}
+
+
+def spoken(spec: dict) -> str:
+    """The text ElevenLabs reads: the script with PRONOUNCE swaps, one token for one word, so the
+    word times still line up with the script."""
+    table = {**PRONOUNCE, **{str(k): str(v) for k, v in (spec.get("pronounce") or {}).items()}}
+    out = []
+    for w in voiceover(spec).split():
+        m = re.match(r"^(.*?)(['’]s)?([.,;:?!]*)$", w)
+        core, poss, punct = m.group(1), m.group(2) or "", m.group(3)
+        say = table.get(core, core)
+        out.append(say.replace(" ", "-") + poss + punct)
+    return " ".join(out)
+
+
 # ---------------------------------------------------------------------- drawing ----
 
 def _font(path: Path, size: int):
@@ -505,9 +523,10 @@ def states(spec: dict, timing: dict) -> list[tuple[float, int, list[str]]]:
         if s.get("captions") is False:
             continue
         words = sc["words"]
+        said = str(s["say"]).split()           # captions show the script's spelling, not the voice's
         for group in chunks(str(s["say"])):
             for k in range(len(group)):
-                shown = [_shown(words[j]["say"]) for j in group[:k + 1]]
+                shown = [_shown(said[j]) for j in group[:k + 1]]
                 out.append((max(sc["start"], words[group[k]]["t"]), sc["i"], shown))
     out.sort(key=lambda x: x[0])
     clean = []
@@ -588,6 +607,7 @@ def render(ref: str, config: dict, voice: bool = True, voice_id: str = "", audio
     folder = folder_for(vid)
     (folder / "stills").mkdir(parents=True, exist_ok=True)
     text = voiceover(spec)
+    voice_text = spoken(spec)
     (folder / "voiceover.txt").write_text(text + "\n", encoding="utf-8")
     (folder / "caption.txt").write_text(str(spec.get("caption") or "") + "\n", encoding="utf-8")
     write_json(folder / "video.json", spec)
@@ -615,7 +635,7 @@ def render(ref: str, config: dict, voice: bool = True, voice_id: str = "", audio
         track = src
         log(f"[penguin] using your recording ({duration:.1f}s); captions follow an even pace stretched to it")
     elif voice and os.environ.get("ELEVENLABS_API_KEY") and vid_voice:
-        sig = hashlib.sha1(f"{vid_voice}|{text}".encode()).hexdigest()[:16]
+        sig = hashlib.sha1(f"{vid_voice}|{voice_text}".encode()).hexdigest()[:16]
         vf, vj = folder / "voice.mp3", folder / "voice.json"
         saved = read_json(vj) if vj.is_file() and vf.is_file() else {}
         if saved.get("sig") == sig:
@@ -623,7 +643,7 @@ def render(ref: str, config: dict, voice: bool = True, voice_id: str = "", audio
             log("[penguin] the narration is already read; using it")
         else:
             log(f"[penguin] ElevenLabs reads {len(text.split())} words ({len(text)} characters) with voice {vid_voice}...")
-            mp3, raw = _narrate(text, vid_voice, config)
+            mp3, raw = _narrate(voice_text, vid_voice, config)
             vf.write_bytes(mp3)
             raw["sig"] = sig
             write_json(vj, raw)

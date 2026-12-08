@@ -816,6 +816,9 @@ A scene:
 | `layout` | `"cover"` for the title card: `title`, `subtitle`, `list` (a numbered list beside Iro) |
 | `captions` | `false` to show no caption words on this scene (the cover) |
 
+Iro's name is read "eye-roh": the voice gets `Eye-roh`, the captions keep `Iro`. Add other words the
+voice says wrong with `"pronounce": {"word": "how to say it"}` on the video.
+
 The video also takes `rank` (Iro's medal: bronze up to iridescent), `background` and `caption` (the
 post caption). Iro is the Iro 4.0 mascot from `assets/mascot-4.0/`, used as the files are; props
 are separate stickers beside him and never change him. Logos live in `assets/logos/`.
