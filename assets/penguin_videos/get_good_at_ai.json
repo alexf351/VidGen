@@ -1,0 +1,26 @@
+{
+  "id": "get_good_at_ai",
+  "name": "How to get good at AI (in 6 steps)",
+  "voice_id": "UgBBYS2sOqTuMpoF3BR0",
+  "rank": "bronze",
+  "background": "#3458A4",
+  "caption": "how to get good at AI in 6 steps 🐧 step 4 is the one nobody does\n\nsave this for your next prompt\n\n#ai #chatgpt #claude #aitips #productivity #iroai",
+  "scenes": [
+    {"layout": "cover", "title": "How to get good at AI", "subtitle": "(in 6 steps)",
+     "list": ["1 tool", "4 parts", "5 min a day", "3 versions", "1 question", "30 days"],
+     "pose": "proud", "captions": false,
+     "say": "How to get good at AI, in 6 steps."},
+    {"pose": "rest", "prop": {"type": "circles", "items": ["chatgpt", "claude", "gemini"]},
+     "say": "One. Pick one tool and stick with it."},
+    {"pose": "proud", "prop": {"type": "chips", "items": ["ROLE", "TASK", "CONTEXT", "FORMAT"]},
+     "say": "Two. Every prompt gets four parts: role, task, context, format."},
+    {"pose": "cheer", "prop": {"type": "phone", "screen": "01-learn-map", "badge": "5 MIN"},
+     "say": "Three. Five minutes a day. That's what Iro is for, tiny lessons that feel like a game."},
+    {"pose": "rest", "prop": {"type": "drafts", "items": ["v1", "v2", "v3"], "pick": 3},
+     "say": "Four. Never take the first answer. Ask for three versions."},
+    {"pose": "down", "prop": {"type": "thought", "text": "?"},
+     "say": "Five. Tell it to ask you one question before it answers."},
+    {"pose": "victory", "prop": {"type": "calendar", "text": "30", "label": "DAYS"},
+     "say": "Six. Do this for thirty days and everyone at work starts asking you for help."}
+  ]
+}

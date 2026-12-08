@@ -778,6 +778,47 @@ before you post**.
 1920, 30 frames a second, the voice over small sounds on every reveal), `cover.jpg` (the hook's
 title with Iro under it), `caption.txt`, `lesson.json`, and `voice.mp3` with the time of every word.
 
+## Iro teaches (penguin)
+
+The finthe.penguin format with the Iro 4.0 penguin: a flat blue page, Iro in the middle with one
+simple prop above him, and big white caption words landing one at a time while the voice reads.
+Nothing moves but the words, so a video costs one ElevenLabs request and nothing else.
+
+A video is one JSON file in `assets/penguin_videos/`: a list of scenes, each with what the voice
+says, Iro's pose and a prop. Copy `get_good_at_ai.json` and change the words.
+
+```
+python main.py penguin starters                       # the videos in assets/penguin_videos/
+python main.py penguin render get_good_at_ai          # stills, voice, captions, final.mp4
+python main.py penguin render my_video.json           # any JSON file works too
+python main.py penguin render get_good_at_ai --stills-only
+python main.py penguin render get_good_at_ai --no-voice           # silent preview, even pace
+python main.py penguin render get_good_at_ai --audio my_voice.mp3 # a recording you made yourself
+```
+
+The voice: with `elevenlabs` set in `config.local.yaml`, render asks ElevenLabs to read the whole
+script once (voice id from the video's `voice_id`, or `--voice`), keeps the time of every word for
+the captions, and cuts long silences. The narration is kept, so rendering again after changing
+only a prop costs nothing. With no key the video is silent and the words keep an even pace;
+`--audio` takes an mp3 made on the ElevenLabs site and stretches the captions to its length.
+
+Everything lands in `<output folder>/_penguin/<video id>/`: `final.mp4` (1080 x 1920, 30 fps),
+`cover.png`, `stills/NN.png` (clean, no captions), `voiceover.txt`, `caption.txt`, `timing.json`.
+
+A scene:
+
+| field | what it does |
+|---|---|
+| `say` | what the voice reads (up to 40 words); the captions are these words, four at a time |
+| `pose` | `rest`, `wave`, `cheer`, `proud`, `victory` or `down` |
+| `prop` | `{"type": "circles", "items": ["chatgpt", "claude", "gemini"]}` logos (or words) in round stickers; `chips` word labels; `phone` an Iro 4.0 screen (`screen`, optional `badge`); `drafts` paper sheets (`items`, `pick`); `thought` a thought cloud (`text`); `calendar` (`text`, `label`); `image` any picture (`path`); `none` |
+| `layout` | `"cover"` for the title card: `title`, `subtitle`, `list` (a numbered list beside Iro) |
+| `captions` | `false` to show no caption words on this scene (the cover) |
+
+The video also takes `rank` (Iro's medal: bronze up to iridescent), `background` and `caption` (the
+post caption). Iro is the Iro 4.0 mascot from `assets/mascot-4.0/`, used as the files are; props
+are separate stickers beside him and never change him. Logos live in `assets/logos/`.
+
 ## Local web UI and HTTP API
 
 ```bash

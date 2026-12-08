@@ -268,6 +268,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_explain.add_argument("--workers", type=int, help="how many frames to draw at once (default 4)")
     p_explain.set_defaults(func=cmd_explain)
 
+    p_peng = sub.add_parser("penguin", help="Iro teaches: still pictures of the Iro 4.0 penguin, a voice and word-by-word "
+                                            "captions (the finthe.penguin format)")
+    p_peng.add_argument("action", choices=["starters", "render"],
+                        help="starters: the videos in assets/penguin_videos/; render: draw the stills and make the video")
+    p_peng.add_argument("video", nargs="?", help="render: a video id (see: penguin starters) or the path of a JSON file")
+    p_peng.add_argument("--no-voice", action="store_true", help="render: a silent video (captions keep an even pace)")
+    p_peng.add_argument("--voice", help="render: the ElevenLabs voice id (default: the video's voice_id)")
+    p_peng.add_argument("--audio", help="render: an mp3 or wav you made yourself, in place of the ElevenLabs request")
+    p_peng.add_argument("--stills-only", action="store_true", help="render: draw the stills and stop")
+    p_peng.set_defaults(func=cmd_penguin)
+
     p_imp = sub.add_parser("import-skill", help="turn a Claude skill folder into a video format")
     p_imp.add_argument("skill", help="path to the skill folder or its SKILL.md")
     p_imp.add_argument("--name", default=None, help="format name (default: from the skill)")
@@ -492,6 +503,20 @@ def cmd_explain(args, config) -> int:
     if not args.lesson:
         raise StepError("which lesson? python main.py explain render <lesson id>  (see: python main.py explain list)")
     L.produce(args.lesson, config, voice=not args.no_voice, again=args.again, workers=args.workers or 4)
+    return 0
+
+
+def cmd_penguin(args, config) -> int:
+    import penguin
+    if args.action == "starters":
+        for s in penguin.starters():
+            print(f"{s['id']}: {s['name']}")
+        return 0
+    if not args.video:
+        raise StepError("which video? python main.py penguin render <video id>  (see: python main.py penguin starters)")
+    folder = penguin.render(args.video, config, voice=not args.no_voice, voice_id=args.voice or "",
+                            audio=args.audio or "", stills_only=args.stills_only)
+    print(f"done: {folder}")
     return 0
 
 
