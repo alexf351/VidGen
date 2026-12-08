@@ -798,7 +798,8 @@ python main.py penguin render get_good_at_ai --audio my_voice.mp3 # a recording 
 
 The voice: with `elevenlabs` set in `config.local.yaml`, render asks ElevenLabs to read the whole
 script once (voice id from the video's `voice_id`, or `--voice`), keeps the time of every word for
-the captions, and cuts long silences. The narration is kept, so rendering again after changing
+the captions, cuts every pause to at most 0.12 s inside a sentence and 0.22 s between sentences,
+and plays the voice 1.1x faster (pitch kept; a video can set its own `speed`, 1.0 to 1.25). The narration is kept, so rendering again after changing
 only a prop costs nothing. With no key the video is silent and the words keep an even pace;
 `--audio` takes an mp3 made on the ElevenLabs site and stretches the captions to its length.
 

@@ -69,7 +69,11 @@ CENTER_X = 520
 CAP_TOP, CAP_MAX_W, CAP_SIZE = 300, 860, 100
 PROP_Y = 745                               # the middle of the prop
 IRO_FEET, IRO_H = 1490, 560
-TAIL = 0.9                                 # the last still holds this long after the last word
+TAIL = 0.8                                 # the last still holds this long after the last word
+PAUSE_WORDS = 0.12                         # the longest silence kept inside a sentence (seconds)
+PAUSE_SENTENCES = 0.22                     # ...and between sentences: finthe videos never breathe
+SPEED = 1.1                                # the narration is played this much faster (pitch kept);
+                                           # a video can set its own "speed" (1.0 to 1.25)
 EVEN_PACE = 0.36                           # seconds a word with no voice
 SCENE_GAP = 0.3
 
@@ -623,9 +627,10 @@ def render(ref: str, config: dict, voice: bool = True, voice_id: str = "", audio
             vf.write_bytes(mp3)
             raw["sig"] = sig
             write_json(vj, raw)
-        tight = story_sound.tighten(vf, raw, folder / "voice_tight.wav")
+        speed = min(1.25, max(1.0, float(spec.get("speed") or SPEED)))
+        tight = story_sound.tighten(vf, raw, folder / "voice_tight.wav", PAUSE_WORDS, PAUSE_SENTENCES, speed)
         if tight.get("saved", 0) > 0.05:
-            log(f"[penguin] {tight['saved']:.1f}s of silence cut from the narration")
+            log(f"[penguin] narration {raw['duration']:.1f}s -> {tight['duration']:.1f}s (pauses cut, played at {speed:g}x)")
         words, duration, track = tight["words"], tight["duration"], folder / "voice_tight.wav"
         if len(words) != len(text.split()):
             log("[penguin] the narration's words did not line up with the script; captions follow an even pace")

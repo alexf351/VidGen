@@ -246,19 +246,31 @@ def tighten_plan(words: list[dict], duration: float, cap: float = PAUSE_CAP, sen
     return keep, out, round(moved(duration), 3)
 
 
-def tighten(voice: Path, voice_data: dict, out: Path) -> dict:
+def tighten(voice: Path, voice_data: dict, out: Path, cap: float = PAUSE_CAP,
+            sentence_cap: float = PAUSE_CAP_SENTENCE, tempo: float = 1.0) -> dict:
     """The narration with its long silences cut down, written to `out` (a wav). Returns the
-    voice data for the tightened recording, with "saved": the seconds that were cut."""
+    voice data for the tightened recording, with "saved": the seconds that were cut. `tempo` above
+    1 also plays the voice that much faster (pitch kept); the word times follow it."""
     import media
     words, duration = voice_data.get("words") or [], float(voice_data.get("duration") or 0)
-    keep, new_words, new_duration = tighten_plan(words, duration)
+    keep, new_words, new_duration = tighten_plan(words, duration, cap, sentence_cap)
+    cut = duration - new_duration
+    tempo = min(2.0, max(0.5, float(tempo or 1.0)))
+    if abs(tempo - 1.0) > 1e-3:
+        new_words = [{**w, "t": round(w["t"] / tempo, 3), "end": round(w["end"] / tempo, 3)} for w in new_words]
+        new_duration = round(new_duration / tempo, 3)
     saved = round(duration - new_duration, 3)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     cmd = [media.tool_path("ffmpeg"), "-y", "-loglevel", "error", "-i", str(voice)]
-    if saved > 0.02 and keep:
+    filters = []
+    if cut > 0.02 and keep:
         expr = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in keep)
-        cmd += ["-af", f"aselect='{expr}',asetpts=N/SR/TB"]
+        filters.append(f"aselect='{expr}',asetpts=N/SR/TB")
+    if abs(tempo - 1.0) > 1e-3:
+        filters.append(f"atempo={tempo:.4f}")
+    if filters:
+        cmd += ["-af", ",".join(filters)]
     cmd += ["-ar", "44100", "-ac", "1", str(out)]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
     if r.returncode != 0:
