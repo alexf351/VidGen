@@ -3,9 +3,9 @@
  "app_version": "4.0",
  "app_commit": "161f1652",
  "format": "1080x1920, 30 fps, H.264, no sound",
- "count": 90,
- "total_seconds": 786.2,
- "total_mb": 98.2,
+ "count": 92,
+ "total_seconds": 821.5,
+ "total_mb": 101.8,
  "categories": [
   "Learning & gameplay",
   "AI tool mastery",
@@ -743,6 +743,38 @@
    "accounts": [
     "Alex Learns",
     "Official Iro"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "seeded progress"
+   ],
+   "text_zone": null
+  },
+  {
+   "id": "streak-milestone-100-light",
+   "title": "100-day streak (light)",
+   "category": "Learning & gameplay",
+   "feature": "Streak milestone",
+   "duration": 9.0,
+   "length": "standard",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/streak-milestone-100-light.mp4",
+   "thumbnail": "thumbs/streak-milestone-100-light.jpg",
+   "size_mb": 1.49,
+   "uses": [
+    "consistency",
+    "milestone",
+    "build a daily habit"
+   ],
+   "accounts": [
+    "Alex Learns",
+    "Official Iro",
+    "Mei Learns AI"
    ],
    "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
    "flags": [
@@ -2497,6 +2529,40 @@
    "text_zone": null
   },
   {
+   "id": "create-path-full-light",
+   "title": "Create a path with Iro, start to finish",
+   "category": "More features",
+   "feature": "Create Studio",
+   "duration": 26.3,
+   "length": "extended",
+   "resolution": "1080x1920",
+   "fps": 30.0,
+   "theme": "light",
+   "app_version": "4.0",
+   "approved": true,
+   "legacy": false,
+   "file": "clips/create-path-full-light.mp4",
+   "thumbnail": "thumbs/create-path-full-light.jpg",
+   "size_mb": 2.15,
+   "uses": [
+    "learn anything",
+    "custom paths",
+    "Iro asks, then builds"
+   ],
+   "accounts": [
+    "Mei Learns AI",
+    "Official Iro",
+    "AI with Ari",
+    "Alex Learns"
+   ],
+   "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+   "flags": [
+    "fixture AI output",
+    "sample names"
+   ],
+   "text_zone": null
+  },
+  {
    "id": "create-build-reveal-light",
    "title": "Create Studio: path built",
    "category": "More features",
@@ -2522,7 +2588,8 @@
    ],
    "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
    "flags": [
-    "fixture AI output"
+    "fixture AI output",
+    "sample names"
    ],
    "text_zone": null
   },
@@ -2577,7 +2644,8 @@
    ],
    "source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
    "flags": [
-    "fixture AI output"
+    "fixture AI output",
+    "sample names"
    ],
    "text_zone": null
   },
@@ -2665,12 +2733,5 @@
     "y1": 0.738
    }
   }
- ],
- "flag_meanings": {
-  "fixture AI output": "the AI's answers or picture were recorded for the shot, not generated live",
-  "simulated score": "a score, grade or match result made up for the shot",
-  "sample names": "other learners' names and avatars are made up",
-  "seeded progress": "XP, streak, rank or stats were set up for the shot",
-  "real AI News stories (published briefings, replayed)": "real published AI News briefings, replayed from a recording"
- }
+ ]
 }
