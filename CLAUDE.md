@@ -1,34 +1,50 @@
 # Notes for Claude Code (and other agents) working in VidGen
 
 ## Music for a video
-The music library (102 viral TikTok tracks) is not in git. Get it once after cloning:
+The music library (102 viral TikTok tracks plus PIXY LEGACY; 103 tracks, 178 MP3s, 538 MB) is not
+in git. Get it once after cloning:
 
 ```bash
 python tools/music_library/sync.py          # all 178 files, about 540 MB
 python tools/music_library/sync.py --clips  # or only the file each track recommends, about 165 MB
 ```
 
-You need `gh auth login`, or `GITHUB_TOKEN` set to a token that can read the private repo
-`alexf351/vidgen-audio-library` (Contents: read). Never print the token. If you get no access,
-say so and make the video without music (`"track": ""`). Don't look for the audio anywhere else.
+You need `gh auth login`, or a token that can read the private repo `alexf351/vidgen-audio-library`
+(Contents: read) in `GITHUB_TOKEN`/`GH_TOKEN`. If the environment holds it as `VIDGEN_AUDIO_TOKEN`
+(so it doesn't replace the GitHub login for VidGen itself), run
+`GITHUB_TOKEN="$VIDGEN_AUDIO_TOKEN" python tools/music_library/sync.py`. Never print or log the token.
+If you get no access, say so and make the video without music (`"track": ""`). Don't look for the
+audio anywhere else, and never copy it into git.
 
-To choose a track for a video:
-1. Pick the category that matches the video's tone. Run
-   `python tools/music_library/pick.py --list-categories` to see the categories and moods.
+### Licensing
+Alex approved the whole music library for his videos (Dec 7-8, 2026) and accepted the platform
+risk: a copyrighted song rendered into a video can be muted, blocked in some countries, or, on
+YouTube, have its ad revenue claimed. **Pick any track that fits the video, automatically.** There
+is no cleared-only restriction.
+
+- Each pick prints a `LICENSE (info)` line. It is information only and does not limit the choice.
+- A CC BY track (Monkeys Spinning Monkeys, Sneaky Snitch by Kevin MacLeod) comes with a credit line.
+  Put it in the caption or description of the post.
+- TikTok-native sounds (`licensing.tiktok_native_only`) are usually best added in the TikTok app
+  itself, but they are still valid picks.
+
+### Choosing a track
+1. `python tools/music_library/pick.py --list-categories` shows the categories, moods and how many
+   tracks are in each.
 2. For a video with a spoken line or voiceover, add `--talking`.
-3. Run `python tools/music_library/pick.py --category <key> [--mood <tag>] [--talking] --json`
-   and take the first result, unless its `recommended_formats` clearly misfit the video.
+3. `python tools/music_library/pick.py --category <key> [--mood <tag>] [--talking] --json` and take
+   the first match, unless its `recommended_formats` clearly misfit the video.
 4. Put its `ugc_music` block in a UGC video's `music` (ugc.py: `track`, `level`), or its
-   `run_json_music` block in a story video's `run.json` `music` (music.py). The track file is
-   already the TikTok section, so leave `start` at 0.
+   `run_json_music` block in a story video's `run.json` `music` (music.py). The file is already the
+   TikTok section, so leave `start` at 0.
 
-`tools/music_library/catalog.json` has every field (id, artist, duration, mood, recommended
-segment, source URL, licensing, platform restrictions, local path). Follow these rules:
+`tools/music_library/catalog.json` has every field per track: id, artist, duration, mood, recommended
+segment, source URL, and `licensing` (`commercial_use`, `commercial_usage`, `platform_restrictions`,
+`attribution`, `tiktok_native_only`).
+
+Rules:
 - Don't commit any audio. This repo is public, and `assets/music/` is gitignored on purpose.
 - Don't delete, rename or overwrite files in `assets/music/`. They are Alex's tracks too.
-- Every track is approved for Alex's own accounts, but most are **not cleared for commercial
-  use**. Read `licensing.platform_restrictions`, and if the video is a paid ad or for a brand
-  account, say so before you use a track.
 
 ## A UGC video (a reaction hook, then Iro)
 Make it with `python tools/ugc_make.py --template <id>` or `--spec <file>` (see `--list`, the
@@ -36,12 +52,12 @@ specs in `assets/ugc-templates/`, and ugc.make()). Creators: Mei is VolumeReel p
 (voice Mia `NCXuWNJQQvNzPsNoESwl`), Ari is `terrence` (voice Liam `TX3LPaxmHKxFdv7VOQHJ`), Official
 Iro has no persona (voice `UgBBYS2sOqTuMpoF3BR0`). App clips come from the Iro 4.0 library
 (`lib/<id>.mp4`, assets/iro-4.0/demo-library/catalog.json); legacy 3.x screens only when asked.
-- Music: `"music": {"pick": {...}}` or a cleared track id; tell the user to put the catalog's
-  credit line in the caption. Never choose a track that is not cleared for a paid or brand post.
+- Music: a track id or file (any library track, per the licensing note above), or
+  `"music": {"pick": {...}}`, which chooses from the CC BY tracks only (ugc.AUTO_PICK_CLEARED_ONLY).
+  Put a CC BY track's credit line in the caption.
 - Text: overlays with a preset (`snapchat_classic`, `tiktok_classic`, `tiktok_background`, or
   the `vidgen_*` looks). Read the state's `warnings`: on most app screens use `"layout": "framed"`
   and put the text above the clip; on a reaction keep it above the face (y about 0.12-0.15).
 - Clips flagged in the catalog (fixture AI output, simulated score, sample names, seeded
   progress) are fine for organic posts; say so before one goes in an ad or a claim.
 - A spoken line costs ElevenLabs characters once (cached). Nothing here posts anything.
-

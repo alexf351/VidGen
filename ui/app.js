@@ -4820,7 +4820,7 @@ function ugSayEditor(p) {
 }
 
 // ---- music, from the VidGen music library (tools/music_library) and your own tracks
-const UG_LIC = { cleared: ["ok", "Cleared, credit needed"], platform: ["warn", "Platform library only"], unverified: ["warn", "Not cleared"] };
+const UG_LIC = { cleared: ["ok", "Cleared, credit needed"], platform: ["warn", "TikTok-native sound"], unverified: ["warn", "Not cleared"] };
 function ugLicBadge(lic) {
   if (!lic) return h("span", { class: "ug-lic warn" }, "Licence unknown");
   const [cls, label] = UG_LIC[lic.class] || UG_LIC.unverified;
@@ -4841,7 +4841,7 @@ function ugMusicPanel(v, busy) {
   const mix = { voice: 1, actor: 0.8, ...(v.mix || {}) };
   const lib = (UG.lib && UG.lib.tracks) || [];
   const own = ((UG.music && UG.music.tracks) || []).filter((t) => !lib.some((x) => x.file === t.name));
-  const f = UG.musicFilter = UG.musicFilter || { text: "", category: "", mood: "", cleared: true };
+  const f = UG.musicFilter = UG.musicFilter || { text: "", category: "", mood: "", cleared: false };
   const setM = (ch, again = false) => { UG.video.music = { ...m, ...ch }; ugCommit(true); if (again) renderUgc(v.id); };
   const setMix = (ch) => { UG.video.mix = { ...mix, ...ch }; ugCommit(true); };
   const list = h("div", { class: "ug-tracks" });
@@ -4878,7 +4878,7 @@ function ugMusicPanel(v, busy) {
       h("button", { class: "link-btn", type: "button", disabled: busy, onclick: () => setM({ track: "" }, true) }, "No music"))
       : h("div", { class: "muted" }, "No music: the video's sound is the voice and clips only (add music in the app you post from)."),
     info && info.licence && info.licence.credit ? h("div", { class: "field-note" }, `Put this credit in the caption: ${info.licence.credit}`) : null,
-    info && info.licence && info.licence.class !== "cleared" ? h("div", { class: "field-note warn" }, `${info.licence.label}. Fine for your own accounts; not for paid or brand posts.`) : null,
+    info && info.licence && info.licence.class !== "cleared" ? h("div", { class: "field-note warn" }, `${info.licence.label}. Fine for your own accounts; say so before it goes in a paid or brand post.`) : null,
     m.track ? h("div", { class: "ug-music-grid" },
       rng("Music level", m.level, 0, 1, 0.01, pct, (x) => setM({ level: x })),
       h("label", { class: "look-label" }, "Start in the track (s)", h("input", { type: "number", min: 0, max: 600, step: 0.1, value: m.start, disabled: busy, onchange: (e) => setM({ start: Number(e.target.value) || 0 }) })),
@@ -4904,7 +4904,7 @@ function ugMusicPanel(v, busy) {
       list,
       own.length ? h("div", { class: "ug-row" }, h("select", { "aria-label": "Your own tracks", disabled: busy, onchange: (e) => { if (e.target.value) setM({ track: e.target.value }, true); } },
         h("option", { value: "" }, "Or one of your own tracks…"), own.map((t) => h("option", { value: t.name, selected: t.name === m.track }, t.title || t.name)))) : null,
-      h("div", { class: "field-note" }, `${lib.length} library tracks downloaded (tools/music_library/sync.py --clips). Only cleared tracks are ever chosen for you.`)));
+      h("div", { class: "field-note" }, `${lib.length} library tracks downloaded (tools/music_library/sync.py --clips). Every track is approved for your own accounts; the badge is its licence. A track a script chooses for you is a cleared one.`)));
 }
 
 // ---- templates: keep a video's settings to start the next one from

@@ -20,7 +20,8 @@ Every piece can be trimmed and carries its own text overlays (ugc_text.py: Snapc
 TikTok Classic, TikTok Background or VidGen's own styles), each placed, sized and timed on its
 own. The editor's preview draws them with the same code as the export. The music is picked from
 the VidGen music library (tools/music_library: catalog.json, pick.py, sync.py); only tracks the
-catalog clears for commercial use are ever chosen for you (pick_track, make). Templates keep a
+catalog clears for commercial use are chosen for you (pick_track, make; AUTO_PICK_CLEARED_ONLY);
+any library track can be set by hand. Templates keep a
 video's settings to reuse (assets/ugc-templates/, _ugc/_templates/), and make() builds a whole
 video from one spec, for scripts and Claude (tools/ugc_make.py).
 
@@ -283,8 +284,8 @@ def _clean_say(value, where: str, problems: list[str]) -> dict | None:
 
 def _clean_music(value, problems: list[str]) -> dict:
     """The music bed. "track" is a file in assets/music/ (or a library id like vgal-002-monkeys,
-    which becomes its recommended file), or "" for no music. A track is only ever chosen for you
-    from tracks cleared for commercial use: see pick_track()."""
+    which becomes its recommended file), or "" for no music. A track chosen for you comes from
+    the tracks cleared for commercial use: see pick_track()."""
     import music
     out = {"track": "", "level": MUSIC_DEFAULT_LEVEL, "start": 0.0, "loop": True, "fade_in": MUSIC_FADE_IN,
            "fade_out": MUSIC_FADE_OUT, "duck": True, "duck_level": MUSIC_WITH_VOICE}
@@ -348,21 +349,28 @@ def music_library(text: str = "", category: str = "", mood: str = "", talking: b
                   cleared: bool = False) -> list[dict]:
     """The downloaded library tracks for the editor's picker, through pick.search()."""
     pick = _pick()
-    hits = pick.search([category] if category else (), [mood] if mood else (), talking, None, text, cleared)
+    hits = pick.search([category] if category else (), [mood] if mood else (), talking, None, text, cleared_only=cleared)
     return [{"id": t["id"], "file": t["recommended_segment"]["file"], "title": t["title"], "artist": t["artist"],
              "category": t["category_key"], "mood": t["mood"], "under_dialogue": t["under_dialogue"],
              "seconds": t["recommended_segment"]["seconds"], "level": (t.get("ugc_music") or {}).get("level", MUSIC_DEFAULT_LEVEL),
              "licence": pick.licence(t)} for t in hits]
 
 
+# A track chosen FOR you (make()'s "music": {"pick": ...}) comes only from the tracks the catalog
+# clears for commercial use (today the two CC BY tracks). Any library track can still be set by
+# hand or by id. Alex's library policy (tools/music_library, Dec 8 2026) allows picking any
+# track; turn this off to let make() pick from the whole library too.
+AUTO_PICK_CLEARED_ONLY = True
+
+
 def pick_track(category=(), mood=(), talking: bool = False, text: str = "") -> dict:
-    """The best matching track cleared for commercial use, as a music block. Never picks a track
-    whose commercial use is unknown or platform-only; raises if none is cleared."""
+    """The best matching track, as a music block, through pick.search(). With
+    AUTO_PICK_CLEARED_ONLY, only tracks cleared for commercial use; raises if none matches."""
     pick = _pick()
-    hits = pick.search(tuple(category), tuple(mood), talking, None, text, cleared=True)
+    hits = pick.search(tuple(category), tuple(mood), talking, None, text, cleared_only=AUTO_PICK_CLEARED_ONLY)
     if not hits:
-        raise StepError("no downloaded track cleared for commercial use matches; pick one by hand "
-                        "(the catalog says which are cleared) or use no music")
+        raise StepError("no downloaded track " + ("cleared for commercial use " if AUTO_PICK_CLEARED_ONLY else "")
+                        + "matches; pick one by hand (the editor shows each track's licence) or use no music")
     t = hits[0]
     return {"track": t["recommended_segment"]["file"], "level": (t.get("ugc_music") or {}).get("level", MUSIC_DEFAULT_LEVEL)}
 

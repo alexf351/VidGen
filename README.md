@@ -1704,15 +1704,15 @@ your own tracks are untouched. Run it again any time; it picks up where it stopp
 **Choosing a track.** Each entry in `catalog.json` has `id`, `title`, `artist`,
 `duration_seconds`, `category` / `category_key`, `mood`, `under_dialogue` (yes / partly / no),
 `recommended_segment`, `source` (the original source URL, the TikTok sound URL and usage
-counts), `licensing` (status, commercial usage, platform restrictions) and `files` (local path,
-size, sha256). `recommended_segment.file` is the file to use. It is the TikTok section already,
-so `start` is 0. The section's offset in the full song is there too, for when you want it to run
-longer. To pick a track:
+counts), `licensing` and `files` (local path, size, sha256). `recommended_segment.file` is the
+file to use. It is the TikTok section already, so `start` is 0. The section's offset in the
+full song is there too, for when you want it to run longer. To pick a track:
 
 ```bash
 python tools/music_library/pick.py --list-categories
 python tools/music_library/pick.py --category educational --talking      # under a spoken line
 python tools/music_library/pick.py --mood hype -n 3 --json
+python tools/music_library/pick.py --cleared-only                      # optional: only the CC BY tracks
 ```
 
 It prints the music block for both kinds of video. A UGC video (`ugc.py`) takes
@@ -1720,10 +1720,15 @@ It prints the music block for both kinds of video. A UGC video (`ugc.py`) takes
 (`track`, `level`, `loud`, `voices`, `speed`, `start`). Categories: `upbeat`, `emotional`,
 `humor`, `chill`, `high_energy`, `suspense`, `educational`, `cinematic`.
 
-**Licensing.** Apart from two CC BY tracks (credit Kevin MacLeod), the music is **not cleared
-for commercial use**. It is approved for Alex's own small accounts only, and posting it rendered
-into a video can still get the video muted or taken down. Check `licensing.platform_restrictions`
-before you use a track for a brand account or an ad. Never commit the audio to this repo.
+**Licensing.** Alex approved the whole library for his videos (Dec 7-8, 2026) and accepted the
+platform risk: a copyrighted song rendered into a video can be muted, blocked in some countries,
+or, on YouTube, have its ad revenue claimed. `pick.py` picks from all tracks by default. The
+licensing fields in the catalog are information only: per track `commercial_use`, `commercial_usage`,
+`platform_restrictions`, `attribution` and `tiktok_native_only`. Of the 102 tracks, 2 are CC BY 4.0
+by Kevin MacLeod (their credit line is printed with the pick and goes in the caption), 82 are label
+tracks not checked for commercial use, 15 are TikTok sounds usually best added inside the TikTok
+app, and 3 have unverified licensing; PIXY LEGACY's source is unknown. `--cleared-only` filters to
+the 2 CC BY tracks. Never commit the audio to this repo.
 
 ### Sound effects
 
@@ -1950,8 +1955,9 @@ an app clip; mix several app clips between the reactions to cut a demo out of yo
 7. **Music** (beside the video), from the VidGen music library: search by title, artist or mood,
    filter by category and mood, listen with the play button, **Use**. Each track shows its
    licence from the catalog: *Cleared, credit needed* (CC BY 4.0: put the credit line in the
-   caption), *Platform library only* or *Not cleared* (fine for your own accounts, not for paid or
-   brand posts). **Cleared for commercial use only** is on by default. Then: music level, start
+   caption), *TikTok-native sound* or *Not cleared* (all approved for your own accounts; say so
+   before one goes in a paid or brand post). **Cleared for commercial use only** narrows the
+   list. Then: music level, start
    point in the track, fade in and out, loop to the video's length (or stop when the track ends),
    **dip under speech** and how far, and the levels of the spoken lines and the clips' own sound.
    *No music* is a choice too. The mix is brought to -16 LUFS (the loudness TikTok, Reels and
@@ -1994,9 +2000,9 @@ python tools/ugc_make.py --spec my_video.json            # or from your own spec
 python tools/ugc_make.py --spec my_video.json --no-render   # create it, finish it in the editor
 ```
 
-A spec is `ugc.make()`'s dict; the templates are complete examples. `"music": {"pick":
-{"category": "humor", "talking": true}}` chooses the best track the catalog clears for commercial
-use and never a track whose use is unknown. The API has the same (`POST /api/ugc/make`,
+A spec is `ugc.make()`'s dict; the templates are complete examples. A track can be any library
+id or file. `"music": {"pick": {"category": "humor", "talking": true}}` chooses for you, from the
+tracks the catalog clears for commercial use (`ugc.AUTO_PICK_CLEARED_ONLY`, on). The API has the same (`POST /api/ugc/make`,
 `/api/ugc/music-library`, `/api/ugc/text-presets`, `/api/ugc/text-layer`,
 `/api/ugc/{id}/frame`, `/api/ugc/templates`, `/api/ugc/{id}/apply-template`,
 `/api/ugc/{id}/template`).
