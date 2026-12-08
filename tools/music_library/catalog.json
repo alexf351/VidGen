@@ -8,7 +8,7 @@
  "generated": "2026-12-08",
  "note": "Metadata only. The audio lives as release assets on the private repo above; run `python tools/music_library/sync.py` to download it into assets/music/. Usage counts are dated snapshots.",
  "licensing_summary": {
-  "rule": "Auto-select a track for published content only when licensing.auto_select_for_published_content is true. Everything else is approved for Alex's own small accounts only, on his explicit say-so.",
+  "rule": "Information only; nothing here limits which track is picked. Alex approved the whole library for his videos (Dec 7-8, 2026) and accepted the platform risk: a copyrighted song rendered into a video can be muted, blocked in some countries, or, on YouTube, have its ad revenue claimed. The two CC BY tracks need their credit line in the caption. TikTok-native sounds are usually best added in the TikTok app itself. Audio is not redistributable: keep it in the private repo.",
   "cleared_with_attribution": 2,
   "tiktok_native_only": 15,
   "not_cleared": 82,
@@ -74,7 +74,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Alex's own pick, already in his library."
@@ -153,7 +152,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -241,7 +239,6 @@
     "attribution_required": true,
     "attribution": "Monkeys Spinning Monkeys by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/). Changes: loudness-normalized and trimmed.",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": true,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -329,7 +326,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -408,7 +404,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -496,7 +491,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -584,7 +578,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -672,7 +665,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -751,7 +743,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -840,7 +831,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -928,7 +918,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1017,7 +1006,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1097,7 +1085,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1177,7 +1164,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1265,7 +1251,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1344,7 +1329,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1432,7 +1416,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1511,7 +1494,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1601,7 +1583,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1690,7 +1671,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1770,7 +1750,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1858,7 +1837,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -1946,7 +1924,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2034,7 +2011,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2114,7 +2090,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2202,7 +2177,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2281,7 +2255,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2360,7 +2333,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2440,7 +2412,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2528,7 +2499,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2616,7 +2586,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2695,7 +2664,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2783,7 +2751,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2871,7 +2838,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -2959,7 +2925,6 @@
     "attribution_required": true,
     "attribution": "Sneaky Snitch by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/). Changes: loudness-normalized and trimmed.",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": true,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3047,7 +3012,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3135,7 +3099,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3214,7 +3177,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3303,7 +3265,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3392,7 +3353,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3480,7 +3440,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3568,7 +3527,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3656,7 +3614,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3744,7 +3701,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3824,7 +3780,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -3912,7 +3867,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4000,7 +3954,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4089,7 +4042,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4178,7 +4130,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4257,7 +4208,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4345,7 +4295,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4433,7 +4382,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4521,7 +4469,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4600,7 +4547,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4689,7 +4635,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4777,7 +4722,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4865,7 +4809,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -4953,7 +4896,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5041,7 +4983,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5120,7 +5061,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5208,7 +5148,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5287,7 +5226,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5375,7 +5313,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5463,7 +5400,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5551,7 +5487,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5639,7 +5574,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5727,7 +5661,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5815,7 +5748,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5903,7 +5835,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -5992,7 +5923,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6080,7 +6010,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6168,7 +6097,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6247,7 +6175,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6335,7 +6262,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6423,7 +6349,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6502,7 +6427,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6590,7 +6514,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6669,7 +6592,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6758,7 +6680,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6846,7 +6767,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -6925,7 +6845,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7004,7 +6923,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7093,7 +7011,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7182,7 +7099,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7261,7 +7177,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7349,7 +7264,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7437,7 +7351,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7525,7 +7438,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7613,7 +7525,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7701,7 +7612,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7789,7 +7699,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7877,7 +7786,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -7965,7 +7873,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8053,7 +7960,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8142,7 +8048,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8230,7 +8135,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8309,7 +8213,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8397,7 +8300,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8477,7 +8379,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8565,7 +8466,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8653,7 +8553,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8741,7 +8640,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": false,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
@@ -8830,7 +8728,6 @@
     "attribution_required": false,
     "attribution": "",
     "tiktok_native_only": true,
-    "auto_select_for_published_content": false,
     "redistributable": false,
     "approved_for_vidgen": true,
     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."

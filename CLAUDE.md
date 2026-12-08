@@ -16,25 +16,21 @@ You need `gh auth login`, or a token that can read the private repo `alexf351/vi
 If you get no access, say so and make the video without music (`"track": ""`). Don't look for the
 audio anywhere else, and never copy it into git.
 
-### Licensing rule: cleared tracks only, unless Alex says otherwise
-Almost nothing in this library is cleared for commercial or published use. Today **2 of 102
-tracks** are (Monkeys Spinning Monkeys and Sneaky Snitch, Kevin MacLeod, CC BY 4.0). The other 100
-(82 label tracks not checked for commercial use, 15 TikTok-only sounds, 3 unverified) plus PIXY LEGACY
-(source unknown) are approved only for Alex's own small accounts.
+### Licensing
+Alex approved the whole music library for his videos (Dec 7-8, 2026) and accepted the platform
+risk: a copyrighted song rendered into a video can be muted, blocked in some countries, or, on
+YouTube, have its ad revenue claimed. **Pick any track that fits the video, automatically.** There
+is no cleared-only restriction.
 
-- **Automatic selection for published content must use cleared tracks only.** `pick.py` does that by
-  default. Never pick, hard-code or hand-select an uncleared file for a video that will be posted,
-  and never browse `assets/music/` for a "better" song.
-- **`--allow-uncleared` is Alex's decision, never yours.** Use it only when Alex explicitly asks, in
-  this session, for an uncleared or viral track. Say that you are using it and why.
-- A cleared pick comes with a credit line. Put it in the caption or description of the post.
-- If `pick.py` finds nothing cleared that fits (exit code 2), say so and make the video without music
-  or ask Alex. Do not work around it.
-- A TikTok-only sound (`licensing.tiktok_native_only`) belongs in the TikTok app, not rendered in.
+- Each pick prints a `LICENSE (info)` line. It is information only and does not limit the choice.
+- A CC BY track (Monkeys Spinning Monkeys, Sneaky Snitch by Kevin MacLeod) comes with a credit line.
+  Put it in the caption or description of the post.
+- TikTok-native sounds (`licensing.tiktok_native_only`) are usually best added in the TikTok app
+  itself, but they are still valid picks.
 
 ### Choosing a track
 1. `python tools/music_library/pick.py --list-categories` shows the categories, moods and how many
-   tracks in each are cleared.
+   tracks are in each.
 2. For a video with a spoken line or voiceover, add `--talking`.
 3. `python tools/music_library/pick.py --category <key> [--mood <tag>] [--talking] --json` and take
    the first match, unless its `recommended_formats` clearly misfit the video.
@@ -44,7 +40,7 @@ tracks** are (Monkeys Spinning Monkeys and Sneaky Snitch, Kevin MacLeod, CC BY 4
 
 `tools/music_library/catalog.json` has every field per track: id, artist, duration, mood, recommended
 segment, source URL, and `licensing` (`commercial_use`, `commercial_usage`, `platform_restrictions`,
-`attribution`, `tiktok_native_only`, `auto_select_for_published_content`).
+`attribution`, `tiktok_native_only`).
 
 Rules:
 - Don't commit any audio. This repo is public, and `assets/music/` is gitignored on purpose.

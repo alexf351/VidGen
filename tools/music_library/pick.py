@@ -6,12 +6,13 @@ block to paste into a video.
     python tools/music_library/pick.py --mood chill --mood dreamy -n 3
     python tools/music_library/pick.py --search "monkeys" --json
 
-ONLY COMMERCIALLY CLEARED TRACKS ARE CHOSEN BY DEFAULT. Almost the whole library is approved for
-Alex's own small accounts but is not cleared for commercial or published use; the default
-excludes it, so an automatic pick can never be an uncleared song. A track is cleared when its
-`licensing.auto_select_for_published_content` is true in catalog.json (today the two CC BY
-Kevin MacLeod tracks, which need the credit printed with the pick). To include the rest you must
-pass `--allow-uncleared`. Agents must not pass it unless Alex asked for it in that session.
+Every track in the library can be picked. Alex approved the whole library for his videos and
+accepted the platform risk (a copyrighted song rendered into a video can be muted, blocked in some
+countries, or, on YouTube, have its ad revenue claimed). The licensing line under each pick is
+information only. Picks that are a CC BY Kevin MacLeod track come with the credit line for the
+caption. TikTok-native sounds (licensing.tiktok_native_only) are usually better added in the
+TikTok app itself, but they are still valid picks. `--cleared-only` is an optional filter for the
+two CC BY tracks.
 
 --talking keeps only tracks that sit under a spoken line (instrumental or a light vocal hook).
 Output per track: the file (already the recommended TikTok section, so start is 0), and the
@@ -29,15 +30,22 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MUSIC_DIR = HERE.parents[1] / "assets" / "music"
 
-CLEARED = "auto_select_for_published_content"
 
-
-def cleared(t: dict) -> bool:
-    return bool(t["licensing"].get(CLEARED))
+def license_note(t: dict) -> str:
+    lic = t["licensing"]
+    cls = lic.get("commercial_use", "unknown")
+    if lic.get("attribution_required") and lic.get("attribution"):
+        return f"LICENSE (info): CC BY. Put this credit in the caption: {lic['attribution']}"
+    if cls == "tiktok_native_only":
+        return ("LICENSE (info): TikTok-native sound. Fine to render; usually best added in the TikTok app "
+                "itself when posting there.")
+    if cls == "unknown":
+        return "LICENSE (info): licensing not verified."
+    return "LICENSE (info): commercial recording, not cleared for commercial use; Alex accepted the platform risk."
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Pick a track from the VidGen music library (cleared tracks only by default)")
+    ap = argparse.ArgumentParser(description="Pick a track from the VidGen music library")
     ap.add_argument("--category", action="append", default=[], help="category key or name (repeatable)")
     ap.add_argument("--mood", action="append", default=[], help="mood tag (repeatable; any match)")
     ap.add_argument("--talking", action="store_true", help="only tracks that work under a spoken line")
@@ -45,30 +53,27 @@ def main() -> None:
     ap.add_argument("--search", default="", help="words in the title, artist or recommended formats")
     ap.add_argument("-n", type=int, default=5, help="how many (default 5)")
     ap.add_argument("--all", action="store_true", help="include tracks not downloaded yet")
-    ap.add_argument("--allow-uncleared", action="store_true",
-                    help="ALSO consider tracks that are not cleared for commercial/published use. "
-                         "Agents: use only when Alex explicitly asked for it in this session.")
+    ap.add_argument("--cleared-only", action="store_true", help="optional: only the CC BY (commercially cleared) tracks")
+    ap.add_argument("--allow-uncleared", action="store_true", help=argparse.SUPPRESS)  # old flag, now a no-op
     ap.add_argument("--json", action="store_true", help="print JSON")
     ap.add_argument("--list-categories", action="store_true")
     a = ap.parse_args()
 
     cat = json.loads((HERE / "catalog.json").read_text(encoding="utf-8"))
     tracks = [t for t in cat["tracks"] if t["rank"] > 0]
-    pool = tracks if a.allow_uncleared else [t for t in tracks if cleared(t)]
-    n_cleared = sum(1 for t in tracks if cleared(t))
+    pool = [t for t in tracks if t["licensing"].get("commercial_use") == "cleared_with_attribution"] \
+        if a.cleared_only else tracks
 
     if a.list_categories:
         rows: dict[str, set] = {}
-        counts: dict[str, list] = {}
+        counts: dict[str, int] = {}
         for t in tracks:
             key = f"{t['category_key']:12} {t['category']}"
             rows.setdefault(key, set()).update(t["mood"])
-            counts.setdefault(key, [0, 0])
-            counts[key][0] += 1
-            counts[key][1] += cleared(t)
+            counts[key] = counts.get(key, 0) + 1
         for k in sorted(rows):
-            print(f"{k}  [{counts[k][1]} cleared of {counts[k][0]}]  (moods: {', '.join(sorted(rows[k]))})")
-        print(f"\nCleared for published use: {n_cleared} of {len(tracks)} tracks. The rest need --allow-uncleared.")
+            print(f"{k}  [{counts[k]} tracks]  (moods: {', '.join(sorted(rows[k]))})")
+        print(f"\n{len(tracks)} tracks, all available to pick.")
         return
 
     def ok(t: dict) -> bool:
@@ -85,43 +90,34 @@ def main() -> None:
             return False
         return a.all or (MUSIC_DIR / t["recommended_segment"]["file"]).is_file()
 
-    # Cleared tracks first, then (under talking) instrumental first, then research rank.
-    hits = sorted(filter(ok, pool), key=lambda t: (not cleared(t),
-                  {"yes": 0, "partly": 1, "no": 2}[t["under_dialogue"]] if a.talking else 0, t["rank"]))[:a.n]
+    # Under talking, instrumental first; otherwise research rank (the library's score order).
+    hits = sorted(filter(ok, pool), key=lambda t: (
+        {"yes": 0, "partly": 1, "no": 2}[t["under_dialogue"]] if a.talking else 0, t["rank"]))[:a.n]
 
     def info(t: dict) -> dict:
         lic = t["licensing"]
         return {"id": t["id"], "title": t["title"], "artist": t["artist"], "category": t["category"],
                 "mood": t["mood"], "under_dialogue": t["under_dialogue"],
                 "recommended_segment": t["recommended_segment"], "ugc_music": t["ugc_music"],
-                "run_json_music": t["run_json_music"],
-                "cleared_for_published_content": cleared(t), "commercial_use": lic["commercial_use"],
-                "attribution_required": lic["attribution_required"], "attribution": lic["attribution"],
-                "platform_restrictions": lic["platform_restrictions"], "licensing": lic}
+                "run_json_music": t["run_json_music"], "license_note": license_note(t),
+                "commercial_use": lic.get("commercial_use"), "attribution_required": lic.get("attribution_required"),
+                "attribution": lic.get("attribution"), "tiktok_native_only": lic.get("tiktok_native_only"),
+                "platform_restrictions": lic.get("platform_restrictions"), "licensing": lic}
 
     if a.json:
-        print(json.dumps({"cleared_only": not a.allow_uncleared, "cleared_tracks_in_library": n_cleared,
-                          "matches": [info(t) for t in hits]}, indent=1, ensure_ascii=False))
-        sys.exit(0 if hits else 2)
+        print(json.dumps({"cleared_only": a.cleared_only, "matches": [info(t) for t in hits]}, indent=1, ensure_ascii=False))
+        return
     if not hits:
-        msg = "no track matches"
-        if not a.allow_uncleared:
-            msg += (f". Only the {n_cleared} commercially cleared tracks are considered by default; the other "
-                    f"{len(tracks) - n_cleared} are held back. Do not add --allow-uncleared unless Alex asked for it "
-                    f"in this session. Otherwise relax the filters, or make the video without music.")
-        print(msg + " (If the library is not downloaded: python tools/music_library/sync.py)")
-        sys.exit(2)
+        print("no track matches the filters (relax them; if the library is not downloaded: python tools/music_library/sync.py)")
+        return
     for t in hits:
-        seg, lic = t["recommended_segment"], t["licensing"]
+        seg = t["recommended_segment"]
         print(f"{t['id']}  {t['title']} - {t['artist']}  [{t['category_key']}; {', '.join(t['mood'])}; "
               f"under talking: {t['under_dialogue']}]")
         print(f"  file: {seg['file']} ({seg['seconds']:.0f} s, {seg['start_confidence']}); fits {seg['recommended_length']}")
         print(f"  UGC music:      {json.dumps(t['ugc_music'])}")
         print(f"  run.json music: {json.dumps(t['run_json_music'])}")
-        if cleared(t):
-            print(f"  LICENSE: cleared for published use. Put this credit in the caption: {lic['attribution']}")
-        else:
-            print(f"  WARNING: NOT cleared for commercial/published use ({lic['commercial_use']}). {lic['platform_restrictions']}")
+        print(f"  {license_note(t)}")
 
 
 if __name__ == "__main__":
