@@ -67,7 +67,9 @@ def main() -> int:
     if a.name:
         spec["name"] = a.name
     try:
-        st = ugc.make(spec, render=not a.no_render)
+        # with --json the progress goes to stderr, so stdout is the JSON alone
+        log = (lambda *m: print(*m, file=sys.stderr)) if a.json else print
+        st = ugc.make(spec, render=not a.no_render, log=log)
     except StepError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
