@@ -4,22 +4,44 @@ block to paste into a video.
     python tools/music_library/pick.py --list-categories
     python tools/music_library/pick.py --category educational --talking
     python tools/music_library/pick.py --mood chill --mood dreamy -n 3
-    python tools/music_library/pick.py --search "sunset" --json
+    python tools/music_library/pick.py --search "monkeys" --json
+
+Every track in the library can be picked. Alex approved the whole library for his videos and
+accepted the platform risk (a copyrighted song rendered into a video can be muted, blocked in some
+countries, or, on YouTube, have its ad revenue claimed). The licensing line under each pick is
+information only. Picks that are a CC BY Kevin MacLeod track come with the credit line for the
+caption. TikTok-native sounds (licensing.tiktok_native_only) are usually better added in the
+TikTok app itself, but they are still valid picks. `--cleared-only` is an optional filter for the
+two CC BY tracks.
 
 --talking keeps only tracks that sit under a spoken line (instrumental or a light vocal hook).
 Output per track: the file (already the recommended TikTok section, so start is 0), and the
 "music" block for a UGC video (ugc.py: track, level) and for a story video's run.json
-(music.py: track, level, loud, voices, speed, start). Best ranked first. Tracks whose file is
-not in assets/music/ yet are skipped unless --all (run sync.py first).
+(music.py: track, level, loud, voices, speed, start). Tracks whose file is not in
+assets/music/ yet are skipped unless --all (run sync.py first).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MUSIC_DIR = HERE.parents[1] / "assets" / "music"
+
+
+def license_note(t: dict) -> str:
+    lic = t["licensing"]
+    cls = lic.get("commercial_use", "unknown")
+    if lic.get("attribution_required") and lic.get("attribution"):
+        return f"LICENSE (info): CC BY. Put this credit in the caption: {lic['attribution']}"
+    if cls == "tiktok_native_only":
+        return ("LICENSE (info): TikTok-native sound. Fine to render; usually best added in the TikTok app "
+                "itself when posting there.")
+    if cls == "unknown":
+        return "LICENSE (info): licensing not verified."
+    return "LICENSE (info): commercial recording, not cleared for commercial use; Alex accepted the platform risk."
 
 
 def main() -> None:
@@ -31,18 +53,27 @@ def main() -> None:
     ap.add_argument("--search", default="", help="words in the title, artist or recommended formats")
     ap.add_argument("-n", type=int, default=5, help="how many (default 5)")
     ap.add_argument("--all", action="store_true", help="include tracks not downloaded yet")
+    ap.add_argument("--cleared-only", action="store_true", help="optional: only the CC BY (commercially cleared) tracks")
+    ap.add_argument("--allow-uncleared", action="store_true", help=argparse.SUPPRESS)  # old flag, now a no-op
     ap.add_argument("--json", action="store_true", help="print JSON")
     ap.add_argument("--list-categories", action="store_true")
     a = ap.parse_args()
 
     cat = json.loads((HERE / "catalog.json").read_text(encoding="utf-8"))
     tracks = [t for t in cat["tracks"] if t["rank"] > 0]
+    pool = [t for t in tracks if t["licensing"].get("commercial_use") == "cleared_with_attribution"] \
+        if a.cleared_only else tracks
+
     if a.list_categories:
-        moods: dict[str, set] = {}
+        rows: dict[str, set] = {}
+        counts: dict[str, int] = {}
         for t in tracks:
-            moods.setdefault(f"{t['category_key']:12} {t['category']}", set()).update(t["mood"])
-        for k, v in sorted(moods.items()):
-            print(f"{k}  (moods: {', '.join(sorted(v))})")
+            key = f"{t['category_key']:12} {t['category']}"
+            rows.setdefault(key, set()).update(t["mood"])
+            counts[key] = counts.get(key, 0) + 1
+        for k in sorted(rows):
+            print(f"{k}  [{counts[k]} tracks]  (moods: {', '.join(sorted(rows[k]))})")
+        print(f"\n{len(tracks)} tracks, all available to pick.")
         return
 
     def ok(t: dict) -> bool:
@@ -59,15 +90,26 @@ def main() -> None:
             return False
         return a.all or (MUSIC_DIR / t["recommended_segment"]["file"]).is_file()
 
-    # Under talking, instrumental first; otherwise by rank (the library's score order).
-    hits = sorted(filter(ok, tracks), key=lambda t: ({"yes": 0, "partly": 1, "no": 2}[t["under_dialogue"]] if a.talking else 0, t["rank"]))[:a.n]
+    # Under talking, instrumental first; otherwise research rank (the library's score order).
+    hits = sorted(filter(ok, pool), key=lambda t: (
+        {"yes": 0, "partly": 1, "no": 2}[t["under_dialogue"]] if a.talking else 0, t["rank"]))[:a.n]
+
+    def info(t: dict) -> dict:
+        lic = t["licensing"]
+        return {"id": t["id"], "title": t["title"], "artist": t["artist"], "category": t["category"],
+                "mood": t["mood"], "under_dialogue": t["under_dialogue"],
+                "recommended_segment": t["recommended_segment"], "ugc_music": t["ugc_music"],
+                "run_json_music": t["run_json_music"], "license_note": license_note(t),
+                "commercial_use": lic.get("commercial_use"), "attribution_required": lic.get("attribution_required"),
+                "attribution": lic.get("attribution"), "tiktok_native_only": lic.get("tiktok_native_only"),
+                "platform_restrictions": lic.get("platform_restrictions"), "licensing": lic}
+
     if a.json:
-        print(json.dumps([{k: t[k] for k in ("id", "title", "artist", "category", "mood", "under_dialogue",
-                                              "recommended_segment", "ugc_music", "run_json_music", "licensing")}
-                          for t in hits], indent=1, ensure_ascii=False))
+        print(json.dumps({"cleared_only": a.cleared_only, "matches": [info(t) for t in hits]}, indent=1, ensure_ascii=False))
         return
     if not hits:
-        print("no track matches (run tools/music_library/sync.py if the library is not downloaded)")
+        print("no track matches the filters (relax them; if the library is not downloaded: python tools/music_library/sync.py)")
+        return
     for t in hits:
         seg = t["recommended_segment"]
         print(f"{t['id']}  {t['title']} - {t['artist']}  [{t['category_key']}; {', '.join(t['mood'])}; "
@@ -75,6 +117,7 @@ def main() -> None:
         print(f"  file: {seg['file']} ({seg['seconds']:.0f} s, {seg['start_confidence']}); fits {seg['recommended_length']}")
         print(f"  UGC music:      {json.dumps(t['ugc_music'])}")
         print(f"  run.json music: {json.dumps(t['run_json_music'])}")
+        print(f"  {license_note(t)}")
 
 
 if __name__ == "__main__":
