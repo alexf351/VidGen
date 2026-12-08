@@ -45,6 +45,10 @@ that the output folder is writable, and prints PASS / FAIL / SKIP per item. It m
 On Windows, quote premises with single quotes in PowerShell if they contain `$` (inside double
 quotes PowerShell replaces `$500` with an empty variable): `python main.py new 'He lost $500'`.
 
+**The music library** (about 100 viral TikTok tracks, private): `python tools/music_library/sync.py`.
+It needs `gh auth login` or a `GITHUB_TOKEN` that can read `alexf351/vidgen-audio-library`.
+See [Music library](#music-library).
+
 ### Configuration layers
 
 1. `config.yaml`: committed project settings (models, prices, providers, voices, music).
@@ -1640,7 +1644,8 @@ The **Music** panel on a video's page sets the track and how loud everything is:
 - **Add a track**: an mp3, wav, m4a, ogg or flac you have, up to 40 MB, or a video file
   (mp4, mov, webm) whose sound is used. Tracks are kept in `assets/music/` on this computer
   (not in git) and offered to every video. A file dropped into that folder by hand is listed
-  too. VidGen does not download music from anywhere.
+  too. VidGen does not download music during a run. The shared library comes from one setup
+  command (see [Music library](#music-library)).
 - **Music under the talking** and **Music in the montage**: two levels for the same track. The
   music sits low while people talk, comes up over the half second before the first montage
   shot, stays up to the end and fades out over the last 0.8 seconds. A script with no montage
@@ -1667,6 +1672,58 @@ A video with no `music` block uses `music_path` and `assemble.music_volume` from
 at one level, as before. Music you add is yours to clear: a song you do not have the rights
 to can get a post muted or taken down, and an ad for a product needs a licence that covers
 commercial use.
+
+### Music library
+
+A library of 102 proven TikTok tracks (plus PIXY LEGACY) is kept for these videos. Most tracks
+come as a full song and a `_clip` file, which is the section TikTok made viral. It adds up to
+178 MP3s and about 540 MB. The audio is **not in this repo**: the songs are commercial
+recordings or TikTok sounds that we have no right to redistribute, and this repo is public.
+The files are assets of a release on the private repo `alexf351/vidgen-audio-library`, and
+`tools/music_library/catalog.json` (committed here) lists every track, with checksums.
+
+```bash
+python tools/music_library/sync.py            # everything (about 540 MB, a few minutes)
+python tools/music_library/sync.py --clips    # only the file each track recommends (about 165 MB)
+python tools/music_library/sync.py --check    # what it would do; changes nothing
+python tools/music_library/sync.py --verify   # every local file against its sha256
+```
+
+It needs read access to the private repo: `gh auth login` as an account that can see it, or
+`GITHUB_TOKEN` (or `GH_TOKEN`) set to a token with **Contents: read** on
+`alexf351/vidgen-audio-library`. The token is sent to api.github.com only and never printed.
+It needs only the Python standard library, so it runs before `pip install`.
+
+The files land in `assets/music/`, the folder the Music panel already lists, and their titles go
+into `assets/music/index.json` (for example "12 Sunset in Girona · viral clip"), so every track
+shows up in the picker with no further step. The script downloads only missing files, checks each
+one's sha256 before moving it into place, and never overwrites, renames or deletes anything:
+a file that differs from the catalog is reported and left alone, titles you changed stay, and
+your own tracks are untouched. Run it again any time; it picks up where it stopped.
+
+**Choosing a track.** Each entry in `catalog.json` has `id`, `title`, `artist`,
+`duration_seconds`, `category` / `category_key`, `mood`, `under_dialogue` (yes / partly / no),
+`recommended_segment`, `source` (the original source URL, the TikTok sound URL and usage
+counts), `licensing` (status, commercial usage, platform restrictions) and `files` (local path,
+size, sha256). `recommended_segment.file` is the file to use. It is the TikTok section already,
+so `start` is 0. The section's offset in the full song is there too, for when you want it to run
+longer. To pick a track:
+
+```bash
+python tools/music_library/pick.py --list-categories
+python tools/music_library/pick.py --category educational --talking      # under a spoken line
+python tools/music_library/pick.py --mood hype -n 3 --json
+```
+
+It prints the music block for both kinds of video. A UGC video (`ugc.py`) takes
+`{"track", "level"}`, and a story video's `run.json` takes the full block above
+(`track`, `level`, `loud`, `voices`, `speed`, `start`). Categories: `upbeat`, `emotional`,
+`humor`, `chill`, `high_energy`, `suspense`, `educational`, `cinematic`.
+
+**Licensing.** Apart from two CC BY tracks (credit Kevin MacLeod), the music is **not cleared
+for commercial use**. It is approved for Alex's own small accounts only, and posting it rendered
+into a video can still get the video muted or taken down. Check `licensing.platform_restrictions`
+before you use a track for a brand account or an ad. Never commit the audio to this repo.
 
 ### Sound effects
 

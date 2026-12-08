@@ -21,3 +21,6 @@ assets/music/
 
 # your own Iro demo videos for UGC videos (added in the UI or dropped in by hand)
 assets/demos/
+
+# the shared music library: metadata is committed, the audio never is (private repo, see README "Music library")
+tools/music_library/**/*.mp3

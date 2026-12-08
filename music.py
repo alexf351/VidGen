@@ -24,6 +24,10 @@ as before. A new video starts with the settings you marked "use for new videos".
 
 Nothing here downloads music. A track is a file you have: an mp3, wav, m4a, ogg or flac, or a
 video file whose sound is used.
+
+The shared library (tools/music_library/catalog.json) is put into assets/music/ by
+`python tools/music_library/sync.py`, with its titles in index.json, so it is listed here like
+any other track.
 """
 
 from __future__ import annotations
