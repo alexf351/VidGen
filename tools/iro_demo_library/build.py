@@ -64,6 +64,7 @@ CLIPS: dict[str, tuple[str, str, str, list[str], list[str]]] = {
     "streak-extension-dark": ("Streak extended (dark)", LEARN, "Streak", ["daily habit"], [ALEX, OFFICIAL]),
     "streak-milestone-30-light": ("30-day streak", LEARN, "Streak milestone", ["consistency", "milestone"], [ALEX, OFFICIAL, MEI]),
     "streak-milestone-100-dark": ("100-day streak", LEARN, "Streak milestone", ["consistency", "milestone"], [ALEX, OFFICIAL]),
+    "streak-milestone-100-light": ("100-day streak (light)", LEARN, "Streak milestone", ["consistency", "milestone", "build a daily habit"], [ALEX, OFFICIAL, MEI]),
     "streak-goal-light": ("Streak goal", LEARN, "Streak goal", ["commit to a habit"], [ALEX, MEI]),
     "quests-after-lesson-light": ("Quest bar fills", LEARN, "Daily quests", ["daily habit", "reward moment"], [OFFICIAL, ALEX]),
     "quest-progress-light": ("Daily quests", LEARN, "Daily quests", ["daily habit"], [OFFICIAL, ALEX]),
@@ -131,6 +132,7 @@ CLIPS: dict[str, tuple[str, str, str, list[str], list[str]]] = {
     "certificate-light": ("Certificate", MORE, "Certificate", ["LinkedIn", "career"], [MAYA, ALEX, ARI]),
     "podcast-player-light": ("Lesson podcast", MORE, "Podcast mode", ["learn on the go"], [MEI, ALEX]),
     "create-conversation-light": ("Create Studio: ask for any topic", MORE, "Create Studio", ["learn anything", "custom paths"], [MEI, ALEX, OFFICIAL]),
+    "create-path-full-light": ("Create a path with Iro, start to finish", MORE, "Create Studio", ["learn anything", "custom paths", "Iro asks, then builds"], [MEI, OFFICIAL, ARI, ALEX]),
     "create-build-reveal-light": ("Create Studio: path built", MORE, "Create Studio", ["learn anything", "custom paths"], [MEI, OFFICIAL]),
     "create-home-dark": ("Create Studio home (dark)", MORE, "Create Studio", ["learn anything"], [OFFICIAL]),
     "create-reveal-dark": ("Custom path reveal (dark)", MORE, "Create Studio", ["learn anything"], [OFFICIAL, MEI]),
@@ -152,11 +154,12 @@ REAL_NEWS = "real AI News stories (published briefings, replayed)"
 
 def flags_for(cid: str) -> list[str]:
     out = []
-    if cid.startswith(("prompt-lab-", "image-lab-", "ask-iro-", "create-conversation", "create-build-reveal", "create-reveal")):
+    if cid.startswith(("prompt-lab-", "image-lab-", "ask-iro-", "create-conversation", "create-build-reveal", "create-reveal", "create-path-full")):
         out.append(FIXTURE_AI)
     if cid.startswith(("prompt-lab-score", "prompt-lab-full", "prompt-lab-compare", "duel-", "training-grounds-lab", "training-grounds-duel")):
         out.append(SIMULATED_SCORE)
-    if cid.startswith(("league", "duel-", "awards", "weekly-recap", "certificate", "training-grounds-duel")):
+    if cid.startswith(("league", "duel-", "awards", "weekly-recap", "certificate", "training-grounds-duel",
+                       "create-build-reveal", "create-reveal", "create-path-full")):
         out.append(SAMPLE_NAMES)
     if cid.startswith(("streak-milestone", "streak-after", "rank-", "progress-", "league", "awards", "quests-board",
                        "weekly-recap", "xp-count-up", "iro-celebrates", "avatar", "gear-unlock")):
@@ -297,7 +300,7 @@ def write_readme(cat: dict) -> None:
     rows = []
     for c in cat["clips"]:
         z = c.get("text_zone")
-        zone = f"{z['y0']:.2f}-{z['y1']:.2f}" if z else "none (use framed)"
+        zone = f"{z['y0']:.2f}-{z['y1']:.2f}" if z else "none (use a gap)"
         rows.append(f"| `{c['id']}` | {c['title']} | {c['feature']} | {c['duration']:.1f} s ({c['length']}) | {c['theme']} | "
                     f"{', '.join(c['accounts'])} | {', '.join(c.get('flags') or []) or '-'} | {zone} |")
     by_cat = {k: [c for c in cat["clips"] if c["category"] == k] for k in cat["categories"]}
@@ -319,7 +322,8 @@ class, resolution, fps, theme, app version, file, thumbnail, suggested uses, cre
 plus `flags` (what on screen is not a real learner's real result: fixture AI output, simulated
 score, sample names, seeded progress, replayed real AI News) and `text_zone` (a band, as shares
 of the height, where text covers none of the app, measured over the clip's frames; null when the
-screen has no empty band, then use the UGC editor's framed layout and put the text above the clip).
+screen has no empty band: keep the clip full screen and put the text in a gap of the screen, such as
+between the question and the answers).
 The UGC editor lists these clips first, grouped by category. The older Iro 3.x screen
 recordings in `assets/screens/` are legacy: the editor labels them and keeps them out of the
 default list.
