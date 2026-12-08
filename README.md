@@ -1942,18 +1942,18 @@ an app clip; mix several app clips between the reactions to cut a demo out of yo
    and press **Start the piece here**). The list opens on the **Iro 4.0 library** (below), one
    category at a time from its menu; *Your demo videos* are your uploads (`assets/demos/`, not
    committed); *Legacy: Iro 3.x screens* are the older recordings in `assets/screens/`, labelled
-   so they are never picked by mistake. **Layout**: *Full width, text band on top* (the default in
-   the templates): the clip keeps the full width and is pushed down, its bottom cropped, and the
-   band above it (18% of the height, adjustable) is the clip's own top edge stretched and
-   blurred, so the text there covers none of the app. *Full screen*: text over the clip (most app
-   screens have no empty band; the editor says so). *Framed*: a smaller clip over a blurred copy
-   of itself.
+   so they are never picked by mistake. **Layout**: *Full screen* (the default): the recording
+   exactly as filmed, with the text put in a real gap of the screen (between the question and the
+   answers, under the score, above the buttons); `"y": "auto"` finds the clearest gap. Two other
+   layouts exist for special cases: *Text band on top* pushes the clip down under a band for the
+   text, and *Framed* shows a smaller clip over a blurred copy of itself.
 5. Every piece has its own **text overlays** (up to 6), separate from anything spoken: the words,
    a **preset**, then size, weight, text colour, outline colour and thickness, box or strip colour
    and opacity, alignment, position across and down, maximum width, and from/until (seconds into
    the piece). **Drag a text in the preview** to move it. **Keep this clip's own sound** mixes in
    the sound of a demo video that has some (VolumeReel reactions are silent).
-6. An optional **spoken line** per piece: the words, an ElevenLabs voice and when it starts. It is
+6. An optional **spoken line** per piece (off by default: an AI voice is the easiest part to spot,
+   so the templates carry the hook as text only): the words, an ElevenLabs voice and when it starts. It is
    made once per line and voice and cached in `_ugc/_voices/`.
 7. **Music** (beside the video), from the whole VidGen music library: search by title, artist or
    mood, filter by category and mood, listen with the play button, **Use**. **Suggest for this

@@ -1,6 +1,6 @@
 {
  "name": "Official Iro: gameplay montage, TikTok Background text",
- "description": "Official Iro. Iro opens with a spoken line, then a fast montage of light and dark gameplay and rewards. TikTok Background text. Music: Monkeys Spinning Monkeys from 12 s in (CC BY 4.0, credit Kevin MacLeod in the caption).",
+ "description": "Official Iro. A fast montage of light and dark gameplay and rewards, full screen. TikTok Background text. Music: Monkeys Spinning Monkeys from 12 s in (CC BY 4.0, credit Kevin MacLeod in the caption).",
  "persona": "",
  "timeline": [
   {
@@ -12,15 +12,12 @@
     {
      "text": "Learn AI like a game",
      "preset": "tiktok_background",
-     "y": "auto"
+     "y": 0.648,
+     "color": "#FFFFFF",
+     "bg_color": "#7B3FE4"
     }
    ],
-   "say": {
-    "text": "Learn AI like a game. Five minutes a day.",
-    "voice": "UgBBYS2sOqTuMpoF3BR0",
-    "at": 0.1
-   },
-   "layout": "header"
+   "layout": "full"
   },
   {
    "type": "demo",
@@ -31,10 +28,13 @@
     {
      "text": "combos",
      "preset": "tiktok_background",
-     "y": "auto"
+     "y": 0.743,
+     "color": "#FFFFFF",
+     "bg_color": "#7B3FE4",
+     "size": 48
     }
    ],
-   "layout": "header"
+   "layout": "full"
   },
   {
    "type": "demo",
@@ -45,12 +45,12 @@
     {
      "text": "chests",
      "preset": "tiktok_background",
-     "y": "auto",
+     "y": 0.118,
      "color": "#FFFFFF",
      "bg_color": "#7B3FE4"
     }
    ],
-   "layout": "header"
+   "layout": "full"
   },
   {
    "type": "demo",
@@ -61,10 +61,12 @@
     {
      "text": "ranks",
      "preset": "tiktok_background",
-     "y": "auto"
+     "y": 0.118,
+     "color": "#FFFFFF",
+     "bg_color": "#7B3FE4"
     }
    ],
-   "layout": "header"
+   "layout": "full"
   },
   {
    "type": "demo",
@@ -75,10 +77,12 @@
     {
      "text": "streaks",
      "preset": "tiktok_background",
-     "y": "auto"
+     "y": 0.605,
+     "color": "#FFFFFF",
+     "bg_color": "#7B3FE4"
     }
    ],
-   "layout": "header"
+   "layout": "full"
   },
   {
    "type": "demo",
@@ -89,12 +93,13 @@
     {
      "text": "search Iro on the App Store",
      "preset": "tiktok_background",
-     "y": "auto",
+     "y": 0.62,
      "color": "#FFFFFF",
-     "bg_color": "#7B3FE4"
+     "bg_color": "#7B3FE4",
+     "size": 48
     }
    ],
-   "layout": "header"
+   "layout": "full"
   }
  ],
  "music": {

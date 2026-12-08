@@ -1,6 +1,6 @@
 {
  "name": "Ari: workplace AI, TikTok Classic text",
- "description": "AI with Ari (persona terrence). A spoken workplace hook with the music ducked under it, then the work-focused practice. TikTok Classic text. Music: Sneaky Snitch (CC BY 4.0, credit Kevin MacLeod in the caption).",
+ "description": "AI with Ari (persona terrence). A silent reaction hook with the text on screen, then the work-focused practice. TikTok Classic text. Music: Sneaky Snitch (CC BY 4.0, credit Kevin MacLeod in the caption).",
  "persona": "terrence",
  "timeline": [
   {
@@ -14,12 +14,7 @@
      "preset": "tiktok_classic",
      "y": 0.12
     }
-   ],
-   "say": {
-    "text": "My coworker leaves at two every day. This is how.",
-    "voice": "TX3LPaxmHKxFdv7VOQHJ",
-    "at": 0.15
-   }
+   ]
   },
   {
    "type": "demo",
@@ -30,12 +25,12 @@
     {
      "text": "he stopped writing vague prompts",
      "preset": "tiktok_classic",
-     "y": "auto",
+     "y": 0.219,
      "size": 52,
      "max_width": 0.9
     }
    ],
-   "layout": "header"
+   "layout": "full"
   },
   {
    "type": "demo",
@@ -46,12 +41,12 @@
     {
      "text": "he knows what to hand to AI",
      "preset": "tiktok_classic",
-     "y": "auto",
+     "y": 0.74,
      "size": 52,
      "max_width": 0.9
     }
    ],
-   "layout": "header"
+   "layout": "full"
   },
   {
    "type": "demo",
@@ -62,12 +57,12 @@
     {
      "text": "and practises until it's a 10/10",
      "preset": "tiktok_classic",
-     "y": "auto",
+     "y": 0.293,
      "size": 52,
      "max_width": 0.9
     }
    ],
-   "layout": "header"
+   "layout": "full"
   }
  ],
  "music": {

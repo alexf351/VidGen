@@ -4988,7 +4988,7 @@ function ugPieceEditor(v, busy) {
       num("seconds", "Show for (s)", 0.3, 30, 0.1, p.type === "reaction" ? "the whole clip" : "4")),
     p.type === "demo" ? h("div", { class: "ug-row" },
       h("label", { class: "look-label" }, "Layout", h("select", { onchange: (e) => { p.layout = e.target.value; ugCommit(); redraw(true); } },
-        [["header", "Full width, text band on top"], ["full", "Full screen, text over the clip"], ["framed", "Framed: smaller clip, text above"]].map(([val, label]) => h("option", { value: val, selected: (p.layout || "full") === val }, label)))),
+        [["full", "Full screen (as filmed)"], ["header", "Text band on top (clip pushed down)"], ["framed", "Framed: smaller clip, text above"]].map(([val, label]) => h("option", { value: val, selected: (p.layout || "full") === val }, label)))),
       p.layout === "header" ? h("label", { class: "look-label" }, "Text band", h("input", { type: "range", min: 0.1, max: 0.3, step: 0.01, value: p.header ?? 0.18,
         onchange: (e) => { p.header = Number(e.target.value); ugCommit(); redraw(true); } })) : null,
       p.layout === "framed" ? h("label", { class: "look-label" }, "Clip size", h("input", { type: "range", min: 0.5, max: 0.95, step: 0.01, value: p.frame_scale ?? 0.72,
@@ -4996,7 +4996,7 @@ function ugPieceEditor(v, busy) {
       p.layout === "framed" ? h("label", { class: "look-label" }, "Clip top", h("input", { type: "range", min: 0.12, max: 0.5, step: 0.01, value: p.frame_y ?? 0.25,
         onchange: (e) => { p.frame_y = Number(e.target.value); ugCommit(); redraw(true); } })) : null) : null,
     p.type === "demo" && ugDemoOf(p.file) && ugDemoOf(p.file).kind === "lib" && !ugDemoOf(p.file).text_zone && !["framed", "header"].includes(p.layout)
-      ? h("div", { class: "field-note warn" }, "This screen has no empty band: text will cover some of the app. \"Full width, text band on top\" keeps the clip full width and puts the text above it.") : null,
+      ? h("div", { class: "field-note warn" }, "This screen has no empty band: put the text in a gap (between the question and the answers, under the score) and check the exact frame.") : null,
     h("label", { class: "ug-check" }, h("input", { type: "checkbox", checked: !!p.actor_audio,
       onchange: (e) => { p.actor_audio = e.target.checked; ugCommit(); } }), "Keep this clip's own sound"),
     h("span", { class: "sec-label" }, "Text on this piece"),

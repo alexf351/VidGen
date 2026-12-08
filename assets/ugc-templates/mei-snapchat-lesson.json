@@ -14,12 +14,7 @@
      "preset": "snapchat_classic",
      "y": 0.13
     }
-   ],
-   "say": {
-    "text": "Okay, five minutes a day and I actually get AI now.",
-    "voice": "NCXuWNJQQvNzPsNoESwl",
-    "at": 0.1
-   }
+   ]
   },
   {
    "type": "demo",
@@ -30,10 +25,10 @@
     {
      "text": "it starts like a game",
      "preset": "snapchat_classic",
-     "y": "auto"
+     "y": 0.312
     }
    ],
-   "layout": "header"
+   "layout": "full"
   },
   {
    "type": "demo",
@@ -44,10 +39,10 @@
     {
      "text": "bite-sized questions, no jargon",
      "preset": "snapchat_classic",
-     "y": "auto"
+     "y": 0.217
     }
    ],
-   "layout": "header"
+   "layout": "full"
   },
   {
    "type": "demo",
@@ -58,10 +53,10 @@
     {
      "text": "and you actually level up",
      "preset": "snapchat_classic",
-     "y": "auto"
+     "y": 0.725
     }
    ],
-   "layout": "header"
+   "layout": "full"
   }
  ],
  "music": {

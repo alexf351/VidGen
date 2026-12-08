@@ -4,16 +4,15 @@ assets/ugc-templates/. Local test renders only: nothing here posts anything.
     python tools/iro_demo_library/sample_ugc.py [mei ari iro]
 
     mei  Mei Learns AI (persona mina): Snapchat Classic text, Monkeys Spinning Monkeys
-    ari  AI with Ari (persona terrence): TikTok Classic text, a spoken hook, the music ducked
-         under it, Sneaky Snitch
+    ari  AI with Ari (persona terrence): TikTok Classic text, Sneaky Snitch
     iro  Official Iro: a gameplay montage (light and dark clips), TikTok Background text,
          Monkeys Spinning Monkeys
 
 Both tracks are Kevin MacLeod, CC BY 4.0: put "Kevin MacLeod (incompetech.com), licensed under
 CC BY 4.0" in the caption. --pick lets the music picker choose instead, from the whole library
 (ugc.pick_tracks, by the video's hook, pace and account); the result lists the rights to confirm
-before posting. A reaction needs VolumeReel (VOLUMEREEL_API_KEY); a spoken line needs
-ElevenLabs (ELEVENLABS_API_KEY), spoken once and cached in _ugc/_voices/. The same as
+before posting. A reaction needs VolumeReel (VOLUMEREEL_API_KEY). The app clips play full screen with
+the text placed in each screen's gap; no piece has a spoken line (add one only when asked). The same as
 python tools/ugc_make.py --template <id>.
 """
 from __future__ import annotations

@@ -867,12 +867,9 @@ def warnings(data: dict) -> list[str]:
     out = []
     for k, p in enumerate(data["timeline"]):
         zone = text_zone(p.get("file") or "", p) if p["type"] == "demo" else None
-        busy = p["type"] == "demo" and zone is None and clear_band_known(p.get("file") or "")
         for j, ov in enumerate(p["overlays"]):
             box = ugc_text.render(ov)["box"]
             found = ugc_text.where_problems(box, p["type"], zone)
-            if busy:
-                found.append("covers the app: this screen has no empty band, so use the header layout (the clip stays full width, pushed down, with the text above it)")
             out += [f"piece {k + 1}, text {j + 1} {w}" for w in found]
     info = track_info(data["music"]["track"])
     if data["music"]["track"]:
@@ -1086,6 +1083,9 @@ def clear_spot(path: Path, start: float, seconds: float, ov: dict, kind: str = "
     lo, hi = sa["top"] + 0.005, 1 - sa["bottom"] - box_h - 0.005
     if kind == "reaction":
         hi = min(hi, 0.3 - box_h)                        # keep it above the face
+    else:
+        hi = min(hi, 0.62)                               # people put the text in the top part
+    x0, x1 = max(0.0, r["box"][0] / W), min(1.0, r["box"][2] / W)
     n = 320
     rows = [0.0] * n
     with _tmp.TemporaryDirectory() as tmp:
@@ -1093,18 +1093,36 @@ def clear_spot(path: Path, start: float, seconds: float, ov: dict, kind: str = "
             out = Path(tmp) / f"f{k}.png"
             at = start + seconds * (k + 0.5) / 6
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{at:.2f}", "-i", str(path), "-frames:v", "1",
-                            "-vf", f"{_fit(path)},scale=180:{n},format=gray", str(out)], check=True)
-            col = Image.open(out).convert("L").filter(ImageFilter.FIND_EDGES).resize((1, n), Image.BOX)
-            rows = [max(v, col.getpixel((0, y))) for y, v in enumerate(rows)]
+                            "-vf", f"{_fit(path)},scale=180:{n}", str(out)], check=True)
+            rows = [max(a, b) for a, b in zip(rows, _busy_rows(Image.open(out).convert("RGB"), x0, x1))]
     band = max(1, int(round(box_h * n)))
+    pad = max(1, int(0.015 * n))                         # a little air above and below the text
     best = None
     for y in range(int(lo * n), int(hi * n) + 1):
-        score = sum(rows[y:y + band]) / band
-        if best is None or score < best[0] - 0.01:
+        win = rows[max(0, y - pad):y + band + pad]
+        score = sum(win) / len(win) + 0.08 * (y / n)     # an equally clear spot higher up wins
+        if best is None or score < best[0]:
             best = (score, y)
     if best is None:
         return round(max(lo, 0.0), 3)
     return round(best[1] / n - gap, 3)
+
+
+def _busy_rows(im, x0: float = 0.0, x1: float = 1.0) -> list[float]:
+    """How much of each row, across the columns the text will cover, is the app's own content
+    rather than its background (read at the row's left and right edges): 1 for a row with any
+    real content (a line of text, a card, a button), less for a nearly empty one."""
+    w, h = im.size
+    px = im.load()
+    m = max(2, w // 30)
+    c0, c1 = int(x0 * w), max(int(x0 * w) + 1, int(x1 * w))
+    out = []
+    for y in range(h):
+        side = [px[x, y] for x in list(range(m)) + list(range(w - m, w))]
+        bg = tuple(sorted(c[i] for c in side)[len(side) // 2] for i in range(3))
+        diff = sum(1 for x in range(c0, c1) if max(abs(px[x, y][i] - bg[i]) for i in range(3)) > 12)
+        out.append(min(1.0, diff / ((c1 - c0) * 0.03)))
+    return out
 
 
 def _auto_place(timeline: list) -> list:

@@ -63,9 +63,13 @@ Iro has no persona (voice `UgBBYS2sOqTuMpoF3BR0`). App clips come from the Iro 4
   VidGen's Post asks for `music_ok`; when posting any other way (the Post Bridge MCP), name these
   issues to Alex first and get his yes. Never skip the check to post faster.
 - Text: overlays with a preset (`snapchat_classic`, `tiktok_classic`, `tiktok_background`, or
-  the `vidgen_*` looks). App clips use `"layout": "header"` (full width, pushed down, text in the
-  band above) with `"y": "auto"`; read the state's `warnings`. On a reaction keep the text above
-  the face (y about 0.12-0.15).
+  the `vidgen_*` looks). App clips play full screen (`"layout": "full"`), exactly as filmed: put
+  the text in a real gap of that screen (between the question and the answers, under the score,
+  above the buttons), set `y` by eye and check a frame (`ugc.frame`); `"y": "auto"` finds the
+  clearest gap but check it. Read the state's `warnings`. On a reaction keep the text above the
+  face (y about 0.12-0.15).
+- No spoken hook by default: an AI voice is the easiest part to spot. Text on screen carries the
+  hook; add a `"say"` only when asked.
 - Clips flagged in the catalog (fixture AI output, simulated score, sample names, seeded
   progress) are fine for organic posts; say so before one goes in an ad or a claim.
 - A spoken line costs ElevenLabs characters once (cached). Nothing here posts anything.

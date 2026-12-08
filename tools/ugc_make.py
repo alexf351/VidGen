@@ -11,9 +11,8 @@ A spec is ugc.make()'s dict (see ugc.py, and assets/ugc-templates/ for complete 
 
     {"name": "...", "persona": "mina", "template": "<id>" (optional, laid first),
      "timeline": [{"type": "reaction", "clip": "mina-surprise-09", "seconds": 2.6,
-                   "overlays": [{"text": "...", "preset": "snapchat_classic", "y": 0.13}],
-                   "say": {"text": "...", "voice": "<ElevenLabs voice id>", "at": 0.1}},
-                  {"type": "demo", "file": "lib/lesson-open-light.mp4", "seconds": 4, "layout": "header",
+                   "overlays": [{"text": "...", "preset": "snapchat_classic", "y": 0.13}]},
+                  {"type": "demo", "file": "lib/lesson-open-light.mp4", "seconds": 4, "layout": "full",
                    "overlays": [...]}],
      "music": {"track": "vgal-002-monkeys", "level": 0.16, "start": 0, "loop": true,
                "fade_in": 0.4, "fade_out": 1.0, "duck": true, "duck_level": 0.4},
@@ -26,7 +25,8 @@ words, pace, the persona's account, length). The licence never limits the pick: 
 near the top; "cleared_only": true keeps to the CC BY tracks. "music": {"track": ""} = none.
 
 Needs: the music library (tools/music_library/sync.py --clips), VOLUMEREEL_API_KEY for a reaction
-clip (downloaded once) and ELEVENLABS_API_KEY for a spoken line (spoken once, then cached).
+clip (downloaded once). A piece's "say" (a spoken line, off by default: AI voices are easy to spot)
+needs ELEVENLABS_API_KEY, spoken once and cached.
 Nothing is posted.
 """
 from __future__ import annotations
