@@ -32,6 +32,9 @@ words, pace, the persona's account, length). The licence never limits the pick: 
 "rights", and posting asks for it to be confirmed. "native": true allows a TikTok-native sound
 near the top; "cleared_only": true keeps to the CC BY tracks. "music": {"track": ""} = none.
 
+The video goes to the output folder: runs/ in this repository, or VIDGEN_OUTPUT_DIR when that is
+set (the folder `python main.py` and the editor then use too).
+
 Needs: the music library (tools/music_library/sync.py --clips), VOLUMEREEL_API_KEY for a reaction
 clip (downloaded once). A piece's "say" (a spoken line, off by default: AI voices are easy to spot)
 needs ELEVENLABS_API_KEY, spoken once and cached.
@@ -47,12 +50,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import common  # noqa: E402
 import ugc  # noqa: E402
 import ugc_text  # noqa: E402
 from common import StepError  # noqa: E402
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Make a UGC video from a spec or a template")
     ap.add_argument("--spec", type=Path, help="a JSON spec (ugc.make)")
     ap.add_argument("--template", help="a template id (assets/ugc-templates/ or yours)")
@@ -70,7 +74,8 @@ def main() -> int:
     ap.add_argument("--hook", default="")
     ap.add_argument("--persona", default=None)
     ap.add_argument("--talking", action="store_true")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
+    common.use_env_output_dir()              # VIDGEN_OUTPUT_DIR, when set, as main.py and the editor read it
     if a.suggest:
         hits = ugc.pick_tracks([a.category] if a.category else (), [a.mood] if a.mood else (), a.talking, "",
                                hook=a.hook, pace=a.pace, persona=a.persona, n=8)
