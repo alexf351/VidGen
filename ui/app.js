@@ -5155,7 +5155,11 @@ function ugPostPrefs() {
   try { return JSON.parse(localStorage.getItem("vidgen.post") || "{}"); } catch { return {}; }
 }
 function ugPostPanel(v, busy) {
-  const box = h("section", { class: "ug-post", "aria-label": "Post" }, h("span", { class: "sec-label" }, "Post"));
+  const box = h("section", { class: "ug-post", "aria-label": "Post" }, h("div", { class: "sec-head" }, h("span", { class: "sec-label" }, "Post"),
+    v.made ? h("button", { class: "link-btn", type: "button", title: "Show accounts you just connected in Post Bridge",
+      onclick: async (e) => { e.target.disabled = true;
+        try { UG.accounts = await api("GET", "/api/postbridge/accounts?refresh=true"); renderUgc(v.id); }
+        catch (err) { toast(err.message, "bad"); e.target.disabled = false; } } }, "Reload accounts") : null));
   if (!v.made) { box.append(h("div", { class: "muted" }, v.video ? "Make the video again first: it changed." : "Make the video first.")); return box; }
   const prefs = ugPostPrefs();
   const f = { accounts: new Set(prefs.accounts || []), caption: "", tiktok_draft: prefs.tiktok_draft !== false, ai_label: !!prefs.ai_label,
