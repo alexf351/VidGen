@@ -73,3 +73,18 @@ Iro has no persona (voice `UgBBYS2sOqTuMpoF3BR0`). App clips come from the Iro 4
 - Clips flagged in the catalog (fixture AI output, simulated score, sample names, seeded
   progress) are fine for organic posts; say so before one goes in an ad or a claim.
 - A spoken line costs ElevenLabs characters once (cached). Nothing here posts anything.
+
+## Growth OS (optional; nothing changes unless it is switched on)
+Details: `docs/growth-os-integration.md`. Short version:
+- Each finished video gets a small record beside it (`<video file>.growthos.json`): hook, format,
+  persona, clips, music, length, cost. It is written from what the render already knows. Leave a
+  field empty when it is unknown; never guess one. `GROWTH_OS_META=0` turns the file off.
+- Nothing is sent anywhere unless `GROWTH_OS_URL` and `GROWTH_OS_TOKEN` are both set. Never print
+  or log the token, and never put it in a file in this repository.
+- To link a video to research, pass the finding's id (`--finding-id` on `tools/growth_os_meta.py`,
+  or `"growth_os": {"finding_id": "..."}` in a UGC spec). Don't invent an id.
+- `tools/growth_os_assets.py` lists the media for the Growth OS asset catalog. It reads; it copies
+  and uploads no file. A licence nobody recorded stays `unknown`.
+- `tools/growth_os_worker.py` is off unless `GROWTH_OS_WORKER_ENABLED=1` on the rendering computer.
+  Don't enable it, and don't run it against the hosted site, unless Alex asks. It never posts, and
+  it refuses a job with a spoken line or a story video unless the job carries his approval.
