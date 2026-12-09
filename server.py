@@ -2357,6 +2357,9 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
             write_json(Path(st["folder"]) / "meta.json", data)
             ugc.add_post(video_id, post)
             print(f"[post] done: {post['status'] or 'sent'}" + (f" ({post['dashboard_url']})" if post.get("dashboard_url") else ""))
+            # Growth OS: note the Post Bridge post id beside the video (and link it there when
+            # GROWTH_OS_URL and GROWTH_OS_TOKEN are set). It posts nothing and never fails the job.
+            ugc._growth_os("ugc_posted", video_id, post)
         job = runner.submit("ugc_post", None, {"ugc": video_id}, fn)
         return {**ugc_detail(video_id), "job_id": job.id}
 
