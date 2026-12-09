@@ -100,3 +100,18 @@ Details: `docs/growth-os-integration.md`. Short version:
 - `tools/growth_os_worker.py` is off unless `GROWTH_OS_WORKER_ENABLED=1` on the rendering computer.
   Don't enable it, and don't run it against the hosted site, unless Alex asks. It never posts, and
   it refuses a job with a spoken line or a story video unless the job carries his approval.
+- Which code a worker runs: `python tools/growth_os_worker.py --check` (asks Growth OS nothing,
+  makes nothing). Updating it: `python tools/growth_os_worker_update.py`, with `--dry-run` first.
+  It only fast-forwards; when it refuses, do what it prints. Never get around a refusal with
+  `git reset --hard`, a rebase or `git clean`. `GROWTH_OS_WORKER_AUTO_UPDATE` (`notify`, `apply`)
+  is Alex's to set. Details: `docs/worker-update.md`.
+- When VidGen sits inside the Growth OS repository (`vidgen/`), the footage is not in git there.
+  `python tools/media_sync.py --check` says what is missing; it copies only with `--from <a
+  VidGen checkout> --apply`, never deletes, and never touches `assets/music/`. After adding or
+  removing tracked media here, run `python tools/media_sync.py --write-manifest`.
+
+## The editor from another device (off unless set)
+`docs/private-network-editor.md`. `VIDGEN_ALLOWED_HOSTS`, `VIDGEN_FRAME_ANCESTORS` and
+`VIDGEN_EDITOR_BIND` let Alex open the editor over a private network of their own devices. The
+editor has no login and can spend and post, so don't set them, and never bind it to `0.0.0.0`
+or put it behind a public address, unless Alex asks. The command line does not read them.

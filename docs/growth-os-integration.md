@@ -24,6 +24,13 @@ Settings, all environment variables, none of them required:
 | `GROWTH_OS_WORKER_ENABLED` | `1` lets the worker claim and make jobs. Anything else is a dry run |
 | `GROWTH_OS_WORKER_MAX_CHARS` | The worker's own ceiling on new spoken characters in one job, even with approval (default 2000) |
 | `GROWTH_OS_WORKER_UNAPPROVED_CHARS` | New spoken characters a job may cost with no approval (default 0) |
+| `GROWTH_OS_WORKER_AUTO_UPDATE` | `notify` or `apply`: a worker that keeps asking looks between jobs whether its code is behind. Unset: it never looks. See `docs/worker-update.md` |
+| `GROWTH_OS_WORKER_UPDATE_MINUTES`, `GROWTH_OS_WORKER_UPDATE_REMOTE`, `GROWTH_OS_WORKER_UPDATE_REF` | How often it looks (default 30 minutes, never under 5), and which remote and branch or tag it follows (default: the checked-out branch's upstream) |
+| `GROWTH_OS_WORKER_SEND_INFO` | `1` adds a `worker_info` field to the claim and the reports (below). Growth OS ignores it today |
+
+Which code a worker runs, how it is updated, and the media a worker needs when VidGen sits
+inside the Growth OS repository: `docs/worker-update.md`. Opening the editor from another
+device of yours: `docs/private-network-editor.md`.
 
 Every call to Growth OS goes through `growth_os/client.py`: a 10 second timeout, one retry on a
 network error or a 5xx answer, and a failure is a warning on stderr, never an error.
@@ -95,6 +102,16 @@ POST {GROWTH_OS_URL}/api/v1/render-jobs/{job_id}/status
 ```
 
 - `running` is sent once before the render starts and again every 60 seconds while it runs.
+  Its `message` names the code that renders: `rendering on this computer (VidGen 8da47fb,
+  worker 3)`, with `+changes` after the commit when tracked files were edited on that computer,
+  and `; update available: <commit>` when the worker was told to look and found its checkout
+  behind. Growth OS stores the message with the job's progress and its queue page shows it, so
+  no change to the contract was needed.
+- With `GROWTH_OS_WORKER_SEND_INFO=1` the claim and every report also carry
+  `"worker_info": {"commit", "dirty", "branch", "layout", "worker_version", "update"}`
+  (`layout` is `standalone`, `subfolder` or `no-git`; `update` is `"available"` or null). It is
+  outside `growth-os.render-job/v1` until Growth OS accepts it: today the server reads the
+  fields it knows and drops this one, which is why it is off by default.
 - `succeeded` carries the whole creative metadata record. `local_path` is the file's place under
   VidGen's output folder, relative, the same string as `production.outputs[0].path`.
 - **The rendered file is never uploaded.** Growth OS stores the record and the path. No request
@@ -149,7 +166,10 @@ What the worker does:
 
 Exit codes of `tools/growth_os_worker.py`: 0 nothing to do or the job was done, 1 the job was
 refused or failed, 2 Growth OS could not be reached or is not configured, 3 another worker is
-already working in this output folder.
+already working in this output folder, 4 the worker updated itself
+(`GROWTH_OS_WORKER_AUTO_UPDATE=apply`) and the new code failed its self-check.
+`python tools/growth_os_worker.py --check` (the self-check: asks Growth OS nothing, makes
+nothing) exits 0 or 1; `--version` prints one line.
 
 ### A job can never post
 
@@ -219,11 +239,11 @@ command is run in. That is why it can move under `vidgen/` without code changes.
 
 | Depends on | Examples | After the move |
 |---|---|---|
-| The repository root, taken from `__file__` | `common.py:13` (`ROOT`), `common.py:15-16` (`config.yaml`, `config.local.yaml`), `format_loader.py:31` (`formats/`), `format_loader.py:251` (`skills/`), `ugc.py:46-51,81` (`assets/...`), `music.py:44` (`assets/music`), `code_engine.py:49` (`cache/code_engine`), `tools/ugc_make.py:39`, `tools/music_library/sync.py:40`, `tools/music_library/pick.py:30-31` | Works as is: the root becomes `vidgen/` |
-| Flat imports (`import ugc`, `import common`) | `main.py` relies on its own folder being first on the path; each tool adds the root itself (`tools/ugc_make.py:40`) | Works when run as `python vidgen/main.py ...` or from inside `vidgen/`. It is not a package: `import vidgen.ugc` from other code will not work without packaging work |
+| The repository root, taken from `__file__` | `common.py:13` (`ROOT`), `common.py:15-16` (`config.yaml`, `config.local.yaml`), `format_loader.py:31` (`formats/`), `format_loader.py:251` (`skills/`), `ugc.py:46-51,81` (`assets/...`), `music.py:44` (`assets/music`), `code_engine.py:49` (`cache/code_engine`), `tools/ugc_make.py:50`, `tools/music_library/sync.py:40`, `tools/music_library/pick.py:30-31` | Works as is: the root becomes `vidgen/` |
+| Flat imports (`import ugc`, `import common`) | `main.py` relies on its own folder being first on the path; each tool adds the root itself (`tools/ugc_make.py:51`) | Works when run as `python vidgen/main.py ...` or from inside `vidgen/`. It is not a package: `import vidgen.ugc` from other code will not work without packaging work |
 | The working directory | Nothing in the pipelines. Only `skills/famous-reel-editor/scripts/transcribe.py:40` looks for `.env` in it | Nothing to do |
 | `.env` lookup | `main.py:689` calls `load_dotenv()`, which searches upward from `main.py`'s folder | **Check this.** If `vidgen/.env` is missing, a `.env` at the consolidated root (Growth OS's own) would be loaded into VidGen. Keep a `vidgen/.env`, even an empty one |
-| Absolute paths | None in tracked files. `config.local.example.yaml:23` shows one as an example. `output_dir` and `ffmpeg_path` may be absolute in a person's `config.local.yaml` (`common.py:162`, `common.py:468`) | Nothing to do |
+| Absolute paths | None in tracked files. `config.local.example.yaml:23` shows one as an example. `output_dir` and `ffmpeg_path` may be absolute in a person's `config.local.yaml` (`common.py:162`, `common.py:480`) | Nothing to do |
 | git | `growth_os/creative_meta.py:88` and `tools/growth_os_assets.py:89` read the short commit for `tool_version`; the catalog asks `git ls-files` what is tracked | Both work inside a subfolder. `tool_version` becomes the consolidated repository's commit |
 | Paths inside records | `outputs[].path`, `local_path`, and the catalog's `path` are relative to VidGen's root | They stay relative to `vidgen/`, not to the consolidated root. Growth OS should store them as "relative to the VidGen root" |
 
@@ -237,6 +257,13 @@ They must be **moved by hand on the computer that has them**, into the same plac
 `vidgen/`. `vidgen/.gitignore` comes along with the import and keeps working, because its rules
 are relative to its own folder.
 
+The consolidated repository's import also leaves out the media VidGen's own repository tracks
+(384 files, 173 MB: the app clips, their thumbnails, the legacy screens, the mascot art).
+`python tools/media_sync.py --check` lists what is missing in a checkout, and
+`python tools/media_sync.py --from <a VidGen checkout> --apply` copies it in; it needs ignore
+lines in the consolidated repository's top `.gitignore` first and prints them with
+`--gitignore`. `docs/worker-update.md` has the steps.
+
 The audio stays in its private repository. Do not add it to the consolidated one.
 
 ### Environment variables
@@ -248,7 +275,9 @@ The audio stays in its private repository. Do not add it to the consolidated one
 | `GITHUB_TOKEN` or `GH_TOKEN` (the music library; `VIDGEN_AUDIO_TOKEN` by the convention in `CLAUDE.md`) | `tools/music_library/sync.py:71-73` |
 | `GROWTH_OS_URL`, `GROWTH_OS_TOKEN`, `GROWTH_OS_VERCEL_BYPASS` | `growth_os/client.py` (`URL_VAR`, `TOKEN_VAR`, `BYPASS_VAR`) |
 | `GROWTH_OS_META`, `GROWTH_OS_WORKSPACE`, `GROWTH_OS_AGENT` | `growth_os/creative_meta.py:69,340,343` |
-| `GROWTH_OS_WORKER_ENABLED`, `GROWTH_OS_WORKER_UNAPPROVED_CHARS`, `GROWTH_OS_WORKER_MAX_CHARS` | `tools/growth_os_worker.py:54-56` |
+| `GROWTH_OS_WORKER_ENABLED`, `GROWTH_OS_WORKER_UNAPPROVED_CHARS`, `GROWTH_OS_WORKER_MAX_CHARS`, `GROWTH_OS_WORKER_AUTO_UPDATE`, `GROWTH_OS_WORKER_UPDATE_MINUTES`, `GROWTH_OS_WORKER_SEND_INFO` | `tools/growth_os_worker.py` (`ENABLED_VAR` and the constants beside it) |
+| `GROWTH_OS_WORKER_UPDATE_REMOTE`, `GROWTH_OS_WORKER_UPDATE_REF` | `tools/growth_os_worker_update.py` (`REMOTE_VAR`, `REF_VAR`) |
+| `VIDGEN_ALLOWED_HOSTS`, `VIDGEN_FRAME_ANCESTORS`, `VIDGEN_EDITOR_BIND` (the editor only) | `editor_access.py` |
 
 None of these belong in Vercel. VidGen's keys stay on the computer that renders.
 
