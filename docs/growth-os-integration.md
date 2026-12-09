@@ -26,7 +26,7 @@ Settings, all environment variables, none of them required:
 | `GROWTH_OS_WORKER_UNAPPROVED_CHARS` | New spoken characters a job may cost with no approval (default 0) |
 | `GROWTH_OS_WORKER_AUTO_UPDATE` | `notify` or `apply`: a worker that keeps asking looks between jobs whether its code is behind. Unset: it never looks. See `docs/worker-update.md` |
 | `GROWTH_OS_WORKER_UPDATE_MINUTES`, `GROWTH_OS_WORKER_UPDATE_REMOTE`, `GROWTH_OS_WORKER_UPDATE_REF` | How often it looks (default 30 minutes, never under 5), and which remote and branch or tag it follows (default: the checked-out branch's upstream) |
-| `GROWTH_OS_WORKER_SEND_INFO` | `1` adds a `worker_info` field to the claim and the reports (below). Growth OS ignores it today |
+| `GROWTH_OS_WORKER_SEND_INFO` | `1` adds a `worker_info` field to the claim and the reports (below). Growth OS keeps it from the reports and shows the commit on its queue page; a release older than that ignores it |
 
 Which code a worker runs, how it is updated, and the media a worker needs when VidGen sits
 inside the Growth OS repository: `docs/worker-update.md`. Opening the editor from another

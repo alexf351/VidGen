@@ -235,7 +235,7 @@ All environment variables, none required. Unset, the worker and the tools behave
 | `GROWTH_OS_WORKER_UPDATE_MINUTES` | The least minutes between two looks (default 30, never under 5) |
 | `GROWTH_OS_WORKER_UPDATE_REMOTE` | The remote's name (default: the checked-out branch's own remote, else `origin`) |
 | `GROWTH_OS_WORKER_UPDATE_REF` | The branch or tag to follow (default: the checked-out branch's upstream) |
-| `GROWTH_OS_WORKER_SEND_INFO` | `1` also sends the version as a `worker_info` field in the claim and the reports. Growth OS ignores the field today; switch this on once Growth OS stores it |
+| `GROWTH_OS_WORKER_SEND_INFO` | `1` also sends the version as a `worker_info` field in the claim and the reports. A Growth OS release that has the worker version on its queue page keeps these six fields from the reports and shows the commit there; an older release ignores the field |
 | `VIDGEN_OUTPUT_DIR` | The output folder. `python main.py` and the editor always read it; now `tools/ugc_make.py`, the worker and the update command do too |
 
 Exit codes of `tools/growth_os_worker_update.py`: 0 updated or nothing to do, 1 refused,
