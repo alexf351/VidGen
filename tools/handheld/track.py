@@ -13,8 +13,8 @@ How the quad is found:
   3. take the convex hull, so fingers or tracking marks cutting into the
      screen do not bend it,
   4. get four rough corners with approxPolyDP, then refit each side as a
-     straight line through the hull points in its middle 70 % (this skips
-     the rounded corners) and intersect neighbouring sides,
+     straight line through the outline points on the hull in its middle
+     70 % (this skips the rounded corners) and intersect neighbouring sides,
   5. smooth each corner over time with a centred Gaussian (no lag).
 
 Usage: python tools/handheld/track.py [plate ...]   (default: every plate)
@@ -144,7 +144,12 @@ def track_plate(name: str, cfg: dict) -> dict:
             cnt = max(cnts, key=cv2.contourArea)
             hull = cv2.convexHull(cnt)
             q = order_corners(rough_quad(hull))
-            q = order_corners(refine_quad(hull, q))
+            # the hull keeps only a couple of points per straight side, too few
+            # to fit a line; use the outline points that lie on the hull
+            # (this drops notches cut by fingers or the camera cut-out)
+            cp = cnt.reshape(-1, 2).astype(np.float32)
+            on_hull = np.array([abs(cv2.pointPolygonTest(hull, (float(x), float(y)), True)) < 1.5 for x, y in cp])
+            q = order_corners(refine_quad(cp[on_hull], q))
             s["points"].append(q.tolist())
             last[sname] = tuple(q.mean(axis=0))
         n += 1

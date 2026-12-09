@@ -65,7 +65,8 @@
           ],
           "content": "clip",
           "aspect": 0.4615,
-          "device": "notch"
+          "device": "notch",
+          "corner_marks": "any"
         }
       ],
       "crop_width": 405

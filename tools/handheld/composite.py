@@ -154,7 +154,7 @@ def rounded_outline(quad: np.ndarray, aspect: float, radius: float, inset: float
 
 
 def screen_alpha(crop: np.ndarray, quad: np.ndarray, aspect: float = 0.4615,
-                 device: str = "modern") -> tuple[np.ndarray, np.ndarray, float]:
+                 device: str = "modern", corner_marks: str = "dark") -> tuple[np.ndarray, np.ndarray, float]:
     """Alpha of the visible screen.
 
     The outer edge is geometry (the tracked quad with the device's rounded
@@ -204,12 +204,13 @@ def screen_alpha(crop: np.ndarray, quad: np.ndarray, aspect: float = 0.4615,
             # bezel along the edge (the outline is drawn a hair wide) does not
             if (comp & inner).sum() < 40:
                 continue
-            # corner brackets printed on some green screens reach the edge
-            # too; they are dark and sit in a corner, a finger is neither
+            # corner marks printed on some green screens reach the edge too;
+            # they sit in a corner and are dark (or, per plate, any colour),
+            # a finger holding the phone is neither
             ys, xs = np.nonzero(comp)
             u, v = to_unit(np.array([[xs.mean(), ys.mean()]]))[0]
             in_corner = min(u, 1 - u) < 0.22 and min(v, 1 - v) < 0.14
-            if in_corner and crop[comp].mean() < 75:
+            if in_corner and (corner_marks == "any" or crop[comp].mean() < 75):
                 continue
             occl[comp] = 255
     alpha = geo
@@ -351,7 +352,8 @@ def render(plate: str, clip_id: str, out: Path, clip_start: float = 0.0, start: 
             qr = q - [bx0, by0]
             roi = crop[by0:by1, bx0:bx1]
             rh, rw = roi.shape[:2]
-            alpha, hard, _ = screen_alpha(roi, qr, sc.get("aspect", 0.4615), sc.get("device", "modern"))
+            alpha, hard, _ = screen_alpha(roi, qr, sc.get("aspect", 0.4615), sc.get("device", "modern"),
+                                          sc.get("corner_marks", "dark"))
             # remove green light from the bezel and fingers (plate pixels only)
             ring = cv2.dilate((alpha > 0.02).astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
             plate_roi = despill(roi, ring & (green_score(roi) > 0)).astype(np.float32)
