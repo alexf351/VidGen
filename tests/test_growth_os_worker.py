@@ -244,12 +244,18 @@ def test_the_worker_never_loads_the_posting_code(worker):
     source = (ROOT / "tools" / "growth_os_worker.py").read_text(encoding="utf-8")
     assert "import postbridge" not in source and "from postbridge" not in source and "server" not in \
         [line.split()[1] for line in source.splitlines() if line.strip().startswith(("import ", "from "))]
-    # and nothing that exists today imports or starts the worker
+    # and nothing that exists today imports or starts the worker, but for the update command: it
+    # takes the worker's lock, reads its job list and runs its --check, and never sets it to work
     tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "*.py", "*.sh", "*.json", "*.yaml", "*.toml"],
                              capture_output=True, text=True).stdout.split()
+    update = "tools/growth_os_worker_update.py"
     users = [p for p in tracked if "growth_os_worker" in (ROOT / p).read_text(encoding="utf-8", errors="replace")
              and not p.startswith("tests/") and p != "tools/growth_os_worker.py"]
-    assert users == []
+    assert users in ([], [update])
+    updater = (ROOT / update).read_text(encoding="utf-8")
+    assert "GROWTH_OS_WORKER_ENABLED" not in updater and "work_once" not in updater and "import postbridge" not in updater
+    runs = [line for line in updater.splitlines() if '"growth_os_worker.py"' in line and "subprocess" in line]
+    assert runs and all('"--check"' in line for line in runs)
 
 
 def spoken_job(job_id="job_say", **more) -> dict:

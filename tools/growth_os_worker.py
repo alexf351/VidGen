@@ -2,6 +2,7 @@
 
     python tools/growth_os_worker.py                      # a dry run: nothing is claimed, nothing is made
     python tools/growth_os_worker.py --job job.json       # check one job from a file, print what it would run
+    python tools/growth_os_worker.py --check              # which code is this, and can this computer render?
     GROWTH_OS_WORKER_ENABLED=1 python tools/growth_os_worker.py --once      # do one job for real
     GROWTH_OS_WORKER_ENABLED=1 python tools/growth_os_worker.py             # keep asking (Ctrl-C stops it)
 
@@ -35,17 +36,31 @@ does nothing and says so (exit code 3). Without that, the second would find the 
 is still being made. Two computers must not share a --worker-name either: Growth OS hands a
 worker that asks again its own job back, so two workers with one name can be given the same job.
 
+Which code runs: every start prints the checkout's commit, whether its files were changed, and
+this worker's own version number (WORKER_VERSION). The "running" reports carry the same words,
+so the queue page shows them. --check prints them with a check of this computer (imports,
+ffmpeg, the safety refusals, the media) and asks Growth OS nothing.
+
+Updates (docs/worker-update.md): tools/growth_os_worker_update.py brings the code up to date.
+A worker that keeps asking can look for updates itself, between jobs: GROWTH_OS_WORKER_AUTO_UPDATE
+=notify says so in one line and in its next "running" report; =apply runs the update between
+jobs and starts itself again on the new code. Unset (the default), it never looks.
+
 Exit codes: 0 nothing to do, or the job was done (dry run: the job is acceptable); 1 the job was
-refused or failed; 2 Growth OS could not be reached or is not configured; 3 another worker is
-already working in this output folder.
+refused or failed (--check: something is wrong); 2 Growth OS could not be reached or is not
+configured; 3 another worker is already working in this output folder; 4 the worker updated
+itself and the new code failed its self-check (it stopped; the way back is printed).
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
+import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 import threading
 import time
@@ -55,13 +70,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from growth_os import client  # noqa: E402
+from growth_os import checkout, client  # noqa: E402
 
 SCHEMA = "growth-os.render-job/v1"
+# This worker's own number. It goes up when what the worker takes, sends or does changes.
+#   1: UGC and story jobs.  2: a UGC spec may be a Wall of Text (format, wall, duration).
+#   3: says which code it runs (the start line, --check, the "running" reports), can look for
+#      updates between jobs.
+WORKER_VERSION = 3
 ENABLED_VAR = "GROWTH_OS_WORKER_ENABLED"
 UNAPPROVED_VAR = "GROWTH_OS_WORKER_UNAPPROVED_CHARS"   # spoken characters allowed with no approval (default 0)
 MAX_VAR = "GROWTH_OS_WORKER_MAX_CHARS"                 # this worker's ceiling even with approval (default 2000)
 MAX_CHARS_DEFAULT = 2000
+AUTO_VAR = "GROWTH_OS_WORKER_AUTO_UPDATE"              # "notify" or "apply"; anything else: never looks
+AUTO_EVERY_VAR = "GROWTH_OS_WORKER_UPDATE_MINUTES"     # the least minutes between two looks (default 30, never under 5)
+AUTO_EVERY_DEFAULT, AUTO_EVERY_LEAST = 30, 5
+INFO_FIELD_VAR = "GROWTH_OS_WORKER_SEND_INFO"          # "1": also send the version as a "worker_info" field (see version_info)
 CAPABILITIES = ("ugc", "story")
 DEFAULT_NAME = "vidgen-worker"
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -124,6 +148,53 @@ def scrub(text) -> str:
     if len(home) > 1:
         out = out.replace(home, "~")
     return out[:600]
+
+
+# ------------------------------------------------------------- which code is this ----
+
+_INFO: list = []
+_UPDATE = {"at": None, "notice": None, "told": None}
+
+
+def version_info(fresh: bool = False) -> dict:
+    """The checkout this worker runs from (growth_os/checkout.py) and its own version number.
+    Read once per process: the code of a running worker does not change under it."""
+    if fresh or not _INFO:
+        _INFO[:] = [{**checkout.describe(ROOT), "worker_version": WORKER_VERSION}]
+    return _INFO[0]
+
+
+def version_line(info: dict | None = None) -> str:
+    info = info or version_info()
+    where = {"standalone": "VidGen's own repository", "subfolder": f"the folder {info['folder']}/ of another repository",
+             "no-git": "not a git checkout"}[info["layout"]]
+    state = "" if info["dirty"] is None else (", with local changes" if info["dirty"] else ", no local changes")
+    return (f"{checkout.label(info)}" + (f" on {info['branch']}" if info["branch"] else "") + state
+            + f"; worker version {WORKER_VERSION}, contract {SCHEMA}; {where}")
+
+
+def stamp() -> str:
+    """The few words a "running" report carries, so Growth OS shows which code made a video."""
+    notice = _UPDATE["notice"]
+    return f"{checkout.label(version_info())}, worker {WORKER_VERSION}" + (f"; {notice}" if notice else "")
+
+
+def worker_info() -> dict | None:
+    """The same as a field, sent only when GROWTH_OS_WORKER_SEND_INFO=1 (Growth OS ignores a
+    field it does not know, and stores this one only once it has been taught to)."""
+    if os.environ.get(INFO_FIELD_VAR, "").strip() != "1":
+        return None
+    info = version_info()
+    return {"commit": info["commit"], "dirty": info["dirty"], "branch": info["branch"], "layout": info["layout"],
+            "worker_version": WORKER_VERSION, "update": "available" if _UPDATE["notice"] else None}
+
+
+def _tool(name: str):
+    """Another file of tools/, loaded by its place (tools/ is not a package)."""
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 # ------------------------------------------------------------------ the checks ----
@@ -490,7 +561,11 @@ def release_lock(handle) -> None:
 
 def claim(worker: str, capabilities) -> tuple[dict | None, dict]:
     """Ask for one job. (the job or None, the call's result)"""
-    res = client.post_json(CLAIM, {"worker": worker, "capabilities": list(capabilities)})
+    body = {"worker": worker, "capabilities": list(capabilities)}
+    info = worker_info()
+    if info:
+        body["worker_info"] = info
+    res = client.post_json(CLAIM, body)
     job = res["data"] if res["ok"] else None
     if isinstance(job, dict) and "job_id" not in job and "job" in job:
         job = job["job"]                                   # {"job": {...}} or {"job": null}
@@ -503,6 +578,9 @@ def report(job_id: str, worker: str, status: str, message: str | None = None, co
     file's place under the output folder."""
     body = {"schema": SCHEMA, "worker": worker, "status": status, "message": scrub(message) if message else None,
             "code": code}
+    info = worker_info()
+    if info:
+        body["worker_info"] = info
     if status == "succeeded":
         outputs = (record or {}).get("outputs") or []
         body["production"] = record
@@ -542,7 +620,7 @@ class Heartbeat:
     def _run(self):
         while not self.stop.wait(HEARTBEAT):
             try:
-                report(self.job_id, self.worker, "running", "still rendering")
+                report(self.job_id, self.worker, "running", f"still rendering ({stamp()})")
             except Exception:
                 pass
 
@@ -638,7 +716,7 @@ def work_once(worker: str, capabilities) -> int:
         entry = remember(job_id, status="failed", kind=check["kind"], code=check["code"], message=message, reported=False)
         _report_kept(job_id, entry, worker)
         return 1
-    started = report(job_id, worker, "running", "rendering on this computer")
+    started = report(job_id, worker, "running", f"rendering on this computer ({stamp()})")
     if not started["ok"]:
         warn(f"job {job_id}: Growth OS did not take the start ({started['error']}); it was not started")
         return 2
@@ -672,6 +750,172 @@ def work_once(worker: str, capabilities) -> int:
     return 0 if _report_kept(job_id, entry, worker) else 2
 
 
+# ------------------------------------------------------------- the self-check ----
+
+def _writable(folder: Path) -> tuple[bool, str]:
+    """Can the output folder be written to? Nothing is created: when the folder is not there
+    yet, the nearest folder above it is asked."""
+    here = Path(folder)
+    while not here.exists() and here.parent != here:
+        here = here.parent
+    ok = here.is_dir() and os.access(here, os.W_OK)
+    return ok, "writable" if ok and here == Path(folder) else f"will be made in {here.name or here}" if ok else "cannot be written to"
+
+
+def self_check(capabilities=CAPABILITIES) -> int:
+    """`--check`: which code is this, and can this computer render with it? Offline: it asks
+    Growth OS nothing, claims nothing and makes nothing. 0 when nothing is wrong, else 1."""
+    rows: list[tuple[str, str, str]] = []
+
+    def add(state, item: str, detail: str) -> None:
+        rows.append(("PASS" if state is True else "FAIL" if state is False else "WARN", item, detail))
+
+    info = version_info(fresh=True)
+    log(version_line(info))
+    wanted = {"ugc": ("common", "media", "ugc", "ugc_text", "volumereel", "growth_os.creative_meta"),
+              "story": ("commands", "music", "format_loader", "caption_styles")}
+    broken = 0
+    for kind in capabilities:
+        for name in wanted.get(kind, ()):
+            try:
+                importlib.import_module(name)
+            except Exception as e:                           # a missing package, a syntax error after an update
+                broken += 1
+                add(False, f"import {name}", f"{e.__class__.__name__}: {scrub(e)} (needed for {kind} jobs)")
+    if not broken:
+        add(True, "imports", f"the modules {' and '.join(capabilities)} jobs use load")
+    try:
+        import media
+        ffmpeg, ffprobe = media.tool_path("ffmpeg"), media.tool_path("ffprobe")
+        add(bool(ffmpeg), "ffmpeg", "found" if ffmpeg else "not found (install it, or put it on PATH)")
+        add(bool(ffprobe), "ffprobe", "found" if ffprobe else "not found (it ships next to ffmpeg)")
+        if ffmpeg:
+            try:
+                listed = subprocess.run([ffmpeg, "-hide_banner", "-encoders"], capture_output=True, text=True,
+                                        encoding="utf-8", errors="replace", timeout=30).stdout
+            except (OSError, subprocess.SubprocessError):
+                listed = ""
+            add("libx264" in listed, "ffmpeg H.264 encoder", "libx264" if "libx264" in listed else "libx264 missing in this ffmpeg")
+    except Exception as e:
+        add(False, "ffmpeg", f"could not be checked: {e.__class__.__name__}")
+    try:
+        import PIL  # noqa: F401
+        add(True, "Pillow", "installed")
+    except ImportError:
+        add(False, "Pillow", "missing; pip install -r requirements.txt")
+    try:
+        import common
+        import ugc
+        add(ugc.FONT_FILE.is_file(), "text font", ugc.FONT_FILE.name + (" found" if ugc.FONT_FILE.is_file() else " missing"))
+        ok, detail = _writable(common.runs_dir())
+        add(ok, "output folder", detail)
+    except Exception as e:
+        add(False, "output folder", f"could not be checked: {e.__class__.__name__}")
+    # The refusals that must hold whatever a job says. An update that broke one must not pass.
+    asks = check_job({"job_id": "self-check-post", "kind": "ugc", "spec": {"name": "x", "schedule": "now"}}, CAPABILITIES)
+    add(asks["ok"] is False and asks["code"] == "asks_to_post", "a job that asks to post", "refused" if not asks["ok"] else "NOT refused")
+    story = check_job({"job_id": "self-check-story", "kind": "story", "spec": {"premise": "x"}}, CAPABILITIES)
+    add(story["ok"] is False, "a story job without approval", "refused" if not story["ok"] else "NOT refused")
+    try:
+        have = _tool("media_sync").status(ROOT)
+        for key, g in have["groups"].items():
+            if g["missing"]:
+                add(None, f"media: {g['title']}", f"{g['missing']} of {g['listed']} files are not here (used by: {g['used_by']}); "
+                                                  f"see python tools/media_sync.py --check")
+        if have["listed"] and not have["missing"]:
+            add(True, "media", f"all {have['listed']} listed files are here")
+        elif not have["listed"]:
+            add(None, "media", "tools/media_manifest.json could not be read")
+    except Exception as e:
+        add(None, "media", f"could not be checked: {e.__class__.__name__}")
+    conf = client.settings()
+    add(True if conf else None, "Growth OS address and token",
+        f"both set ({urllib.parse.urlsplit(conf['url']).hostname})" if conf else f"{client.URL_VAR} and {client.TOKEN_VAR} are not both set")
+    add(True, "switches", f"{ENABLED_VAR} is {'on' if enabled() else 'off (dry runs only)'}; "
+                          f"{AUTO_VAR} is {auto_update_mode() or 'off'}")
+    width = max(len(r[1]) for r in rows)
+    for state, item, detail in rows:
+        log(f"  {state}  {item:<{width}}  {detail}")
+    fails = sum(1 for r in rows if r[0] == "FAIL")
+    log("check passed" + (f" with {sum(1 for r in rows if r[0] == 'WARN')} note(s)" if any(r[0] == "WARN" for r in rows) else "")
+        if not fails else f"check FAILED: {fails} problem(s)")
+    return 1 if fails else 0
+
+
+# ------------------------------------------------------- updates, between jobs ----
+
+def auto_update_mode() -> str:
+    value = os.environ.get(AUTO_VAR, "").strip().lower()
+    return value if value in ("notify", "apply") else ""
+
+
+def between_jobs(capabilities=CAPABILITIES) -> str | None:
+    """Called by the worker that keeps asking, after each pass, while no video is being made.
+    Off unless GROWTH_OS_WORKER_AUTO_UPDATE is notify or apply, and then at most once every
+    GROWTH_OS_WORKER_UPDATE_MINUTES. One `git ls-remote` says whether the checkout is behind.
+    Returns "restart" when the code was updated and passed its check, "stop" when it was updated
+    and failed it, else None."""
+    mode = auto_update_mode()
+    if not mode:
+        return None
+    every = max(AUTO_EVERY_LEAST, _int_env(AUTO_EVERY_VAR, AUTO_EVERY_DEFAULT)) * 60
+    now = time.monotonic()
+    if _UPDATE["at"] is not None and now - _UPDATE["at"] < every:
+        return None
+    _UPDATE["at"] = now
+    try:
+        tool = _tool("growth_os_worker_update")
+        seen = tool.look(ROOT)
+    except Exception as e:
+        warn(f"the update check did not run: {e.__class__.__name__}")
+        return None
+    if seen["state"] not in ("behind", "differs"):
+        if seen["state"] == "unknown" and _UPDATE["told"] != seen["reason"]:
+            _UPDATE["told"] = seen["reason"]
+            warn(f"the update check could not tell: {seen['reason']}")
+        _UPDATE["notice"] = None
+        return None
+    first = _UPDATE["told"] != seen["theirs"]
+    _UPDATE["told"] = seen["theirs"]
+    _UPDATE["notice"] = f"update available: {seen['theirs'][:7]}"
+    follows = f"{seen['remote']}/{seen['ref']}"
+    if not first:
+        return None                                          # said, or tried, for this commit already
+    if seen["state"] == "differs":
+        log(f"update: {follows} is at {seen['theirs'][:7]} and this checkout has commits of its own, so it cannot simply "
+            f"follow. Stop the worker and run: python tools/growth_os_worker_update.py (it says what to do)")
+        return None
+    if mode == "notify":
+        log(f"update available: {follows} is at {seen['theirs'][:7]}, this checkout is at {(seen['local'] or '?')[:7]}. "
+            f"Stop the worker and run: python tools/growth_os_worker_update.py")
+        return None
+    log(f"update available: {follows} is at {seen['theirs'][:7]}; updating now, between jobs")
+    try:
+        result = tool.update(ROOT, have_lock=True, capabilities=capabilities, worker=sys.modules.get(__name__))
+    except Exception as e:
+        warn(f"the update did not run: {e.__class__.__name__}: {scrub(e)}")
+        return None
+    if result["code"] == tool.CHECK_FAILED:
+        return "stop"
+    if result["updated"]:
+        return "restart"
+    if result["code"] != tool.OK:
+        warn("the update was refused (see above); this worker keeps running the code it has")
+    return None
+
+
+def restart(argv: list[str]) -> int:
+    """Start this worker again as a new process, so the code that was just put in place runs."""
+    log("starting again on the new code")
+    command = [sys.executable, str(Path(__file__).resolve()), *argv]
+    sys.stdout.flush()
+    sys.stderr.flush()
+    if os.name == "nt":                                      # no exec that keeps the console there
+        return subprocess.call(command)
+    os.execv(sys.executable, command)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="A local render worker for Growth OS (off unless "
                                              f"{ENABLED_VAR}=1; a dry run otherwise)")
@@ -683,6 +927,10 @@ def main(argv=None) -> int:
     ap.add_argument("--capabilities", default=",".join(CAPABILITIES),
                     help="what this worker takes, comma-separated (default ugc,story)")
     ap.add_argument("--interval", type=float, default=60.0, help="seconds between asks when not --once (default 60)")
+    ap.add_argument("--check", action="store_true",
+                    help="say which code this is and check this computer can render; asks Growth OS nothing, makes nothing")
+    ap.add_argument("--version", action="store_true", help="print which code this is, and stop")
+    argv = list(sys.argv[1:] if argv is None else argv)
     a = ap.parse_args(argv)
     if not NAME_RE.match(a.worker_name):
         ap.error("--worker-name: letters, digits, dot, dash and underscore only")
@@ -690,6 +938,14 @@ def main(argv=None) -> int:
     if not capabilities or any(c not in CAPABILITIES for c in capabilities):
         ap.error(f"--capabilities: any of {', '.join(CAPABILITIES)}")
     load_env()
+    import common
+    common.use_env_output_dir()                # VIDGEN_OUTPUT_DIR, as main.py and the editor read it
+    if a.version:
+        print(version_line(version_info(fresh=True)))
+        return 0
+    if a.check:
+        return self_check(capabilities)
+    log(version_line(version_info(fresh=True)))
     if a.dry_run or a.job is not None or not enabled():
         return dry_run(a.worker_name, capabilities, a.job)
     lock = hold_lock()
@@ -703,11 +959,21 @@ def main(argv=None) -> int:
                 return work_once(a.worker_name, capabilities)
             except KeyboardInterrupt:
                 return 130
-        log(f"working as {a.worker_name} ({', '.join(capabilities)}); Ctrl-C stops it")
+        log(f"working as {a.worker_name} ({', '.join(capabilities)}); Ctrl-C stops it"
+            + (f"; looking for updates between jobs ({auto_update_mode()})" if auto_update_mode() else ""))
         rc = 0
         try:
             while True:
                 rc = work_once(a.worker_name, capabilities)
+                step = between_jobs(capabilities)
+                if step == "stop":
+                    print("error: the new code failed its self-check; this worker stopped. The lines above say how to go back.",
+                          file=sys.stderr)
+                    return 4
+                if step == "restart":
+                    release_lock(lock)                       # the new process takes it again
+                    lock = None
+                    return restart(argv)
                 time.sleep(max(5.0, a.interval))
         except KeyboardInterrupt:
             log("stopped")
