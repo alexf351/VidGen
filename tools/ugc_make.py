@@ -19,6 +19,12 @@ A spec is ugc.make()'s dict (see ugc.py, and assets/ugc-templates/ for complete 
                "fade_in": 0.4, "fade_out": 1.0, "duck": true, "duck_level": 0.4},
      "mix": {"voice": 1.0, "actor": 0.8}}
 
+Playback speed: any piece takes "speed" (0.5 to 4, default 1), applied after the trim. "seconds" is
+how much of the clip is used; the piece plays for seconds / speed:
+    {"type": "demo", "file": "lib/chest-legendary-dark.mp4", "start": 0, "seconds": 6, "speed": 2}
+is the whole 6 s chest opening in 3 s. Text "start"/"end" and a spoken line's "at" are in played time.
+The music is never sped up.
+
 Wall of Text (a long story over one clip, no app footage): "format": "wall_of_text", "wall":
 {"text": "...", "preset": "wall_of_text"} plus any text setting ("size" left out = fitted to the text,
 "line_height", "outline", "max_width", "x", "y" = the block's middle), "duration": 9, and a piece with

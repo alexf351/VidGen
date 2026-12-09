@@ -81,3 +81,8 @@ Iro has no persona (voice `UgBBYS2sOqTuMpoF3BR0`). App clips come from the Iro 4
   9 s by default and the clip repeats (`"loop": "pingpong"`). It refuses to render text that
   runs off the frame and warns below 38 px or inside an app's buttons. Hook + Demo is
   unchanged; the 160-character limit still applies to its overlays.
+- Playback speed per piece: `"speed": 2` on any timeline piece (0.5 to 4, default 1, left out at 1x).
+  It is applied after the trim: `"seconds"` is how much of the clip is used, and the piece plays
+  for seconds / speed (a 6 s chest at 2x takes 3 s). Text times, spoken lines and the clip's own
+  sound follow the played time; the music never changes speed. The editor has presets 0.5x-4x, a
+  custom value, and "Original 6.0 s · 2x · plays 3.0 s".

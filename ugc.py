@@ -89,6 +89,8 @@ WALL_SECONDS_RANGE = (3.0, 60.0)
 # A background clip shorter than its piece can repeat: "loop" plays it again from the start,
 # "pingpong" plays it forwards then backwards (no jump at the seam, good for a person on camera).
 LOOPS = ("off", "loop", "pingpong")
+SPEED_RANGE = (0.5, 4.0)      # a piece's playback speed: 2 = twice as fast, half as long
+SPEEDS = (0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0)   # the editor's presets; any value in the range works
 WALL_RENDER_VERSION = 1
 
 
@@ -242,6 +244,9 @@ def clean(data: dict) -> tuple[dict, list[str]]:
             loop = "off"
         if loop != "off":                              # kept only when set: older videos stay as they were
             piece["loop"] = loop
+        speed = round(_num(p.get("speed"), *SPEED_RANGE, f"{where}'s speed", problems, 1.0), 2)
+        if speed != 1.0:                               # kept only when set: 1x videos keep exactly their keys
+            piece["speed"] = speed
         say = _clean_say(p.get("say"), where, problems)
         if say:
             piece["say"] = say
@@ -795,10 +800,15 @@ def loop_source(path: Path, mode: str) -> Path:
 
 
 def plan(data: dict) -> tuple[list[dict], float]:
-    """The pieces in order, each {kind, path, start, seconds, at, overlays, say, actor_audio}, and
-    the total length. A reaction plays whole unless it is trimmed; a piece never runs past its clip,
-    unless it repeats ("loop"). A Wall of Text video lasts its "duration": pieces without a length
-    share what is left, and the last one is trimmed, or stretched when it repeats, to end there."""
+    """The pieces in order, each {kind, path, start, seconds, at, overlays, say, actor_audio,
+    speed, src}, and the total length. A reaction plays whole unless it is trimmed; a piece never
+    runs past its clip, unless it repeats ("loop"). A Wall of Text video lasts its "duration":
+    pieces without a length share what is left, and the last one is trimmed, or stretched when it
+    repeats, to end there.
+
+    Speed is applied after the trim: a piece's own "seconds" is the stretch of the clip it uses
+    (src); it plays for src / speed ("seconds" here, the time it takes in the video). Text, spoken
+    lines and the clip's own sound follow the played time; the music is never sped up."""
     import volumereel
     from media import probe_duration
     parts = []
@@ -809,15 +819,16 @@ def plan(data: dict) -> tuple[list[dict], float]:
         path = loop_source(clip_path, loop) if loop != "off" else clip_path
         cycle = probe_duration(path) if loop != "off" else length
         start = min(float(p["start"]), max(0.0, length - 0.3))
+        speed = float(p.get("speed") or 1.0)
         if loop != "off":
             want = float(p["seconds"]) if p["seconds"] else None       # filled below
-            seconds = want
+            seconds = None if want is None else want / speed
         else:
             want = float(p["seconds"]) if p["seconds"] else length - start
-            seconds = max(0.3, min(want, length - start))
+            seconds = max(0.3, min(want, length - start)) / speed
         parts.append({"kind": p["type"], "path": path, "clip_path": clip_path, "start": round(start, 3),
                       "seconds": None if seconds is None else round(seconds, 3), "file": p.get("file", ""),
-                      "loop": loop, "cycle": round(cycle, 3),
+                      "loop": loop, "cycle": round(cycle, 3), "speed": speed,
                       "overlays": p["overlays"], "say": p.get("say"), "actor_audio": p.get("actor_audio", False),
                       "layout": p.get("layout", "full"), "frame_scale": p.get("frame_scale", FRAME_SCALE),
                       "header": p.get("header", HEADER),
@@ -842,9 +853,11 @@ def plan(data: dict) -> tuple[list[dict], float]:
     else:
         for q in parts:
             if q["seconds"] is None:                     # a repeating piece with no length: one pass
-                q["seconds"] = round(max(0.3, q["cycle"] - q["start"]), 3)
+                q["seconds"] = round(max(0.3, q["cycle"] - q["start"]) / q["speed"], 3)
     t = 0.0
     for p in parts:
+        # the stretch of the clip it plays: at 1x exactly its length in the video
+        p["src"] = p["seconds"] if p["speed"] == 1.0 else round(p["seconds"] * p["speed"], 3)
         p["at"] = round(t, 3)
         t += p["seconds"]
     if t > TOTAL_MAX_SECONDS:
@@ -917,8 +930,9 @@ def produce(video_id: str, log=print) -> dict:
             args += ["-stream_loop", "-1"]
         if p["start"] > 0:
             args += ["-ss", f"{p['start']:.3f}"]
-        args += ["-t", f"{p['seconds']:.3f}", "-i", str(p["path"])]
-        chains.append(f"[{k}:v]{_fit(p['path'], p)},fps={FPS},setsar=1,format=yuv420p,"
+        args += ["-t", f"{p['src']:.3f}", "-i", str(p["path"])]
+        fast = f"setpts=(PTS-STARTPTS)/{p['speed']:g}," if p["speed"] != 1.0 else ""
+        chains.append(f"[{k}:v]{fast}{_fit(p['path'], p)},fps={FPS},setsar=1,format=yuv420p,"
                       f"tpad=stop_mode=clone:stop_duration=1,trim=0:{p['seconds']:.3f},setpts=PTS-STARTPTS[v{k}]")
     n = len(parts)
     for k in range(len(places)):
@@ -977,7 +991,7 @@ def frame(video_id: str, at: float, piece: int | None = None) -> Path:
     build.mkdir(exist_ok=True)
     live = [it for it in texts(parts, data) if it["start"] <= at < it["end"]]
     places = _draw_texts(live, build, "still")
-    into = p["start"] + (at - p["at"])
+    into = p["start"] + (at - p["at"]) * p.get("speed", 1.0)
     if p.get("loop", "off") != "off" and p.get("cycle"):
         into = into % max(0.05, p["cycle"] - 0.04)
     args = ["-ss", f"{into:.3f}", "-i", str(p["path"])]
@@ -1067,6 +1081,21 @@ def _duck_expr(windows: list[tuple[float, float]], depth: float) -> str:
     return f"(1-{1 - depth:.3f}*{w})"
 
 
+def _tempo(speed: float) -> str:
+    """The clip's own sound at the piece's speed, pitch kept (atempo, chained: each step 0.5-2)."""
+    if speed == 1.0:
+        return ""
+    steps, left = [], speed
+    while left > 2.0:
+        steps.append(2.0)
+        left /= 2.0
+    while left < 0.5:
+        steps.append(0.5)
+        left /= 0.5
+    steps.append(left)
+    return "asetpts=PTS-STARTPTS," + "".join(f"atempo={x:.6g}," for x in steps)
+
+
 def _sound_graph(args: list, parts: list[dict], first: int, data: dict, total: float, log=print) -> str:
     """Adds the sound to the ffmpeg inputs and returns the filters that mix it into [a] (or ""
     for a silent video): each clip's own sound where kept, each spoken line from its time, and the
@@ -1079,7 +1108,7 @@ def _sound_graph(args: list, parts: list[dict], first: int, data: dict, total: f
     for i, p in enumerate(parts):
         if p["actor_audio"] and _has_audio(p["path"]):
             ms = int(round(p["at"] * 1000))
-            chains.append(f"[{i}:a]aresample={AUDIO_RATE},aformat=channel_layouts=stereo,atrim=0:{p['seconds']:.3f},"
+            chains.append(f"[{i}:a]aresample={AUDIO_RATE},aformat=channel_layouts=stereo,{_tempo(p['speed'])}atrim=0:{p['seconds']:.3f},"
                           f"asetpts=N/SR/TB,volume={mix['actor']:.3f},adelay={ms}:all=1[x{i}]")
             labels.append(f"[x{i}]")
             windows.append((p["at"], p["at"] + p["seconds"]))
@@ -1317,6 +1346,9 @@ def make(spec: dict, render: bool = True, log=print) -> dict:
     A Wall of Text video adds "format": "wall_of_text", "wall": {"text": ..., any ugc_text
     setting: "size" (none = fitted), "line_height", "outline", "max_width", "x", "y"} and
     "duration" (seconds, default 9); a piece that should fill the length has "loop": "pingpong".
+
+    A piece's "speed" (0.5-4, default 1) plays it faster or slower after the trim: "seconds" is
+    how much of the clip it uses, and it lasts seconds / speed in the video.
 
     An overlay's "y": "auto" is placed where it covers the least of its clip (clear_spot).
 
