@@ -280,6 +280,10 @@ def test_templates_presets_and_brand_are_listed(manifest):
     assets = by_id(manifest)
     for f in (ROOT / "assets" / "ugc-templates").glob("*.json"):
         assert assets[f"vidgen:ugc-template/{f.stem}"]["kind"] == "template"
+    wall = assets["vidgen:ugc-template/mei-wall-of-text"]["tool_data"]
+    assert wall["format"] == "wall_of_text" and wall["wall_characters"] > 100
+    plain = assets["vidgen:ugc-template/iro-gameplay-montage"]["tool_data"]
+    assert plain["format"] == "hook_demo" and plain["wall_characters"] is None
     import ugc_text
     for preset in ugc_text.PRESETS:
         assert assets[f"vidgen:text-preset/{preset}"]["kind"] == "overlay_preset"

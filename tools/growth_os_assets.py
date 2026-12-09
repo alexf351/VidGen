@@ -423,6 +423,11 @@ def templates(b: Builder) -> None:
                    tags=["ugc-template", *presets],
                    notes="A UGC video's settings (ugc.py); the repository states no licence for its own files.",
                    tool_data={"template_id": f.stem, "description": t.get("description") or None,
+                              # "hook_demo" or "wall_of_text" (ugc.FORMATS); a wall template also says how
+                              # long its own text is, so a form can show what an empty text box keeps
+                              "format": t.get("format") if isinstance(t.get("format"), str) else "hook_demo",
+                              "wall_characters": len(str((t.get("wall") or {}).get("text") or "")) or None
+                              if isinstance(t.get("wall"), dict) else None,
                               "volumereel_persona": t.get("persona") or None, "pieces": len(pieces),
                               "reactions": [p["clip"] for p in pieces if p.get("type") == "reaction" and p.get("clip")],
                               "app_clips": list(dict.fromkeys(p["file"] for p in pieces if p.get("type") == "demo" and p.get("file"))),
