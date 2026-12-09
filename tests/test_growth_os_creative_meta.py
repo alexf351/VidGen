@@ -247,6 +247,26 @@ def test_hook_and_demo_keeps_its_labels(outdir, tiny_mp4):
     assert record["variables"]["hook_text"] == "POV you finally understand the chapter"
 
 
+def test_each_piece_keeps_its_playback_speed(outdir, tiny_mp4):
+    """A piece's "speed" (ugc.py, 0.5-4, left out at 1x) is kept per piece, with how long it plays."""
+    vid = ugc_video(outdir, tiny_mp4)
+    state = full_state(vid)
+    state["timeline"][0]["speed"] = 2.0                       # the first piece, twice as fast
+    state["timeline"][-1]["seconds"] = 3.0
+    state["timeline"][-1]["speed"] = 0.75
+    record, _ = cm.ugc_record(vid, state, time.time())
+    pieces = record["tool_data"]["pieces"]
+    assert pieces[0]["speed"] == 2.0 and pieces[-1]["speed"] == 0.75
+    assert pieces[-1]["seconds"] == 3.0 and pieces[-1]["plays_seconds"] == 4.0   # 3 s of clip at 0.75x
+    first = state["timeline"][0].get("seconds")
+    assert pieces[0]["plays_seconds"] == (None if first is None else round(first / 2.0, 3))
+    for piece, spec in zip(pieces[1:-1], state["timeline"][1:-1]):               # untouched pieces: 1x, said so
+        assert piece["speed"] == 1.0 and piece["plays_seconds"] == spec.get("seconds")
+    plain, _ = cm.ugc_record(vid, full_state(vid), time.time())
+    assert all(p["speed"] == 1.0 for p in plain["tool_data"]["pieces"])
+    no_leaks(record, outdir)
+
+
 # ----------------------------------------------------- the record: a story video ----
 
 def test_story_record_from_fixture_run(outdir, tiny_mp4):

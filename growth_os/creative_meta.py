@@ -494,6 +494,23 @@ def _spoken_lines(timeline: list, before: dict | None, revision: int, started: f
     return out
 
 
+def _piece_speed(piece: dict) -> float:
+    """A piece's playback speed (ugc.py "speed"). ugc.py leaves the key out at 1x, so a piece
+    without it played at 1x: that is known, not a guess."""
+    value = piece.get("speed")
+    return round(float(value), 2) if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0 else 1.0
+
+
+def _plays_seconds(piece: dict) -> float | None:
+    """How long the piece lasts in the video: the stretch of the clip it uses ("seconds") divided
+    by its speed. None when the piece has no "seconds" (it plays its clip whole, and the clip's
+    length is not in the state)."""
+    seconds = piece.get("seconds")
+    if not isinstance(seconds, (int, float)) or isinstance(seconds, bool):
+        return None
+    return round(float(seconds) / _piece_speed(piece), 3)
+
+
 def ugc_record(video_id: str, state: dict | None = None, started: float | None = None,
                rerender: bool = True) -> tuple[dict, Path]:
     """The record of one made UGC video and the file it describes. `state` is ugc.state() when
@@ -627,6 +644,7 @@ def ugc_record(video_id: str, state: dict | None = None, started: float | None =
         "pieces": [{"type": p.get("type"), "clip": p.get("clip") if p.get("type") == "reaction" else None,
                     "file": p.get("file") if p.get("type") == "demo" else None,
                     "start": p.get("start"), "seconds": p.get("seconds"), "layout": p.get("layout"),
+                    "speed": _piece_speed(p), "plays_seconds": _plays_seconds(p),
                     "actor_audio": bool(p.get("actor_audio")),
                     "overlays": [{"text": ov.get("text"), "preset": ov.get("preset"), "y": ov.get("y"),
                                   "start": ov.get("start"), "end": ov.get("end")} for ov in p.get("overlays") or []],

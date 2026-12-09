@@ -78,7 +78,7 @@ Answers:
 |---|---|
 | `job_id` | Required. 1 to 128 of `A-Z a-z 0-9 . _ : -`, starting with a letter or digit |
 | `kind` | `ugc` or `story`. Anything else is refused (`unsupported_kind`) |
-| `spec` | For `ugc`: exactly what `python tools/ugc_make.py --spec` takes (`ugc.make`): `name`, `persona`, `template`, `timeline`, `music`, `mix`, for a Wall of Text video `format`, `wall` and `duration`, and the optional `growth_os` block. For `story`: what a run's `run.json` holds and `python main.py new` takes: `premise`, `format`, `cast`, `engine`, `captions`, `screens`, `ready_script`, `length`, `music`, `growth_os`. A field outside these lists is refused (`invalid_spec`) |
+| `spec` | For `ugc`: exactly what `python tools/ugc_make.py --spec` takes (`ugc.make`): `name`, `persona`, `template`, `timeline`, `music`, `mix`, for a Wall of Text video `format`, `wall` and `duration`, and the optional `growth_os` block. A timeline piece may carry `speed` (0.5 to 4); the record keeps it per piece in `tool_data.pieces` as `speed` and `plays_seconds`. For `story`: what a run's `run.json` holds and `python main.py new` takes: `premise`, `format`, `cast`, `engine`, `captions`, `screens`, `ready_script`, `length`, `music`, `growth_os`. A field outside these lists is refused (`invalid_spec`) |
 | `source` | Optional. `finding_id` and `concept_id` are copied into the record's `source` |
 | `approved_spend` | Optional. Only the JSON value `true` counts. See (b) |
 | `spend_cap` | Optional. `elevenlabs_characters`: the most new spoken characters this job may cost |

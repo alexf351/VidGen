@@ -336,6 +336,15 @@ def test_a_wall_of_text_job_is_checked_like_ugc_make_reads_it(worker):
             assert any(reason in r for r in check["reasons"]), check["reasons"]
 
 
+def test_a_piece_s_playback_speed_passes_and_is_checked_by_ugc(worker):
+    """A piece's "speed" rides in the timeline, so the worker takes it as ugc.clean does."""
+    fast = worker.check_job({"job_id": "s1", "kind": "ugc", "spec": {"timeline": [{**piece(), "speed": 2}]}})
+    assert fast["ok"], fast["reasons"]
+    too_fast = worker.check_job({"job_id": "s2", "kind": "ugc", "spec": {"timeline": [{**piece(), "speed": 9}]}})
+    assert not too_fast["ok"] and too_fast["code"] == "invalid_spec"
+    assert any("speed" in r for r in too_fast["reasons"]), too_fast["reasons"]
+
+
 @pytest.mark.parametrize("job, code", [
     ({"job_id": "j", "kind": "ugc", "spec": {"timeline": [piece()], "render_with": "rm -rf"}}, "invalid_spec"),
     ({"job_id": "j", "kind": "ugc", "spec": {"timeline": []}}, "invalid_spec"),
