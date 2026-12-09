@@ -193,6 +193,7 @@ class LessonNew(BaseModel):
 
 class UgcNew(BaseModel):
     name: str = ""
+    format: str = "hook_demo"         # hook_demo | wall_of_text (ugc.FORMATS)
 
 
 class UgcChange(BaseModel):
@@ -204,11 +205,14 @@ class UgcChange(BaseModel):
     # {"track", "level", "start", "loop", "fade_in", "fade_out", "duck", "duck_level"} (ugc._clean_music)
     music: dict | None = None
     mix: dict | None = None           # {"voice", "actor"}: levels of the spoken lines and the clips' own sound
+    format: str | None = None         # hook_demo | wall_of_text (ugc.FORMATS)
+    wall: dict | None = None          # the Wall of Text: a ugc_text overlay with the wall_of_text preset
+    duration: float | None = None     # a Wall of Text video's length, seconds
 
 
 class UgcTextLayer(BaseModel):
     overlay: dict
-    kind: str = "demo"                # reaction | demo: what it sits on, for the warnings
+    kind: str = "demo"                # reaction | demo | wall: what it sits on, for the warnings
     file: str = ""                    # the demo clip, for its clear band
     piece: dict | None = None         # its layout {"layout", "frame_scale", "frame_y"}
 
@@ -2225,6 +2229,11 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
         if ov is None:
             return {"png": None, "problems": problems, "warnings": []}
         png, place = ugc_text.layer_png(ov)
+        if body.kind == "wall":
+            report = ugc_text.wall_report(ov)
+            return {"png": "data:image/png;base64," + base64.b64encode(png).decode(), **place,
+                    "problems": problems + report["problems"], "warnings": report["warnings"], "text_zone": None,
+                    "wall": report}
         zone = ugc.text_zone(body.file, body.piece) if body.kind == "demo" else None
         found = ugc_text.where_problems(tuple(place["box"]), body.kind, zone)
         if body.kind == "demo" and zone is None and ugc.clear_band_known(body.file):
@@ -2249,7 +2258,10 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
 
     @app.post("/api/ugc", status_code=201)
     def ugc_new(body: UgcNew) -> dict:
-        return ugc_detail(ugc.new(body.name)["id"])
+        try:
+            return ugc_detail(ugc.new(body.name, fmt=body.format)["id"])
+        except StepError as e:
+            raise HTTPException(400, str(e)) from e
 
     @app.get("/api/ugc/{video_id}")
     def ugc_get(video_id: str) -> dict:

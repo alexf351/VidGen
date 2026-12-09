@@ -6,6 +6,7 @@ For scripts and for Claude: no editor needed, and the same spec always gives the
     python tools/ugc_make.py --spec my_video.json --no-render     # create it, open it in the editor
     python tools/ugc_make.py --list                               # templates, presets, music
     python tools/ugc_make.py --suggest --pace fast --mood funny   # the best library tracks, ranked
+    python tools/ugc_make.py --template mei-wall-of-text --text-file story.txt   # Wall of Text
 
 A spec is ugc.make()'s dict (see ugc.py, and assets/ugc-templates/ for complete examples):
 
@@ -17,6 +18,13 @@ A spec is ugc.make()'s dict (see ugc.py, and assets/ugc-templates/ for complete 
      "music": {"track": "vgal-002-monkeys", "level": 0.16, "start": 0, "loop": true,
                "fade_in": 0.4, "fade_out": 1.0, "duck": true, "duck_level": 0.4},
      "mix": {"voice": 1.0, "actor": 0.8}}
+
+Wall of Text (a long story over one clip, no app footage): "format": "wall_of_text", "wall":
+{"text": "...", "preset": "wall_of_text"} plus any text setting ("size" left out = fitted to the text,
+"line_height", "outline", "max_width", "x", "y" = the block's middle), "duration": 9, and a piece with
+"loop": "pingpong" to fill the length. Up to 2,200 characters; paragraphs stay apart. --text or
+--text-file sets the story on a template or spec. A text that would run off the screen stops the
+video with an error; small or crowded text is printed as "check:".
 
 "music": {"pick": {"category": "humor", "mood": "funny", "pace": "fast", "hook": "...", "talking": true}}
 picks the best track from the whole library (103 tracks, ugc.pick_tracks: mood, category, the hook's
@@ -49,6 +57,9 @@ def main() -> int:
     ap.add_argument("--spec", type=Path, help="a JSON spec (ugc.make)")
     ap.add_argument("--template", help="a template id (assets/ugc-templates/ or yours)")
     ap.add_argument("--name", help="the video's name (default: the spec's or the template's)")
+    ap.add_argument("--text", help="Wall of Text: the story (replaces the template's or spec's text)")
+    ap.add_argument("--text-file", type=Path, help="Wall of Text: read the story from a file (paragraphs kept)")
+    ap.add_argument("--duration", type=float, help="Wall of Text: the video's length in seconds (default 9)")
     ap.add_argument("--no-render", action="store_true", help="create the video without making it")
     ap.add_argument("--list", action="store_true", help="list templates, text presets and cleared music")
     ap.add_argument("--json", action="store_true", help="print the result as JSON")
@@ -87,6 +98,12 @@ def main() -> int:
         spec.setdefault("name", ugc.template(a.template).get("name") or a.template)
     if a.name:
         spec["name"] = a.name
+    if a.text is not None or a.text_file:
+        story = a.text if a.text is not None else a.text_file.read_text(encoding="utf-8")
+        spec["wall"] = {**(spec.get("wall") or {}), "text": story}
+        spec.setdefault("format", "wall_of_text")
+    if a.duration is not None:
+        spec["duration"] = a.duration
     try:
         # with --json the progress goes to stderr, so stdout is the JSON alone
         log = (lambda *m: print(*m, file=sys.stderr)) if a.json else print
@@ -97,7 +114,8 @@ def main() -> int:
     out = {"id": st["id"], "made": st["made"], "seconds": st.get("seconds"),
            "video": str(Path(st["folder"]) / "final.mp4") if st["made"] else None,
            "music": st["music"], "music_info": st.get("music_info"), "music_pick": st.get("music_pick"),
-           "rights": st.get("music_rights"), "warnings": st.get("warnings")}
+           "rights": st.get("music_rights"), "warnings": st.get("warnings"),
+           "format": st.get("format"), "wall": st.get("wall_info")}
     if a.json:
         print(json.dumps(out, indent=1))
     else:
@@ -110,6 +128,10 @@ def main() -> int:
             print(f"picked because: {', '.join(out['music_pick']['why']) or 'best match'}")
         for issue in (out["rights"] or {}).get("issues", []):
             print(f"rights (confirm before posting): {issue}")
+        wall = out["wall"]
+        if wall and wall.get("chars"):
+            print(f"text: {wall['chars']} characters, {wall['lines']} lines at {wall['size']} px"
+                  f"{' (fitted)' if wall['auto_size'] else ''}, about {wall['reading_seconds']:.0f} s to read")
         for w in out["warnings"] or []:
             print(f"check: {w}")
     return 0

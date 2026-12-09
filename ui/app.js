@@ -4484,17 +4484,23 @@ async function renderUgcHome() {
   if (d.has_key) { try { personas = await ugPersonas(); } catch (e) { UG.note = e.message; } }
   if (location.hash !== "#/ugc") return;
   const note = h("div", { class: "field-note warn", role: "alert" }, UG.note || "");
-  const name = h("input", { type: "text", maxlength: 60, placeholder: "For you to tell videos apart, e.g. coworker does my job", "aria-label": "Name of the new video" });
+  const name = h("input", { type: "text", maxlength: 60, placeholder: "For you to tell videos apart, e.g. coworker does my job", "aria-label": "Name of the new video",
+    value: UG.newName || "", oninput: (e) => { UG.newName = e.target.value; } });
   const faces = h("div", { class: "ug-faces", role: "radiogroup", "aria-label": "The persona you use" },
     personas.map((p) => h("button", { type: "button", role: "radio", "aria-checked": String(d.persona === p.slug),
       class: `ug-face${d.persona === p.slug ? " on" : ""}`, title: `${p.count} clips`,
       onclick: async () => { try { await api("PUT", "/api/ugc/persona", { persona: p.slug }); UG.home.persona = p.slug; renderUgcHome(); } catch (e) { toast(e.message, "bad"); } } },
       p.sample ? h("img", { src: `/vr/poster/${encodeURIComponent(p.sample)}`, alt: "", loading: "lazy" }) : h("span", { class: "ug-item-blank" }),
       h("span", {}, p.name))));
+  UG.newFormat = UG.newFormat || "hook_demo";
+  const formats = h("div", { class: "chips", role: "radiogroup", "aria-label": "Format of the new video" },
+    [["hook_demo", "Hook + Demo", "a reaction with a short hook, then Iro"], ["wall_of_text", "Wall of Text", "a long story over one clip, no app footage"]]
+      .map(([val, label, sub]) => h("button", { type: "button", role: "radio", "aria-checked": String(UG.newFormat === val), title: sub,
+        class: `chip${UG.newFormat === val ? " on" : ""}`, onclick: () => { UG.newFormat = val; renderUgcHome(); } }, label)));
   const go = h("button", { class: "btn primary", type: "button", disabled: !d.has_key || !d.persona }, "New video");
   go.onclick = async () => {
     go.disabled = true;
-    try { const v = await api("POST", "/api/ugc", { name: name.value.trim() }); UG.home = null; location.hash = `#/ugc/${encodeURIComponent(v.id)}`; }
+    try { const v = await api("POST", "/api/ugc", { name: name.value.trim(), format: UG.newFormat }); UG.home = null; UG.newName = ""; location.hash = `#/ugc/${encodeURIComponent(v.id)}`; }
     catch (e) { note.textContent = e.message; go.disabled = false; }
   };
   const list = d.videos || [];
@@ -4507,13 +4513,15 @@ async function renderUgcHome() {
       h("div", { class: "sec-head" }, h("span", { class: "sec-label" }, "Your persona"), h("span", { class: "muted" }, "New videos start with her; any video can use another")),
       personas.length ? faces : h("div", { class: "muted" }, d.has_key ? "Loading the faces…" : "The faces show once the key is in."),
       h("label", { class: "ct-field" }, h("span", { class: "sec-label" }, "Name"), name),
+      h("div", { class: "ct-field" }, h("span", { class: "sec-label" }, "Format"), formats,
+        h("span", { class: "muted" }, UG.newFormat === "wall_of_text" ? "A long story in big outlined text over one reaction or lifestyle clip, the whole video. No app footage." : "A reaction with a short hook, then Iro doing the thing.")),
       note,
       h("div", { class: "ct-actions" }, go, h("span", { class: "muted ct-cost" }, d.persona ? `With ${ugName(d.persona)}` : "Pick your persona first"))),
     h("div", { class: "ct-list-head" }, h("span", { class: "sec-label" }, "Your videos"), h("span", { class: "muted" }, list.length ? plural(list.length, "video") : "")),
     list.length ? h("div", { class: "ug-list" }, list.map((v) =>
       h("a", { class: "ug-item", href: `#/ugc/${encodeURIComponent(v.id)}` },
         v.cover ? h("img", { src: v.cover, alt: "", loading: "lazy" }) : h("span", { class: "ug-item-blank" }),
-        h("span", { class: "ug-item-name" }, v.name),
+        h("span", { class: "ug-item-name" }, v.name, v.format === "wall_of_text" ? h("span", { class: "muted" }, " · Wall of Text") : null),
         h("span", { class: "muted" }, ugState(v)))))
       : h("div", { class: "empty ct-none" }, "No videos yet.")));
   if (list.some((v) => v.job)) UG.timer = setTimeout(() => { if (location.hash === "#/ugc") renderUgcHome(); }, 2500);
@@ -4524,14 +4532,18 @@ function ugSave(v, changes, now = false) {
   clearTimeout(UG.saveTimer);
   const send = async () => {
     try { const fresh = await api("PUT", `/api/ugc/${encodeURIComponent(v.id)}`, changes);
-      UG.video = { ...fresh, timeline: UG.video.timeline }; ugDrawStatus(); }
+      UG.video = { ...fresh, timeline: UG.video.timeline, ...(ugIsWall() ? { wall: UG.video.wall, duration: UG.video.duration } : {}) };
+      ugDrawStatus(); if (UG.wallInfoDraw) UG.wallInfoDraw(); }
     catch (e) { toast(e.message, "bad"); }
   };
   if (now) return send();
   UG.saveTimer = setTimeout(send, 600);
 }
 const ugTimeline = () => UG.video.timeline;
-const ugCommit = (now = false) => ugSave(UG.video, { timeline: UG.video.timeline, music: UG.video.music, mix: UG.video.mix }, now);
+const ugIsWall = () => UG.video && UG.video.format === "wall_of_text";
+const ugBody = () => ({ timeline: UG.video.timeline, music: UG.video.music, mix: UG.video.mix,
+  ...(ugIsWall() ? { wall: UG.video.wall, duration: UG.video.duration } : {}) });
+const ugCommit = (now = false) => ugSave(UG.video, ugBody(), now);
 
 // The reaction picker: the video's persona, an emotion, a grid of posters that play on hover.
 function ugPicker(v, i) {
@@ -4574,6 +4586,11 @@ const ugDemoOf = (id) => (UG.demos || []).find((d) => d.id === id);
 // About how long a piece runs, for the timeline (the server has the exact numbers).
 function ugPieceSeconds(p) {
   if (p.seconds) return p.seconds;
+  if (ugIsWall() && p.loop && p.loop !== "off") {
+    const tl = ugTimeline(); const open = tl.filter((q) => !q.seconds && q.loop && q.loop !== "off").length || 1;
+    const known = tl.filter((q) => q.seconds).reduce((a, q) => a + q.seconds, 0);
+    return Math.max(0.3, ((UG.video.duration || 9) - known) / open);
+  }
   if (p.type === "reaction") return 2.9;
   const d = ugDemoOf(p.file); return d ? Math.max(0, d.seconds - (p.start || 0)) : 0;
 }
@@ -4682,7 +4699,11 @@ function ugStage(v, i, p) {
     const shown = (p.overlays || []).map((ov, k) => [ov, k]).filter(([ov]) => !UG.onlyNow
       || ((ov.start || 0) <= UG.stageT && UG.stageT < (ov.end ?? Infinity)));
     const got = await Promise.all(shown.map(([ov]) => ugLayer(ov, p.type, p.file, ugLayout(p)).catch(() => null)));
-    layer.replaceChildren(...got.map((L, n) => {
+    // a Wall of Text is on screen over every piece, drawn by the same renderer as the export
+    const wall = ugIsWall() && UG.video.wall && UG.video.wall.text ? await ugLayer(UG.video.wall, "wall").catch(() => null) : null;
+    const wallImg = wall && wall.png ? h("img", { src: wall.png, alt: UG.video.wall.text, class: "ug-ov ug-wall-ov", draggable: "false",
+      style: `left:${wall.left / UG_FRAME.w * 100}%;top:${wall.top / UG_FRAME.h * 100}%;width:${wall.width / UG_FRAME.w * 100}%;pointer-events:none` }) : null;
+    layer.replaceChildren(...(wallImg ? [wallImg] : []), ...got.map((L, n) => {
       if (!L || !L.png) return null;
       const [ov, k] = shown[n];
       const img = h("img", { src: L.png, alt: ov.text, class: `ug-ov${UG.ovSel === k ? " on" : ""}`, draggable: "false",
@@ -4726,6 +4747,7 @@ function ugStage(v, i, p) {
   const only = h("label", { class: "ug-check" }, h("input", { type: "checkbox", checked: !!UG.onlyNow,
     onchange: (e) => { UG.onlyNow = e.target.checked; drawText(); } }), "Only text showing now");
   drawText();
+  UG.stageDraw = drawText;
   return h("div", { class: "ug-stage-wrap" }, stage,
     h("div", { class: "ug-stage-tools" }, h("div", { class: "ug-row" }, scrub, timeLabel),
       h("div", { class: "ug-row" }, guide, exactBtn), only,
@@ -4806,6 +4828,76 @@ function ugOverlayEditor(v, i, p, redraw) {
     }).catch(() => {});
   });
   return box;
+}
+
+// ---- Wall of Text: one long story over the whole video (ugc_text "wall_of_text" preset)
+// The size fits itself to the text (the largest that fits the band every app leaves clear) unless
+// you set one. The preview, the numbers and the warnings all come from the export's renderer.
+const UG_WALL_MAX = 2200;
+function ugWallPanel(v, busy) {
+  const w = UG.video.wall = UG.video.wall || { text: "", preset: "wall_of_text" };
+  const pr = ugPreset("wall_of_text");
+  const val = (f) => (w[f] !== undefined && w[f] !== null ? w[f] : pr[f]);
+  const info = h("div", { class: "ug-wall-info", "aria-live": "polite" });
+  const warn = h("div", { class: "ug-wall-warn" });
+  const redraw = () => {
+    clearTimeout(UG.wallTimer);
+    UG.wallTimer = setTimeout(async () => {
+      if (UG.stageDraw) UG.stageDraw();
+      if (!w.text) { info.replaceChildren(h("span", { class: "muted" }, "0 characters")); warn.replaceChildren(); return; }
+      try {
+        const L = await ugLayer(w, "wall");
+        const r = L.wall || {};
+        const dur = UG.video.duration || 9;
+        info.replaceChildren(
+          h("span", {}, `${r.chars} / ${UG_WALL_MAX} characters`), h("span", { class: "muted" }, ` · ${r.words} words`),
+          h("span", { class: "muted" }, ` · about ${Math.round(r.reading_seconds)} s to read (the video is ${dur} s)`),
+          h("span", { class: "muted" }, ` · ${r.lines} lines at ${r.size} px${r.auto_size ? " (fitted)" : ""}`));
+        warn.replaceChildren(...[...(L.problems || []).map((x) => h("div", { class: "field-note warn" }, `This text ${x}. It cannot be made like this.`)),
+          ...(L.warnings || []).map((x) => h("div", { class: "field-note warn" }, `This text ${x}.`))]);
+        if (autoBox.checked) sizeIn.placeholder = `${r.size} (fitted)`;
+      } catch (e) { warn.replaceChildren(h("div", { class: "field-note warn" }, e.message)); }
+    }, 300);
+  };
+  UG.wallInfoDraw = redraw;
+  const set = (f, x) => { if (x === "" || x === null || Number.isNaN(x)) delete w[f]; else w[f] = x; ugCommit(); redraw(); };
+  const text = h("textarea", { rows: 10, maxlength: UG_WALL_MAX, class: "ug-wall-text", disabled: busy, "aria-label": "The wall of text",
+    placeholder: "The whole story, as long as it needs to be. Press Enter twice to start a new paragraph.",
+    oninput: (e) => { w.text = e.target.value; ugCommit(); redraw(); } }, w.text || "");
+  const autoBox = h("input", { type: "checkbox", checked: w.size === undefined || w.size === null, disabled: busy,
+    onchange: (e) => { if (e.target.checked) { delete w.size; sizeIn.value = ""; } else { w.size = Number(sizeIn.placeholder.split(" ")[0]) || 52; sizeIn.value = w.size; }
+      sizeIn.disabled = e.target.checked || busy; ugCommit(); redraw(); } });
+  const sizeIn = h("input", { type: "number", min: 24, max: 140, step: 1, value: w.size ?? "", disabled: autoBox.checked || busy, "aria-label": "Text size in px",
+    onchange: (e) => set("size", e.target.value === "" ? "" : Number(e.target.value)) });
+  const range = (f, label, min, max, step, fmt) => {
+    const out = h("span", { class: "muted" }, fmt(val(f)));
+    return h("label", { class: "look-label" }, h("span", {}, label, " ", out),
+      h("input", { type: "range", min, max, step, value: val(f), disabled: busy,
+        oninput: (e) => { out.textContent = fmt(Number(e.target.value)); }, onchange: (e) => set(f, Number(e.target.value)) }));
+  };
+  const reset = h("button", { class: "link-btn", type: "button", disabled: busy, onclick: () => {
+    for (const f of ["size", "line_height", "outline", "max_width", "x", "y", "color", "outline_color", "weight"]) delete w[f];
+    ugCommit(); const el = $("#ug-wall"); if (el) el.replaceWith(ugWallPanel(UG.video, busy)); } }, "Back to the preset");
+  redraw();
+  return h("section", { class: "card-sec ug-wall", id: "ug-wall" },
+    h("div", { class: "sec-head" }, h("span", { class: "sec-label" }, "Wall of Text"),
+      h("span", { class: "muted" }, "On screen from the first frame to the last, over every piece")),
+    text, info, warn,
+    h("div", { class: "ug-ov-grid" },
+      h("div", { class: "look-label" }, h("span", {}, "Size (px)"),
+        h("span", { class: "ug-row" }, sizeIn, h("label", { class: "ug-check" }, autoBox, "Fit"))),
+      range("line_height", "Line spacing", 0.9, 1.8, 0.01, (x) => x.toFixed(2)),
+      h("label", { class: "look-label" }, "Outline (px)", h("input", { type: "number", min: 0, max: 16, step: 1, value: val("outline"), disabled: busy,
+        onchange: (e) => set("outline", e.target.value === "" ? "" : Number(e.target.value)) })),
+      range("max_width", "Width", 0.4, 0.95, 0.01, (x) => `${Math.round(x * 100)}%`),
+      range("y", "Middle at", 0.2, 0.8, 0.005, (x) => x.toFixed(2)),
+      range("x", "Across", 0.3, 0.7, 0.005, (x) => x.toFixed(2)),
+      h("label", { class: "look-label" }, "Text colour", h("input", { type: "color", value: val("color"), disabled: busy, onchange: (e) => set("color", e.target.value.toUpperCase()) })),
+      h("label", { class: "look-label" }, "Outline colour", h("input", { type: "color", value: val("outline_color"), disabled: busy, onchange: (e) => set("outline_color", e.target.value.toUpperCase()) })),
+      h("label", { class: "look-label" }, "Video length (s)", h("input", { type: "number", min: 3, max: 60, step: 0.5, value: UG.video.duration ?? 9, disabled: busy,
+        onchange: (e) => { UG.video.duration = Number(e.target.value) || 9; ugCommit(); redraw(); const el = $(".ug-tl"); if (el) renderUgc(v.id); } }))),
+    h("div", { class: "ug-row" }, reset,
+      h("span", { class: "field-note" }, "The size fits itself to the text unless you turn Fit off. Under 38 px is hard to read on a phone; the editor tells you. The clip repeats back and forth to fill the length.")));
 }
 
 // A spoken line on a piece: the words, an ElevenLabs voice and when it starts.
@@ -4985,7 +5077,7 @@ function ugPieceEditor(v, busy) {
   const text = h("div", { class: "ug-part-fields" },
     h("div", { class: "look-stat" },
       num("start", "Start at (s)", 0, 600, 0.1, "0"),
-      num("seconds", "Show for (s)", 0.3, 30, 0.1, p.type === "reaction" ? "the whole clip" : "4")),
+      num("seconds", "Show for (s)", 0.3, 30, 0.1, p.loop && p.loop !== "off" && ugIsWall() ? "fills the video" : p.type === "reaction" ? "the whole clip" : "4")),
     p.type === "demo" ? h("div", { class: "ug-row" },
       h("label", { class: "look-label" }, "Layout", h("select", { onchange: (e) => { p.layout = e.target.value; ugCommit(); redraw(true); } },
         [["full", "Full screen (as filmed)"], ["header", "Text band on top (clip pushed down)"], ["framed", "Framed: smaller clip, text above"]].map(([val, label]) => h("option", { value: val, selected: (p.layout || "full") === val }, label)))),
@@ -4997,6 +5089,10 @@ function ugPieceEditor(v, busy) {
         onchange: (e) => { p.frame_y = Number(e.target.value); ugCommit(); redraw(true); } })) : null) : null,
     p.type === "demo" && ugDemoOf(p.file) && ugDemoOf(p.file).kind === "lib" && !ugDemoOf(p.file).text_zone && !["framed", "header"].includes(p.layout)
       ? h("div", { class: "field-note warn" }, "This screen has no empty band: put the text in a gap (between the question and the answers, under the score) and check the exact frame.") : null,
+    h("label", { class: "look-label" }, "Repeat the clip", h("select", { "aria-label": "Repeat the clip",
+      onchange: (e) => { if (e.target.value === "off") delete p.loop; else p.loop = e.target.value; ugCommit(); renderUgc(v.id); } },
+      [["off", "No: play it once"], ["pingpong", "Back and forth (no jump)"], ["loop", "From the start again"]]
+        .map(([val, label]) => h("option", { value: val, selected: (p.loop || "off") === val }, label)))),
     h("label", { class: "ug-check" }, h("input", { type: "checkbox", checked: !!p.actor_audio,
       onchange: (e) => { p.actor_audio = e.target.checked; ugCommit(); } }), "Keep this clip's own sound"),
     h("span", { class: "sec-label" }, "Text on this piece"),
@@ -5181,7 +5277,7 @@ async function renderUgc(id) {
   make.onclick = async () => {
     clearTimeout(UG.saveTimer);
     make.disabled = true;
-    try { UG.video = await api("PUT", `/api/ugc/${encodeURIComponent(id)}`, { timeline: UG.video.timeline, music: UG.video.music, mix: UG.video.mix });
+    try { UG.video = await api("PUT", `/api/ugc/${encodeURIComponent(id)}`, ugBody());
       await api("POST", `/api/ugc/${encodeURIComponent(id)}/render`); refreshJobs(); renderUgc(id); }
     catch (e) { toast(e.message, "bad"); make.disabled = false; }
   };
@@ -5193,14 +5289,15 @@ async function renderUgc(id) {
   main.replaceChildren(h("div", { class: "view studio ct ug" },
     h("a", { class: "ct-back muted", href: "#/ugc" }, "‹ UGC videos"),
     h("div", { class: "studio-head" },
-      h("div", {}, h("h1", {}, v.name), h("div", { id: "ug-status", class: "ug-status" })),
+      h("div", {}, h("h1", {}, v.name), v.format === "wall_of_text" ? h("div", { class: "muted" }, "Wall of Text") : null,
+        h("div", { id: "ug-status", class: "ug-status" })),
       h("div", { class: "ug-head-actions" },
         h("label", { class: "look-label" }, "Persona", persona),
         h("button", { class: "btn ghost small", type: "button", disabled: busy, onclick: async () => {
           if (!await confirmDialog({ title: "Delete this video?", text: "Its settings and the finished video are removed. Your demo videos and the downloaded clips stay.", ok: "Delete", danger: true })) return;
           try { await api("DELETE", `/api/ugc/${encodeURIComponent(id)}`); UG.video = null; UG.home = null; location.hash = "#/ugc"; } catch (e) { toast(e.message, "bad"); } } }, icon("trash", 14), " Delete"))),
     h("div", { class: "ug-layout" },
-      h("div", { class: "ug-parts" }, ugTimelineStrip(v, busy), ugPieceEditor(v, busy)),
+      h("div", { class: "ug-parts" }, ugIsWall() ? ugWallPanel(v, busy) : null, ugTimelineStrip(v, busy), ugPieceEditor(v, busy)),
       h("aside", { class: "ug-out card-sec" },
         h("span", { class: "sec-label" }, "The video"),
         v.video ? h("video", { class: "ug-final", src: v.video, controls: true, playsinline: true, preload: "metadata" }) : h("div", { class: "ug-final ug-empty" }, "Not made yet"),
