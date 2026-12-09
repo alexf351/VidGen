@@ -5,6 +5,10 @@
 Binds to 127.0.0.1 only: the process holds the API keys. Endpoints call the same functions
 the CLI does (commands.py, doctor.py, format_loader.py, steps.script) through a one-at-a-time
 job runner (jobs.py); nothing shells out to main.py.
+
+Reaching it from another device of yours over a private network is a setting, off by default
+(editor_access.py, docs/private-network-editor.md): VIDGEN_ALLOWED_HOSTS, VIDGEN_FRAME_ANCESTORS,
+VIDGEN_EDITOR_BIND. With none of them set nothing here differs from the lines above.
 """
 
 from __future__ import annotations
@@ -27,6 +31,7 @@ from sse_starlette.sse import EventSourceResponse
 
 import characters as lib
 import commands
+import editor_access
 import review as review_mod
 import run_status
 import app_assets
@@ -428,6 +433,9 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
     runner = runner or JobRunner(lambda: runs_dir() / "jobs.json")
     allowed_hosts = {"127.0.0.1", "localhost"}
     allowed_origins = {f"http://{h}:{port}" for h in allowed_hosts}
+    # More names, origins and a framing rule only when the settings name them (all empty by default).
+    access = editor_access.settings(port)
+    extra_hosts, extra_origins, frame_ancestors = access["hosts"], access["origins"], access["frame_ancestors"]
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -459,18 +467,21 @@ def create_app(load_config: Callable[..., dict], key_sources: dict[str, str],
         # DNS rebinding: only answer to our own host names. Cross-site requests from other web
         # pages: refuse writes that come from another origin or are not JSON.
         host = (request.headers.get("host") or "").rsplit(":", 1)[0].strip("[]")
-        if host not in allowed_hosts:
+        if host not in allowed_hosts and editor_access.host_name(request.headers.get("host")) not in extra_hosts:
             return JSONResponse({"detail": "host not allowed"}, status_code=403)
         if request.method in ("POST", "PUT", "PATCH", "DELETE"):
             origin = request.headers.get("origin")
-            if origin and origin not in allowed_origins:
+            if origin and origin not in allowed_origins and origin.lower() not in extra_origins:
                 return JSONResponse({"detail": "cross-origin request refused"}, status_code=403)
             if request.headers.get("sec-fetch-site") == "cross-site":
                 return JSONResponse({"detail": "cross-site request refused"}, status_code=403)
             ctype = request.headers.get("content-type", "").split(";")[0].strip().lower()
             if ctype != "application/json":
                 return JSONResponse({"detail": "send JSON (content-type: application/json)"}, status_code=415)
-        return await call_next(request)
+        response = await call_next(request)
+        if frame_ancestors:                    # only pages named in VIDGEN_FRAME_ANCESTORS may frame the editor
+            response.headers["Content-Security-Policy"] = f"frame-ancestors {frame_ancestors}"
+        return response
 
     # ------------------------------------------------------------ helpers --
     def config_for(format_name: str | None = None, providers: dict | None = None,
@@ -2504,16 +2515,19 @@ def keep_console_awake() -> bool:
 def serve(load_config: Callable[..., dict], key_sources: dict[str, str], port: int = DEFAULT_PORT,
           open_browser: bool = True) -> int:
     import uvicorn
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+    access = editor_access.settings(port)      # HOST unless VIDGEN_EDITOR_BIND says otherwise; a bad value stops here
+    host = access["bind"]
+    with socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET, socket.SOCK_STREAM) as s:
         try:
-            s.bind((HOST, port))
+            s.bind((host, port))
         except OSError:
-            raise StepError(f"port {port} on {HOST} is in use; pass --port with another number") from None
+            raise StepError(f"port {port} on {host} is in use; pass --port with another number") from None
     keep_console_awake()
     app = create_app(load_config, key_sources, port)
-    url = f"http://{HOST}:{port}/"
-    print(f"[ui] VidGen at {url}  (API docs {url}api/docs). Only this computer can reach it. Ctrl+C to stop.")
+    url = editor_access.own_url(access, port)  # http://127.0.0.1:<port>/ unless it listens on one other address
+    for line in editor_access.start_lines(access, port):
+        print(line)
     if open_browser:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
-    uvicorn.run(app, host=HOST, port=port, log_level="warning")
+    uvicorn.run(app, host=host, port=port, log_level="warning")
     return 0
