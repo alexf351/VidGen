@@ -24,3 +24,6 @@ assets/demos/
 
 # the shared music library: metadata is committed, the audio never is (private repo, see README "Music library")
 tools/music_library/**/*.mp3
+
+# handheld pilot base plates: stock clips, fetched by tools/handheld/fetch_plates.py, never committed
+assets/handheld/

@@ -1,0 +1,74 @@
+{
+  "_note": "Handheld screen-replacement pilot. Plate videos are NOT in git (assets/handheld/plates/ is gitignored); fetch them with tools/handheld/fetch_plates.py. Only the tracking data in tools/handheld/tracks/ is committed.",
+  "plates": {
+    "desk_laptop": {
+      "file": "assets/handheld/plates/desk_laptop_46040.mp4",
+      "source": "https://mixkit.co/free-stock-video/man-holding-a-phone-with-a-green-screen-in-front-46040/",
+      "asset": "https://assets.mixkit.co/videos/46040/46040-720.mp4",
+      "license": "Mixkit Stock Video Free License (commercial use, modification allowed, no attribution; do not redistribute the raw clip)",
+      "setting": "Phone held at a desk, laptop and a coffee cup on the desk behind it",
+      "screens": [
+        {
+          "name": "phone",
+          "seed": [
+            540,
+            250
+          ],
+          "content": "clip",
+          "aspect": 0.4615,
+          "device": "modern"
+        },
+        {
+          "name": "laptop",
+          "seed": [
+            970,
+            230
+          ],
+          "content": "doc",
+          "aspect": 1.6
+        }
+      ],
+      "crop_width": 330
+    },
+    "couch": {
+      "file": "assets/handheld/plates/couch_9083.mp4",
+      "source": "https://mixkit.co/free-stock-video/hands-hold-greenscreen-mobile-phone-9083/",
+      "asset": "https://assets.mixkit.co/videos/9083/9083-720.mp4",
+      "license": "Mixkit Stock Video Free License (commercial use, modification allowed, no attribution; do not redistribute the raw clip)",
+      "setting": "Both hands holding the phone while sitting on a couch, legs and cushions below",
+      "screens": [
+        {
+          "name": "phone",
+          "seed": [
+            900,
+            330
+          ],
+          "content": "clip",
+          "aspect": 0.5625,
+          "device": "home_button"
+        }
+      ],
+      "crop_width": 405
+    },
+    "window_seat": {
+      "file": "assets/handheld/plates/window_seat_47168.mp4",
+      "source": "https://mixkit.co/free-stock-video/man-in-a-shirt-holding-a-phone-with-a-green-47168/",
+      "asset": "https://assets.mixkit.co/videos/47168/47168-720.mp4",
+      "license": "Mixkit Stock Video Free License (commercial use, modification allowed, no attribution; do not redistribute the raw clip)",
+      "setting": "Phone held up at a bright window seat with a plant and a glass behind (stand-in for the cafe plate: no coffee cup in shot)",
+      "screens": [
+        {
+          "name": "phone",
+          "seed": [
+            940,
+            370
+          ],
+          "content": "clip",
+          "aspect": 0.4615,
+          "device": "notch"
+        }
+      ],
+      "crop_width": 405
+    }
+  }
+}
