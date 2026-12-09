@@ -81,6 +81,10 @@ Details: `docs/growth-os-integration.md`. Short version:
   field empty when it is unknown; never guess one. `GROWTH_OS_META=0` turns the file off.
 - Nothing is sent anywhere unless `GROWTH_OS_URL` and `GROWTH_OS_TOKEN` are both set. Never print
   or log the token, and never put it in a file in this repository.
+- A Vercel preview of Growth OS sits behind Vercel's sign-in. `GROWTH_OS_VERCEL_BYPASS` (the
+  project's Protection Bypass for Automation secret) lets the tools through; it is a secret like
+  the token: never print it, log it or write it to a file. When a tool says "Vercel's sign-in
+  answered, not Growth OS", nothing was sent.
 - To link a video to research, pass the finding's id (`--finding-id` on `tools/growth_os_meta.py`,
   or `"growth_os": {"finding_id": "..."}` in a UGC spec). Don't invent an id.
 - `tools/growth_os_assets.py` lists the media for the Growth OS asset catalog. It reads; it copies

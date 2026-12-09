@@ -18,6 +18,7 @@ Settings, all environment variables, none of them required:
 | Variable | Meaning |
 |---|---|
 | `GROWTH_OS_URL`, `GROWTH_OS_TOKEN` | The dashboard's address and a bearer token. Nothing is sent unless both are set. The token is only ever put in the `Authorization` header |
+| `GROWTH_OS_VERCEL_BYPASS` | Only for a Vercel preview behind Vercel's sign-in: the project's "Protection Bypass for Automation" secret. When set it is sent as the `x-vercel-protection-bypass` header on every call, and nowhere else (never in a URL, a message or a file). Unset, the requests are exactly what they were before |
 | `GROWTH_OS_META` | `0` stops the record being written at the end of a render |
 | `GROWTH_OS_WORKSPACE`, `GROWTH_OS_AGENT` | The record's `workspace` (default `iro`) and `agent` |
 | `GROWTH_OS_WORKER_ENABLED` | `1` lets the worker claim and make jobs. Anything else is a dry run |
@@ -26,6 +27,12 @@ Settings, all environment variables, none of them required:
 
 Every call to Growth OS goes through `growth_os/client.py`: a 10 second timeout, one retry on a
 network error or a 5xx answer, and a failure is a warning on stderr, never an error.
+
+A redirect is never followed, and a web page where JSON belongs is a failure, not an empty
+success. A Vercel preview answers every request that has no Vercel login, API calls included,
+with its sign-in page; the tools then say `Vercel's sign-in answered, not Growth OS` and name
+`GROWTH_OS_VERCEL_BYPASS`. Before this, a sign-in redirect was followed with the bearer token
+attached, the worker read the page as "no job is waiting", and the asset export printed "sent".
 
 ## (a) Render jobs: `growth-os.render-job/v1`
 
@@ -229,7 +236,7 @@ The audio stays in its private repository. Do not add it to the consolidated one
 | `ANTHROPIC_API_KEY`, `FAL_KEY`, `ELEVENLABS_API_KEY`, `SUME_API_KEY`, `VOLUMEREEL_API_KEY`, `POSTBRIDGE_API_KEY` | `common.py:19-21` (also settable as `keys:` in `config.local.yaml`), `steps/voice.py:34`, `fal_api.py:17`, `sume_api.py:52`, `volumereel.py:26`, `postbridge.py:24` |
 | `VIDGEN_FFMPEG_PATH`, `VIDGEN_FFPROBE_PATH`, `VIDGEN_OUTPUT_DIR`, `VIDGEN_IMAGE_PROVIDER`, `VIDGEN_VIDEO_PROVIDER` | `common.py:23-26` |
 | `GITHUB_TOKEN` or `GH_TOKEN` (the music library; `VIDGEN_AUDIO_TOKEN` by the convention in `CLAUDE.md`) | `tools/music_library/sync.py:71-73` |
-| `GROWTH_OS_URL`, `GROWTH_OS_TOKEN` | `growth_os/client.py:17-18` |
+| `GROWTH_OS_URL`, `GROWTH_OS_TOKEN`, `GROWTH_OS_VERCEL_BYPASS` | `growth_os/client.py` (`URL_VAR`, `TOKEN_VAR`, `BYPASS_VAR`) |
 | `GROWTH_OS_META`, `GROWTH_OS_WORKSPACE`, `GROWTH_OS_AGENT` | `growth_os/creative_meta.py:69,340,343` |
 | `GROWTH_OS_WORKER_ENABLED`, `GROWTH_OS_WORKER_UNAPPROVED_CHARS`, `GROWTH_OS_WORKER_MAX_CHARS` | `tools/growth_os_worker.py:54-56` |
 
