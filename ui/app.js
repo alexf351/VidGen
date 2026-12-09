@@ -4583,16 +4583,23 @@ function ugPicker(v, i) {
 }
 
 const ugDemoOf = (id) => (UG.demos || []).find((d) => d.id === id);
-// About how long a piece runs, for the timeline (the server has the exact numbers).
-function ugPieceSeconds(p) {
+// A piece's playback speed (1 = as filmed). Applied after the trim: a 6 s stretch at 2x plays 3 s.
+const ugSpeed = (p) => Number(p.speed) || 1;
+const UG_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
+// How much of the clip a piece uses, before its speed (its trimmed length).
+function ugPieceSource(p) {
   if (p.seconds) return p.seconds;
-  if (ugIsWall() && p.loop && p.loop !== "off") {
-    const tl = ugTimeline(); const open = tl.filter((q) => !q.seconds && q.loop && q.loop !== "off").length || 1;
-    const known = tl.filter((q) => q.seconds).reduce((a, q) => a + q.seconds, 0);
-    return Math.max(0.3, ((UG.video.duration || 9) - known) / open);
-  }
   if (p.type === "reaction") return 2.9;
   const d = ugDemoOf(p.file); return d ? Math.max(0, d.seconds - (p.start || 0)) : 0;
+}
+// About how long a piece runs in the video, for the timeline (the server has the exact numbers).
+function ugPieceSeconds(p) {
+  if (!p.seconds && ugIsWall() && p.loop && p.loop !== "off") {
+    const tl = ugTimeline(); const open = tl.filter((q) => !q.seconds && q.loop && q.loop !== "off").length || 1;
+    const known = tl.filter((q) => q.seconds).reduce((a, q) => a + q.seconds / ugSpeed(q), 0);
+    return Math.max(0.3, ((UG.video.duration || 9) - known) / open);
+  }
+  return ugPieceSource(p) / ugSpeed(p);
 }
 
 // The timeline: every piece in order, to pick one, move it or remove it, and to add more.
@@ -4618,7 +4625,7 @@ function ugTimelineStrip(v, busy) {
       h("button", { type: "button", class: "ug-tl-pick", "aria-pressed": String(UG.sel === i),
         "aria-label": `Piece ${i + 1}: ${p.type === "reaction" ? "reaction" : "demo clip"}`, onclick: () => { UG.sel = i; UG.pick = false; UG.ovSel = -1; UG.stageT = 0; renderUgc(v.id); } },
         thumb,
-        h("span", { class: "ug-tl-meta" }, h("b", {}, `${i + 1} · ${p.type === "reaction" ? "Reaction" : "App clip"}`), ` ${ugPieceSeconds(p).toFixed(1)} s`),
+        h("span", { class: "ug-tl-meta" }, h("b", {}, `${i + 1} · ${p.type === "reaction" ? "Reaction" : "App clip"}`), ` ${ugPieceSeconds(p).toFixed(1)} s`, ugSpeed(p) !== 1 ? h("span", { class: "ug-tl-speed" }, ` · ${ugSpeed(p)}x`) : null),
         first ? h("span", { class: "ug-tl-text" }, first) : null),
       h("span", { class: "ug-tl-tools" },
         h("button", { type: "button", class: "icon-btn", disabled: busy || i === 0, title: "Move earlier", "aria-label": `Move piece ${i + 1} earlier`, onclick: () => move(i, -1) }, icon("chevron-left", 14)),
@@ -4693,7 +4700,8 @@ function ugStage(v, i, p) {
   const stage = h("div", { class: "ug-stage" }, back, media, zone, ugGuides(), layer, exact);
   const pieceLen = ugPieceSeconds(p) || 4;
   UG.stageT = Math.min(UG.stageT || 0, pieceLen);
-  const seek = () => { for (const m of [media, back]) if (m && m.tagName === "VIDEO") { try { m.currentTime = (p.start || 0) + UG.stageT + 0.05; } catch (e) { /* not loaded */ } } };
+  // the scrubber is time in the video; the clip moves `speed` times as far
+  const seek = () => { for (const m of [media, back]) if (m && m.tagName === "VIDEO") { try { m.currentTime = (p.start || 0) + UG.stageT * ugSpeed(p) + 0.05; } catch (e) { /* not loaded */ } } };
   for (const m of [media, back]) if (m && m.tagName === "VIDEO") m.addEventListener("loadedmetadata", seek, { once: true });
   const drawText = async () => {
     const shown = (p.overlays || []).map((ov, k) => [ov, k]).filter(([ov]) => !UG.onlyNow
@@ -4734,6 +4742,27 @@ function ugStage(v, i, p) {
   const scrub = h("input", { type: "range", min: 0, max: pieceLen, step: 0.05, value: UG.stageT, "aria-label": "Time in this piece",
     oninput: (e) => { UG.stageT = Number(e.target.value); timeLabel.textContent = `${UG.stageT.toFixed(1)} s`; seek(); exact.hidden = true; if (UG.onlyNow) drawText(); } });
   const timeLabel = h("span", { class: "muted" }, `${UG.stageT.toFixed(1)} s`);
+  // Play the piece at its speed, as the video will (silent; the export has the sound)
+  const vids = [media, back].filter((m) => m && m.tagName === "VIDEO");
+  const setIcon = (btn, name) => btn.replaceChildren(icon(name, 14));
+  const playBtn = h("button", { class: "icon-btn", type: "button", title: "Play this piece at its speed", "aria-label": "Play this piece",
+    onclick: () => {
+      if (UG.stagePlay) { cancelAnimationFrame(UG.stagePlay); UG.stagePlay = null; vids.forEach((m) => m.pause()); setIcon(playBtn, "play"); return; }
+      if (UG.stageT >= pieceLen - 0.05) UG.stageT = 0;
+      seek(); exact.hidden = true;
+      const t0 = performance.now() - UG.stageT * 1000;
+      vids.forEach((m) => { m.playbackRate = ugSpeed(p); m.play().catch(() => {}); });
+      setIcon(playBtn, "stop");
+      const tick = () => {
+        if (!stage.isConnected) { UG.stagePlay = null; return; }
+        UG.stageT = Math.min(pieceLen, (performance.now() - t0) / 1000);
+        scrub.value = UG.stageT; timeLabel.textContent = `${UG.stageT.toFixed(1)} s`;
+        if (UG.onlyNow) drawText();
+        if (UG.stageT >= pieceLen) { UG.stagePlay = null; vids.forEach((m) => m.pause()); setIcon(playBtn, "play"); return; }
+        UG.stagePlay = requestAnimationFrame(tick);
+      };
+      UG.stagePlay = requestAnimationFrame(tick);
+    } }, icon("play", 14));
   const guide = h("select", { "aria-label": "Safe-zone guide", onchange: (e) => { UG.guide = e.target.value; UG.redrawPiece && UG.redrawPiece(); } },
     [["all", "Guides: all three apps"], ["tiktok", "Guides: TikTok"], ["reels", "Guides: Instagram Reels"], ["shorts", "Guides: YouTube Shorts"], ["none", "No guides"]]
       .map(([val, label]) => h("option", { value: val, selected: (UG.guide || "all") === val }, label)));
@@ -4749,10 +4778,10 @@ function ugStage(v, i, p) {
   drawText();
   UG.stageDraw = drawText;
   return h("div", { class: "ug-stage-wrap" }, stage,
-    h("div", { class: "ug-stage-tools" }, h("div", { class: "ug-row" }, scrub, timeLabel),
+    h("div", { class: "ug-stage-tools" }, h("div", { class: "ug-row" }, vids.length ? playBtn : null, scrub, timeLabel),
       h("div", { class: "ug-row" }, guide, exactBtn), only,
       p.type === "demo" && chosen ? h("button", { class: "link-btn", type: "button", title: "Start the piece at this point of the clip",
-        onclick: () => { p.start = Math.round(((p.start || 0) + UG.stageT) * 10) / 10; UG.stageT = 0; ugCommit(); renderUgc(v.id); } }, "Start the piece here") : null,
+        onclick: () => { p.start = Math.round(((p.start || 0) + UG.stageT * ugSpeed(p)) * 10) / 10; UG.stageT = 0; ugCommit(); renderUgc(v.id); } }, "Start the piece here") : null,
       h("div", { class: "field-note" }, "Drag a text to move it. The guides and the green band (where text covers none of the app) never show in the video.")));
 }
 
@@ -5077,7 +5106,7 @@ function ugPieceEditor(v, busy) {
   const text = h("div", { class: "ug-part-fields" },
     h("div", { class: "look-stat" },
       num("start", "Start at (s)", 0, 600, 0.1, "0"),
-      num("seconds", "Show for (s)", 0.3, 30, 0.1, p.loop && p.loop !== "off" && ugIsWall() ? "fills the video" : p.type === "reaction" ? "the whole clip" : "4")),
+      num("seconds", ugSpeed(p) === 1 ? "Show for (s)" : "Clip length (s)", 0.3, 30, 0.1, p.loop && p.loop !== "off" && ugIsWall() ? "fills the video" : p.type === "reaction" ? "the whole clip" : "4")),
     p.type === "demo" ? h("div", { class: "ug-row" },
       h("label", { class: "look-label" }, "Layout", h("select", { onchange: (e) => { p.layout = e.target.value; ugCommit(); redraw(true); } },
         [["full", "Full screen (as filmed)"], ["header", "Text band on top (clip pushed down)"], ["framed", "Framed: smaller clip, text above"]].map(([val, label]) => h("option", { value: val, selected: (p.layout || "full") === val }, label)))),
@@ -5089,6 +5118,7 @@ function ugPieceEditor(v, busy) {
         onchange: (e) => { p.frame_y = Number(e.target.value); ugCommit(); redraw(true); } })) : null) : null,
     p.type === "demo" && ugDemoOf(p.file) && ugDemoOf(p.file).kind === "lib" && !ugDemoOf(p.file).text_zone && !["framed", "header"].includes(p.layout)
       ? h("div", { class: "field-note warn" }, "This screen has no empty band: put the text in a gap (between the question and the answers, under the score) and check the exact frame.") : null,
+    ugSpeedControl(v, p),
     h("label", { class: "look-label" }, "Repeat the clip", h("select", { "aria-label": "Repeat the clip",
       onchange: (e) => { if (e.target.value === "off") delete p.loop; else p.loop = e.target.value; ugCommit(); renderUgc(v.id); } },
       [["off", "No: play it once"], ["pingpong", "Back and forth (no jump)"], ["loop", "From the start again"]]
@@ -5146,6 +5176,28 @@ function ugPieceEditor(v, busy) {
     chosen ? h("div", { class: "ug-part-body" }, h("div", { class: "ug-player" }, ugStage(v, i, p),
       h("span", { class: "muted ug-count" }, `${chosen.title}: ${chosen.seconds.toFixed(1)} s long${chosen.theme ? ` · ${chosen.theme}` : ""}`),
       (chosen.flags || []).length ? h("div", { class: "field-note" }, `Shows ${chosen.flags.join(", ")}`) : null), text) : null);
+}
+
+// Playback speed of one piece: presets 0.5x-4x or any value between, with the trimmed length and
+// the length it plays for. Text timings, spoken lines and the clip's own sound follow the played time.
+function ugSpeedControl(v, p) {
+  const sp = ugSpeed(p);
+  const custom = !UG_SPEEDS.includes(sp);
+  const set = async (x) => { x = Math.round(Math.max(0.5, Math.min(4, x)) * 100) / 100;
+    if (x === 1) delete p.speed; else p.speed = x; UG.stageT = 0;
+    try { await ugCommit(true); } catch (e) { toast(e.message, "bad"); } renderUgc(v.id); };
+  const filling = !p.seconds && ugIsWall() && p.loop && p.loop !== "off";
+  const src = ugPieceSource(p), out = ugPieceSeconds(p);
+  const info = filling ? `Fills the video; the clip plays ${sp}x as fast`
+    : `Original ${src.toFixed(1)} s · ${sp}x · plays ${out.toFixed(1)} s`;
+  return h("div", { class: "ug-speed" },
+    h("label", { class: "look-label" }, "Speed", h("select", { "aria-label": "Playback speed",
+      onchange: (e) => { if (e.target.value === "custom") { UG.speedCustom = true; renderUgc(v.id); } else { UG.speedCustom = false; set(Number(e.target.value)); } } },
+      UG_SPEEDS.map((x) => h("option", { value: x, selected: !custom && !UG.speedCustom && x === sp }, x === 1 ? "1x (as filmed)" : `${x}x`)),
+      h("option", { value: "custom", selected: custom || !!UG.speedCustom }, "Custom…"))),
+    custom || UG.speedCustom ? h("label", { class: "look-label" }, "Custom (0.5-4)", h("input", { type: "number", min: 0.5, max: 4, step: 0.05, value: sp,
+      "aria-label": "Custom playback speed", onchange: (e) => { if (e.target.value !== "") set(Number(e.target.value)); } })) : null,
+    h("span", { class: "muted ug-speed-info" }, info));
 }
 
 // ---- posting through Post Bridge

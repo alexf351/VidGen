@@ -1597,3 +1597,7 @@ input[type=text], input[type=number], input[type=search], select, textarea { bor
 .ug-wall-info { display: flex; flex-wrap: wrap; gap: 0 .25em; margin: .4em 0 .2em; font-size: 13px; }
 .ug-wall-warn:empty { display: none; }
 .ug-wall .ug-ov-grid { margin-top: .6em; }
+.ug-speed { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.ug-speed .look-label input[type="number"] { width: 84px; }
+.ug-speed-info { padding-bottom: 6px; font-variant-numeric: tabular-nums; }
+.ug-tl-speed { color: var(--accent, #8b4cf2); font-weight: 600; }

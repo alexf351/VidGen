@@ -56,3 +56,40 @@ format=("ugc_wall_of_text" if state.get("format") == "wall_of_text"
 and, for a wall video, take `hook_text` from `state["wall"]["text"]` (first 160 characters is
 fine for the hook field) and `caption_style` = `"wall_of_text"`. Hook + Demo states have no
 `format` key, so they keep today's labels.
+
+---
+
+# Per-clip playback speed (second change on this branch)
+
+## Spec
+
+One new optional key on a timeline piece, no new top-level keys:
+
+```json
+{"type": "demo", "file": "lib/chest-legendary-dark.mp4", "start": 0, "seconds": 6, "speed": 2}
+```
+
+- `speed`: 0.5 to 4 (any value, the editor offers 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4). Left out
+  at 1x, so every existing video, template and spec is byte-for-byte what it was (same render key,
+  same ffmpeg command; checked on all 9 saved videos).
+- Applied after the trim: `seconds` is the stretch of the clip used (`start` to `start + seconds`),
+  and the piece lasts `seconds / speed` in the video. The total length follows.
+- Overlay `start`/`end` and `say.at` are in played time. The clip's own sound (`actor_audio`) is
+  sped with atempo (pitch kept). The music bed is never sped up.
+- Out of range is refused by `ugc.clean`: "piece 1's speed must be a number from 0.5 to 4".
+
+## Growth OS render worker
+
+Nothing to change. `speed` sits inside `timeline`, which `check_ugc` already passes to `ugc.make`.
+
+## Creative metadata (suggested, `growth_os/creative_meta.py` `ugc_record`)
+
+`clips` is built once per file, so two pieces of the same clip at 1x and 2x become one entry and
+the speed is lost. Suggested: give each clip entry the speeds it plays at, e.g.
+
+```python
+"speeds": sorted({float(q.get("speed") or 1) for q in timeline if q.get("file") == file}),
+```
+
+and, if a single number is wanted, `"playback_speed"` = the speed when there is only one. Duration
+needs no change: `duration_seconds` already comes from the made video (`state["seconds"]`).
