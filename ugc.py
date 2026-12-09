@@ -79,6 +79,17 @@ LAYOUTS = ("full", "header", "framed")
 HEADER = 0.18                 # the header band's height, share of the frame
 FRAME_SCALE, FRAME_Y = 0.72, 0.25   # the framed clip's width (share of the frame) and its top (share of the height)
 TEMPLATE_DIR = ROOT / "assets" / "ugc-templates"   # templates shipped with VidGen (yours go in _ugc/_templates/)
+# A video's format. "hook_demo" (every video made before formats, and the default): a reaction
+# hook with short text, then the app. "wall_of_text": a long story in one text block over a
+# reaction or lifestyle clip for the whole video, no app footage by default ("wall": the text, a
+# ugc_text overlay with the wall_of_text preset; "duration": the video's length).
+FORMATS = ("hook_demo", "wall_of_text")
+WALL_SECONDS = 9.0            # a Wall of Text video's default length
+WALL_SECONDS_RANGE = (3.0, 60.0)
+# A background clip shorter than its piece can repeat: "loop" plays it again from the start,
+# "pingpong" plays it forwards then backwards (no jump at the seam, good for a person on camera).
+LOOPS = ("off", "loop", "pingpong")
+WALL_RENDER_VERSION = 1
 
 
 # ------------------------------------------------------------------ store ----
@@ -123,7 +134,9 @@ def load(video_id: str) -> dict:
     return read_json(video_dir(video_id) / "meta.json")
 
 
-def new(name: str = "", persona: str = "") -> dict:
+def new(name: str = "", persona: str = "", fmt: str = "hook_demo") -> dict:
+    if fmt not in FORMATS:
+        raise StepError(f"the format must be one of {', '.join(FORMATS)}")
     stamp = time.strftime("%Y%m%d-%H%M%S")
     vid = f"{stamp}-{_slug(name or 'ugc video')}"
     d = video_dir(vid, must_exist=False)
@@ -132,6 +145,10 @@ def new(name: str = "", persona: str = "") -> dict:
             "persona": persona or settings()["persona"],
             # a hook reaction then a demo clip to start from; add, move and remove pieces freely
             "timeline": [blank("reaction"), blank("demo")]}
+    if fmt == "wall_of_text":
+        # one background clip for the whole video, repeating forwards and backwards, and the text
+        data.update({"format": fmt, "duration": WALL_SECONDS, "wall": {"text": "", "preset": ugc_text.WALL_PRESET},
+                     "timeline": [{**blank("reaction"), "loop": "pingpong"}]})
     write_json(d / "meta.json", data)
     return data
 
@@ -219,6 +236,12 @@ def clean(data: dict) -> tuple[dict, list[str]]:
             piece["frame_scale"] = _num(p.get("frame_scale"), 0.5, 0.95, f"{where}'s clip size", problems, FRAME_SCALE)
             piece["frame_y"] = _num(p.get("frame_y"), 0.12, 0.5, f"{where}'s clip top", problems, FRAME_Y)
         piece["actor_audio"] = bool(p.get("actor_audio"))
+        loop = p.get("loop") or "off"
+        if loop not in LOOPS:
+            problems.append(f"{where}'s loop must be one of {', '.join(LOOPS)}")
+            loop = "off"
+        if loop != "off":                              # kept only when set: older videos stay as they were
+            piece["loop"] = loop
         say = _clean_say(p.get("say"), where, problems)
         if say:
             piece["say"] = say
@@ -227,7 +250,24 @@ def clean(data: dict) -> tuple[dict, list[str]]:
            "persona": str(data.get("persona") or ""), "timeline": pieces,
            "music": _clean_music(data.get("music"), problems),
            "mix": _clean_mix(data.get("mix"), problems)}
+    fmt = data.get("format") or "hook_demo"
+    if fmt not in FORMATS:
+        problems.append(f"the format must be one of {', '.join(FORMATS)}")
+        fmt = "hook_demo"
+    if fmt == "wall_of_text":                          # a Hook + Demo video keeps exactly the keys it had
+        out["format"] = fmt
+        out["duration"] = _num(data.get("duration"), *WALL_SECONDS_RANGE, "the video's length", problems, WALL_SECONDS)
+        wall = data.get("wall") if isinstance(data.get("wall"), dict) else {}
+        wall = {**wall, "preset": wall.get("preset") or ugc_text.WALL_PRESET}
+        got = ugc_text.clean_overlay(wall, "the wall of text", problems) if str(wall.get("text") or "").strip() else None
+        out["wall"] = got or {"text": "", "preset": wall["preset"]}
+        out["wall"].pop("start", None)
+        out["wall"].pop("end", None)
     return out, problems
+
+
+def is_wall(data: dict) -> bool:
+    return data.get("format") == "wall_of_text"
 
 
 def _legacy_overlays(p: dict, kind: str) -> list[dict]:
@@ -467,7 +507,8 @@ def music_rights(data: dict, platforms=(), caption: str | None = None, tiktok_dr
 
 def update(video_id: str, changes: dict) -> dict:
     data = load(video_id)
-    merged = {**data, "timeline": timeline_of(data), **{k: v for k, v in changes.items() if k in ("name", "persona", "timeline", "music", "mix")}}
+    merged = {**data, "timeline": timeline_of(data), **{k: v for k, v in changes.items()
+                                                          if k in ("name", "persona", "timeline", "music", "mix", "format", "wall", "duration")}}
     if "persona" in changes and changes["persona"] != data.get("persona"):
         # The reactions belong to the old face: pick them again.
         import volumereel
@@ -483,6 +524,9 @@ def update(video_id: str, changes: dict) -> dict:
         data.pop(old, None)
     if "music" in changes and (changes.get("music") or {}).get("track") != (data.get("music") or {}).get("track"):
         data.pop("music_pick", None)                   # chosen by hand now
+    if not is_wall(tidy):
+        for k in ("format", "wall", "duration"):       # switched back to Hook + Demo
+            data.pop(k, None)
     data.update(tidy)
     write_json(video_dir(video_id) / "meta.json", data)
     return data
@@ -495,6 +539,8 @@ def delete(video_id: str) -> None:
 def missing(data: dict) -> list[str]:
     """What still has to be picked before the video can be made."""
     out = []
+    if is_wall(data) and not (data.get("wall") or {}).get("text"):
+        out.append("write the text")
     if not data["timeline"]:
         out.append("add a piece")
     for k, p in enumerate(data["timeline"]):
@@ -507,6 +553,8 @@ def missing(data: dict) -> list[str]:
 
 def _key(data: dict) -> str:
     keep = {"timeline": data.get("timeline"), "music": data.get("music"), "mix": data.get("mix"), "v": RENDER_VERSION, "mtimes": []}
+    if is_wall(data):
+        keep.update({"format": data["format"], "wall": data.get("wall"), "duration": data.get("duration"), "wv": WALL_RENDER_VERSION})
     for p in data.get("timeline") or []:
         if p.get("type") == "demo" and p.get("file"):
             try:
@@ -531,7 +579,11 @@ def state(video_id: str, data: dict | None = None) -> dict:
         made = {}
     has = (d / "final.mp4").is_file()
     fresh = has and made.get("key") == _key(tidy)
+    wall = wall_info(tidy)
+    if wall:
+        problems = problems + [f"the text {p}" for p in wall["problems"]]
     return {"id": video_id, "name": tidy["name"], "created": data.get("created", ""), "persona": tidy["persona"],
+            "format": tidy.get("format", "hook_demo"), "wall": tidy.get("wall"), "duration": tidy.get("duration"), "wall_info": wall,
             "timeline": tidy["timeline"], "music": tidy["music"], "mix": tidy["mix"], "music_info": track_info(tidy["music"]["track"]),
             "warnings": warnings(tidy), "problems": problems, "missing": missing(tidy), "made": fresh, "stale": has and not fresh,
             "music_rights": music_rights(tidy), "music_pick": data.get("music_pick"), "seconds": made.get("seconds"), "error": data.get("error"), "posts": data.get("posts") or [],
@@ -732,23 +784,79 @@ def top_color(path: Path) -> str:
     return _TOP_COLORS[key]
 
 
+def loop_source(path: Path, mode: str) -> Path:
+    """The file a repeating piece plays from: the clip itself ("loop"), or the clip forwards then
+    backwards ("pingpong"), made once with ffmpeg and kept in _ugc/_loops/. The turn frames are
+    not doubled, so it repeats without a stutter. Silent: a clip's own sound does not reverse well."""
+    if mode != "pingpong":
+        return path
+    from media import run_ffmpeg
+    folder = root() / "_loops"
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = int(path.stat().st_mtime)
+    out = folder / f"{hashlib.sha1(f'{path}|{stamp}'.encode()).hexdigest()[:12]}-pingpong.mp4"
+    if not out.is_file():
+        part = out.with_name(out.stem + ".part.mp4")
+        # the backwards half drops its first frame (the forward half's last) and its last (the
+        # forward half's first, which the next repeat begins with)
+        run_ffmpeg(["-i", str(path), "-filter_complex",
+                    "[0:v]split[a][b];[b]reverse,trim=start_frame=1,setpts=PTS-STARTPTS[r0];"
+                    "[r0]reverse,trim=start_frame=1,reverse,setpts=PTS-STARTPTS[r];[a][r]concat=n=2:v=1:a=0,format=yuv420p[v]",
+                    "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-movflags", "+faststart",
+                    str(part)], "repeating background")
+        part.replace(out)
+    return out
+
+
 def plan(data: dict) -> tuple[list[dict], float]:
     """The pieces in order, each {kind, path, start, seconds, at, overlays, say, actor_audio}, and
-    the total length. A reaction plays whole unless it is trimmed; a piece never runs past its clip."""
+    the total length. A reaction plays whole unless it is trimmed; a piece never runs past its clip,
+    unless it repeats ("loop"). A Wall of Text video lasts its "duration": pieces without a length
+    share what is left, and the last one is trimmed, or stretched when it repeats, to end there."""
     import volumereel
     from media import probe_duration
     parts = []
     for p in data["timeline"]:
-        path = volumereel.clip(p["clip"]) if p["type"] == "reaction" else demo_path(p["file"])
-        length = probe_duration(path)
+        clip_path = volumereel.clip(p["clip"]) if p["type"] == "reaction" else demo_path(p["file"])
+        length = probe_duration(clip_path)
+        loop = p.get("loop") or "off"
+        path = loop_source(clip_path, loop) if loop != "off" else clip_path
+        cycle = probe_duration(path) if loop != "off" else length
         start = min(float(p["start"]), max(0.0, length - 0.3))
-        want = float(p["seconds"]) if p["seconds"] else length - start
-        parts.append({"kind": p["type"], "path": path, "start": round(start, 3),
-                      "seconds": round(max(0.3, min(want, length - start)), 3), "file": p.get("file", ""),
+        if loop != "off":
+            want = float(p["seconds"]) if p["seconds"] else None       # filled below
+            seconds = want
+        else:
+            want = float(p["seconds"]) if p["seconds"] else length - start
+            seconds = max(0.3, min(want, length - start))
+        parts.append({"kind": p["type"], "path": path, "clip_path": clip_path, "start": round(start, 3),
+                      "seconds": None if seconds is None else round(seconds, 3), "file": p.get("file", ""),
+                      "loop": loop, "cycle": round(cycle, 3),
                       "overlays": p["overlays"], "say": p.get("say"), "actor_audio": p.get("actor_audio", False),
                       "layout": p.get("layout", "full"), "frame_scale": p.get("frame_scale", FRAME_SCALE),
                       "header": p.get("header", HEADER),
                       "frame_y": p.get("frame_y", FRAME_Y)})
+    if is_wall(data):
+        target = float(data.get("duration") or WALL_SECONDS)
+        open_ = [q for q in parts if q["seconds"] is None]
+        known = sum(q["seconds"] for q in parts if q["seconds"] is not None)
+        for q in open_:
+            q["seconds"] = round(max(0.3, (target - known) / len(open_)), 3)
+        # end exactly at the target: trim from the end, or let a repeating last piece run longer
+        t, keep = 0.0, []
+        for q in parts:
+            if t >= target - 0.05:
+                break
+            q["seconds"] = round(min(q["seconds"], target - t), 3)
+            keep.append(q)
+            t += q["seconds"]
+        parts = keep
+        if parts and t < target - 0.01 and parts[-1]["loop"] != "off":
+            parts[-1]["seconds"] = round(parts[-1]["seconds"] + target - t, 3)
+    else:
+        for q in parts:
+            if q["seconds"] is None:                     # a repeating piece with no length: one pass
+                q["seconds"] = round(max(0.3, q["cycle"] - q["start"]), 3)
     t = 0.0
     for p in parts:
         p["at"] = round(t, 3)
@@ -758,8 +866,9 @@ def plan(data: dict) -> tuple[list[dict], float]:
     return parts, round(t, 3)
 
 
-def texts(parts: list[dict]) -> list[dict]:
-    """Every overlay on the video: {start, end (seconds into the video), overlay}."""
+def texts(parts: list[dict], data: dict | None = None) -> list[dict]:
+    """Every overlay on the video: {start, end (seconds into the video), overlay}. A Wall of Text
+    is on screen from the first frame to the last, over every piece."""
     out = []
     for p in parts:
         for ov in p["overlays"]:
@@ -767,7 +876,22 @@ def texts(parts: list[dict]) -> list[dict]:
             end = min(float(ov["end"]) if ov.get("end") is not None else p["seconds"], p["seconds"])
             if end - start > 0.02:
                 out.append({"start": p["at"] + start, "end": p["at"] + end, "overlay": ov})
+    if data is not None and is_wall(data) and (data.get("wall") or {}).get("text") and parts:
+        total = parts[-1]["at"] + parts[-1]["seconds"]
+        out.append({"start": 0.0, "end": total, "overlay": data["wall"]})
     return out
+
+
+def wall_info(data: dict) -> dict | None:
+    """The Wall of Text's report (ugc_text.wall_report): the size it is drawn at, its lines,
+    characters, words, reading time, and what is wrong with it. None for a Hook + Demo video."""
+    if not is_wall(data):
+        return None
+    ov = data.get("wall") or {}
+    if not ov.get("text"):
+        return {"size": None, "auto_size": True, "lines": 0, "chars": 0, "words": 0, "reading_seconds": 0.0,
+                "seconds": data.get("duration"), "fits": True, "problems": [], "warnings": [], "box": None}
+    return ugc_text.wall_report(ov, data.get("duration"))
 
 
 def _draw_texts(items: list[dict], build: Path, prefix: str) -> list[tuple]:
@@ -792,15 +916,20 @@ def produce(video_id: str, log=print) -> dict:
     raw = load(video_id)
     data, problems = clean(raw)
     todo = missing(data)
+    wall = wall_info(data)
+    if wall:
+        problems = problems + [f"the text {p}" for p in wall["problems"]]
     if problems or todo:
         raise StepError("this video is not ready: " + "; ".join(problems + todo))
     log("[ugc] getting the reaction clips...")
     parts, total = plan(data)
     build = d / "build"
     build.mkdir(exist_ok=True)
-    places = _draw_texts(texts(parts), build, "text")
+    places = _draw_texts(texts(parts, data), build, "text")
     args, chains = [], []
     for k, p in enumerate(parts):
+        if p.get("loop", "off") != "off":
+            args += ["-stream_loop", "-1"]
         if p["start"] > 0:
             args += ["-ss", f"{p['start']:.3f}"]
         args += ["-t", f"{p['seconds']:.3f}", "-i", str(p["path"])]
@@ -863,9 +992,12 @@ def frame(video_id: str, at: float, piece: int | None = None) -> Path:
     p = next((x for x in parts if x["at"] <= at < x["at"] + x["seconds"]), parts[-1])
     build = d / "build"
     build.mkdir(exist_ok=True)
-    live = [it for it in texts(parts) if it["start"] <= at < it["end"]]
+    live = [it for it in texts(parts, data) if it["start"] <= at < it["end"]]
     places = _draw_texts(live, build, "still")
-    args = ["-ss", f"{p['start'] + (at - p['at']):.3f}", "-i", str(p["path"])]
+    into = p["start"] + (at - p["at"])
+    if p.get("loop", "off") != "off" and p.get("cycle"):
+        into = into % max(0.05, p["cycle"] - 0.04)
+    args = ["-ss", f"{into:.3f}", "-i", str(p["path"])]
     for k in range(len(places)):
         args += ["-i", f"still_{k}.png"]
     graph = f"[0:v]{_fit(p['path'], p)},setsar=1,format=yuva420p[c0]"
@@ -888,6 +1020,9 @@ def warnings(data: dict) -> list[str]:
             box = ugc_text.render(ov)["box"]
             found = ugc_text.where_problems(box, p["type"], zone)
             out += [f"piece {k + 1}, text {j + 1} {w}" for w in found]
+    wall = wall_info(data)
+    if wall:
+        out += [f"the text {w}" for w in wall["warnings"]]
     info = track_info(data["music"]["track"])
     if data["music"]["track"]:
         if info is None:
@@ -1050,6 +1185,8 @@ def save_template(video_id: str, name: str, description: str = "") -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     body = {"name": " ".join(name.split())[:80], "description": " ".join(description.split())[:300],
             "persona": data["persona"], "timeline": data["timeline"], "music": data["music"], "mix": data["mix"]}
+    if is_wall(data):
+        body.update({k: data[k] for k in ("format", "wall", "duration")})
     write_json(folder / f"{tid}.json", body)
     return {"id": tid, **body}
 
@@ -1062,7 +1199,7 @@ def apply_template(video_id: str, template_id: str, part: str = "all") -> dict:
     t = template(template_id)
     data = load(video_id)
     if part == "all":
-        changes = {k: t[k] for k in ("timeline", "music", "mix") if k in t}
+        changes = {k: t[k] for k in ("timeline", "music", "mix", "format", "wall", "duration") if k in t}
         if t.get("persona"):
             changes["persona"] = t["persona"]
     elif part == "sound":
@@ -1072,6 +1209,8 @@ def apply_template(video_id: str, template_id: str, part: str = "all") -> dict:
         theirs = t.get("timeline") or []
         changes = {"timeline": [{**p, "overlays": theirs[i].get("overlays", [])} if i < len(theirs) else p
                                 for i, p in enumerate(mine)]}
+        if t.get("wall"):
+            changes["wall"] = t["wall"]
     if isinstance(changes.get("timeline"), list):
         changes["timeline"] = _auto_place(changes["timeline"])
     if "persona" in changes and changes["persona"] == data.get("persona"):
@@ -1194,6 +1333,10 @@ def make(spec: dict, render: bool = True, log=print) -> dict:
          "timeline": [...], "music": {...} or {"pick": {"category", "mood", "talking", "search"}},
          "mix": {...}}
 
+    A Wall of Text video adds "format": "wall_of_text", "wall": {"text": ..., any ugc_text
+    setting: "size" (none = fitted), "line_height", "outline", "max_width", "x", "y"} and
+    "duration" (seconds, default 9); a piece that should fill the length has "loop": "pingpong".
+
     An overlay's "y": "auto" is placed where it covers the least of its clip (clear_spot).
 
     "music": {"pick": {...}} chooses the best library track (pick_tracks: category, mood,
@@ -1204,13 +1347,16 @@ def make(spec: dict, render: bool = True, log=print) -> dict:
     query = music_spec.get("pick") if isinstance(music_spec, dict) and isinstance(music_spec.get("pick"), dict) else None
     if query is not None:
         spec.pop("music")
-    vid = new(spec.get("name") or "UGC video", spec.get("persona") or "")["id"]
+    vid = new(spec.get("name") or "UGC video", spec.get("persona") or "", spec.get("format") or "hook_demo")["id"]
     _growth_os("note_ugc_spec", vid, spec)
     if spec.get("template"):
         apply_template(vid, spec["template"], "all")
+        if isinstance(spec.get("wall"), dict):
+            # the spec's text and settings on top of the template's (its preset and placement stay)
+            spec["wall"] = {**(load(vid).get("wall") or {}), **spec["wall"]}
     if isinstance(spec.get("timeline"), list):
         spec["timeline"] = _auto_place(spec["timeline"])
-    changes = {k: spec[k] for k in ("persona", "timeline", "music", "mix") if k in spec}
+    changes = {k: spec[k] for k in ("persona", "timeline", "music", "mix", "format", "wall", "duration") if k in spec}
     if "persona" in changes:
         update(vid, {"persona": changes.pop("persona")})
     if changes:

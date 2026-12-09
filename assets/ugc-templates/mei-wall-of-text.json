@@ -1,0 +1,28 @@
+{
+ "name": "Mei: Wall of Text story",
+ "description": "Mei Learns AI (persona mina). A long first-person story in big outlined text over Mei at her desk, 9 seconds, the clip repeating back and forth. Swap the text with --text-file; the size fits itself. No music by default: add one with a music pick.",
+ "persona": "mina",
+ "format": "wall_of_text",
+ "duration": 9,
+ "timeline": [
+  {
+   "type": "reaction",
+   "clip": "mina-tired-633",
+   "start": 0,
+   "seconds": null,
+   "loop": "pingpong",
+   "overlays": []
+  }
+ ],
+ "wall": {
+  "text": "My group project partner told the professor I \"didn't really contribute.\" In front of the WHOLE class. I didn't argue. I just changed how I worked.\n\nBefore every check-in, I asked Claude one thing: \"Read this as my professor. What would you have to guess?\" Then I fixed every gap BEFORE I sent it. I ended every meeting with who owns what, by when. I sent bad news FIRST, with my fix attached. I stopped saying \"almost done.\" I started saying exactly where things stood.\n\nNow the same partner asks me to look over HER part before it goes in. I didn't say a word about it. I just kept doing it. Every. Single. Day.",
+  "preset": "wall_of_text"
+ },
+ "music": {
+  "track": ""
+ },
+ "mix": {
+  "voice": 1.0,
+  "actor": 0.8
+ }
+}

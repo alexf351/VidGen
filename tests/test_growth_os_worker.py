@@ -201,6 +201,26 @@ def test_a_real_video_through_the_worker(worker, working, outdir):
     assert done["production"]["cost"]["items"] == []
 
 
+@pytest.mark.skipif(not HAVE_FFMPEG, reason="needs ffmpeg")
+def test_a_real_wall_of_text_video_through_the_worker(worker, working, outdir):
+    """The real ugc.make for a Wall of Text (ffmpeg only: the text over one repeating clip)."""
+    text = "Nobody told me studying could feel like this.\n\nThree in a row, then four. I kept going."
+    working.answers = [(200, ugc_job("job-wall-1", spec={
+        "name": "Worker wall", "format": "wall_of_text", "duration": 5, "wall": {"text": text},
+        "timeline": [piece(seconds=None, loop="pingpong", overlays=[])], "music": {"track": ""}}))]
+    assert worker.main(["--once"]) == 0
+    done = statuses(working)[-1]["body"]
+    assert done["status"] == "succeeded", done
+    video = outdir / Path(done["local_path"]).relative_to("runs")
+    assert video.is_file() and video.stat().st_size > 1000
+    v = done["production"]["variables"]
+    assert v["format"] == "ugc_wall_of_text" and v["hook_text"] == text and v["caption_style"] == "wall_of_text"
+    assert 4.5 <= v["duration_seconds"] <= 5.5
+    wall = done["production"]["tool_data"]["wall"]
+    assert wall["text"] == text and wall["loop"] == "pingpong" and wall["size"] > 0
+    assert done["production"]["cost"]["items"] == []
+
+
 # ------------------------------------------------------------- what is refused ----
 
 @pytest.mark.parametrize("change", [
@@ -282,6 +302,32 @@ def test_a_template_s_own_settings_are_checked_too(worker):
                                                                        "music": {"track": ""}}})
     assert check["ok"], check["reasons"]
     assert worker.check_job({"job_id": "j2", "kind": "ugc", "spec": {"template": "no-such-template"}})["code"] == "invalid_spec"
+
+
+def test_a_wall_of_text_job_is_checked_like_ugc_make_reads_it(worker):
+    text = "I stopped saying almost done.\n\nI started saying exactly where things stood. " * 6
+    check = worker.check_job({"job_id": "w1", "kind": "ugc", "spec": {"template": "mei-wall-of-text"}})
+    assert check["ok"], check["reasons"]                                  # the template's own text
+    assert any(line.startswith("wall of text: ") for line in check["plan"])
+    own = worker.check_job({"job_id": "w2", "kind": "ugc", "spec": {
+        "template": "mei-wall-of-text", "wall": {"text": text}, "duration": 12}})
+    assert own["ok"], own["reasons"]
+    assert any(f"{len(text.strip())} characters" in line and "shown for 12 s" in line for line in own["plan"])
+    bare = worker.check_job({"job_id": "w3", "kind": "ugc", "spec": {
+        "format": "wall_of_text", "persona": "mina", "wall": {"text": text},
+        "timeline": [{"type": "reaction", "clip": "mina-tired-633", "loop": "pingpong"}]}})
+    assert bare["ok"], bare["reasons"]
+    for spec, reason in [
+        ({"template": "mei-wall-of-text", "wall": {"text": ""}}, "write the text"),
+        ({"template": "mei-wall-of-text", "wall": "a story"}, "wall must be a block"),
+        ({"template": "mei-wall-of-text", "wall": {"text": "x" * 2201}}, None),       # over the 2,200 limit
+        ({"template": "mei-wall-of-text", "duration": 900}, None),
+        ({"timeline": [piece()], "format": "wall_of_fame"}, "the format must be one of"),
+    ]:
+        check = worker.check_job({"job_id": "w", "kind": "ugc", "spec": spec})
+        assert not check["ok"] and check["code"] == "invalid_spec", spec
+        if reason:
+            assert any(reason in r for r in check["reasons"]), check["reasons"]
 
 
 @pytest.mark.parametrize("job, code", [

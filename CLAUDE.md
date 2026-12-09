@@ -73,6 +73,14 @@ Iro has no persona (voice `UgBBYS2sOqTuMpoF3BR0`). App clips come from the Iro 4
 - Clips flagged in the catalog (fixture AI output, simulated score, sample names, seeded
   progress) are fine for organic posts; say so before one goes in an ad or a claim.
 - A spoken line costs ElevenLabs characters once (cached). Nothing here posts anything.
+- Wall of Text format (`"format": "wall_of_text"`, template `mei-wall-of-text`): one long text
+  block (up to 2,200 characters, paragraphs kept) over one reaction or lifestyle clip, no app
+  footage and no voice by default. `python tools/ugc_make.py --template mei-wall-of-text
+  --text-file story.txt [--duration 10]`. The size fits itself to the text and the safe band
+  (the `wall_of_text` preset); a manual `"wall": {"size": N}` turns fitting off. The video is
+  9 s by default and the clip repeats (`"loop": "pingpong"`). It refuses to render text that
+  runs off the frame and warns below 38 px or inside an app's buttons. Hook + Demo is
+  unchanged; the 160-character limit still applies to its overlays.
 
 ## Growth OS (optional; nothing changes unless it is switched on)
 Details: `docs/growth-os-integration.md`. Short version:

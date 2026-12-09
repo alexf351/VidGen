@@ -73,7 +73,7 @@ CLAIM = "/api/v1/render-jobs/claim"
 
 # What a spec may hold: exactly what the make functions read. Anything else is refused, so a
 # job cannot smuggle in a setting nobody checked.
-UGC_KEYS = ("name", "persona", "template", "timeline", "music", "mix", "growth_os")
+UGC_KEYS = ("name", "persona", "template", "timeline", "music", "mix", "format", "wall", "duration", "growth_os")
 STORY_KEYS = ("premise", "format", "cast", "engine", "captions", "screens", "ready_script", "length", "music",
               "growth_os")
 # A field with one of these names, anywhere in a job, asks for something to be posted.
@@ -190,11 +190,24 @@ def check_ugc(spec: dict) -> dict:
     if music is not None and not isinstance(music, dict):
         reasons.append("music must be a block")
     mix = spec["mix"] if "mix" in spec else template.get("mix")
+    # A Wall of Text video (ugc.make: "format": "wall_of_text", "wall", "duration"). The spec's
+    # wall settings go on top of the template's, as ugc.make lays them.
+    fmt = spec["format"] if "format" in spec else template.get("format")
+    wall = spec["wall"] if "wall" in spec else template.get("wall")
+    if "wall" in spec and not isinstance(spec["wall"], dict):
+        reasons.append("wall must be a block (text, and any text setting)")
+        wall = None
+    elif isinstance(spec.get("wall"), dict) and isinstance(template.get("wall"), dict):
+        wall = {**template["wall"], **spec["wall"]}
     tidy, problems = ugc.clean({"name": spec.get("name") or template.get("name") or "", "persona": persona,
                                 "timeline": timeline,
                                 "music": {k: v for k, v in music.items() if k != "pick"} if isinstance(music, dict) else None,
-                                "mix": mix})
+                                "mix": mix, "format": fmt, "wall": wall,
+                                "duration": spec["duration"] if "duration" in spec else template.get("duration")})
     reasons += problems + ugc.missing(tidy)
+    report = ugc.wall_info(tidy)
+    if report:
+        reasons += [f"the text {p}" for p in report["problems"]]      # what ugc.produce refuses to render
     pieces = tidy["timeline"]
     reactions = [p["clip"] for p in pieces if p["type"] == "reaction" and p.get("clip")]
     says = [p["say"] for p in pieces if p.get("say")]
@@ -206,6 +219,10 @@ def check_ugc(spec: dict) -> dict:
     to_fetch = [c for c in dict.fromkeys(reactions) if not (volumereel.root() / "clips" / f"{c}.mp4").is_file()]
     if to_fetch:
         plan.append(f"reaction clips VolumeReel would be asked for (once each): {', '.join(to_fetch)}")
+    if report and report.get("chars"):
+        plan.append(f"wall of text: {report['chars']} characters on {report['lines']} lines at {report['size']} px, "
+                    f"about {report['reading_seconds']:g} s to read, shown for {report['seconds']:g} s")
+        plan += [f"text warning: {w}" for w in report.get("warnings") or []]
     plan.append("music: " + ("picked from the library when made" if picking
                               else tidy["music"]["track"] or "none"))
     plan.append(f"spoken lines: {len(says)}" + (f", {sum(len(s['text']) for s in new_lines)} ElevenLabs characters "

@@ -174,6 +174,79 @@ def test_ugc_record_from_saved_files_only(outdir, tiny_mp4):
     assert "simulated_score" in record["flags"]
 
 
+# ------------------------------------------------ the record: a Wall of Text video ----
+
+WALL_TEXT = ("My group project partner told the professor I \"didn't really contribute.\" In front of the WHOLE "
+             "class. I didn't argue. I just changed how I worked.\n\nBefore every check-in, I asked Claude one "
+             "thing: \"Read this as my professor. What would you have to guess?\" Then I fixed every gap BEFORE "
+             "I sent it.\n\nNow the same partner asks me to look over HER part before it goes in.")
+
+
+def wall_video(outdir: Path, mp4: bytes, video_id: str = "20261209-203000-mei-wall") -> str:
+    """A made Wall of Text video on disk the way ugc.py leaves it (template mei-wall-of-text)."""
+    import ugc
+    folder = outdir / "_ugc" / video_id
+    meta = {"id": video_id, "name": "Mei: Wall of Text story", "created": video_id[:15], "persona": "mina",
+            "format": "wall_of_text", "duration": 9,
+            "timeline": [{"type": "reaction", "clip": "mina-tired-633", "start": 0, "seconds": None,
+                          "loop": "pingpong", "overlays": []}],
+            "wall": {"text": WALL_TEXT, "preset": "wall_of_text"}, "music": {"track": ""}}
+    write_json(folder / "meta.json", meta)
+    write_json(folder / "made.json", {"key": ugc._key(ugc.clean(meta)[0]), "seconds": 9.0, "at": "2026-12-09 20:30:40"})
+    (folder / "final.mp4").write_bytes(mp4)
+    return video_id
+
+
+def test_wall_of_text_record_has_its_own_format(outdir, tiny_mp4):
+    """Saved files only, through ugc.state(): the same path a render takes."""
+    vid = wall_video(outdir, tiny_mp4)
+    cm.write_note(outdir / "_ugc" / vid, {"template_id": "mei-wall-of-text"})
+    record, output = cm.ugc_record(vid, rerender=False)
+
+    assert list(record) == CONTRACT_KEYS and list(record["variables"]) == VARIABLE_KEYS
+    v = record["variables"]
+    assert v["format"] == "ugc_wall_of_text"                 # not ugc_reaction, though its one clip is a reaction
+    assert v["template_id"] == "mei-wall-of-text" and v["persona"] == "mei"
+    assert v["hook_text"] == WALL_TEXT[:160] and len(v["hook_text"]) == 160
+    assert v["caption_style"] == "wall_of_text"
+    assert v["voice"] is None and v["app_clips"] == [] and v["audio"] == {"track_id": ""}
+    assert v["duration_seconds"] == 9.0
+    td = record["tool_data"]
+    assert td["pipeline"] == "ugc" and td["ugc_format"] == "wall_of_text" and td["reactions"] == ["mina-tired-633"]
+    wall = td["wall"]
+    assert wall["text"] == WALL_TEXT and wall["characters"] == len(WALL_TEXT)      # the whole text, paragraphs kept
+    assert wall["preset"] == "wall_of_text" and wall["duration"] == 9 and wall["loop"] == "pingpong"
+    assert isinstance(wall["size"], int) and wall["size"] > 0 and wall["lines"] > 3
+    assert wall["reading_seconds"] > 0 and isinstance(wall["warnings"], list)
+    assert record["cost"] == {"estimated_usd": None, "items": []}                  # no voice, nothing paid
+    assert output == outdir / "_ugc" / vid / "final.mp4"
+    no_leaks(record, outdir)
+
+
+def test_wall_of_text_with_no_text_guesses_no_hook(outdir, tiny_mp4):
+    vid = wall_video(outdir, tiny_mp4)
+    state = {"id": vid, "name": "Empty wall", "persona": "mina", "format": "wall_of_text", "duration": 9,
+             "timeline": [{"type": "reaction", "clip": "mina-tired-633", "overlays": []}],
+             "wall": {"text": "", "preset": "wall_of_text"}, "wall_info": None, "made": True, "seconds": 9.0}
+    record, _ = cm.ugc_record(vid, state, time.time())
+    assert record["variables"]["format"] == "ugc_wall_of_text" and record["variables"]["hook_text"] is None
+    assert record["tool_data"]["wall"]["text"] is None and record["tool_data"]["wall"]["characters"] is None
+
+
+def test_hook_and_demo_keeps_its_labels(outdir, tiny_mp4):
+    """A Hook + Demo video is labelled as before: `ugc_reaction` with a reaction first, else `ugc`."""
+    vid = ugc_video(outdir, tiny_mp4)
+    record, _ = cm.ugc_record(vid, rerender=False)
+    assert record["variables"]["format"] == "ugc" and record["tool_data"]["wall"] is None
+    assert record["tool_data"]["ugc_format"] == "hook_demo"
+    record, _ = cm.ugc_record(vid, full_state(vid), time.time())                  # a state with no "format" at all
+    assert record["variables"]["format"] == "ugc_reaction" and record["tool_data"]["wall"] is None
+    explicit = {**full_state(vid), "format": "hook_demo", "wall": {"text": "left over", "preset": "wall_of_text"}}
+    record, _ = cm.ugc_record(vid, explicit, time.time())
+    assert record["variables"]["format"] == "ugc_reaction"
+    assert record["variables"]["hook_text"] == "POV you finally understand the chapter"
+
+
 # ----------------------------------------------------- the record: a story video ----
 
 def test_story_record_from_fixture_run(outdir, tiny_mp4):

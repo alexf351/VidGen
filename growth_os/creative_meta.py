@@ -59,6 +59,7 @@ NOTE_KEYS = ("production_id", "finding_id", "concept_id", "reference_urls", "hoo
 
 # Creator personas and voices as CLAUDE.md records them ("A UGC video"): Mei is VolumeReel persona
 # `mina`, Ari is `terrence`, Official Iro has no persona. ugc.PERSONA_ACCOUNT holds the same three.
+WALL_HOOK_CHARS = 160                        # a Wall of Text's hook_text is its opening; the rest is in tool_data
 PERSONAS = {"mina": "mei", "terrence": "ari", "": "official"}
 VOICE_NAMES = {"NCXuWNJQQvNzPsNoESwl": "Mia", "TX3LPaxmHKxFdv7VOQHJ": "Liam"}
 
@@ -555,6 +556,20 @@ def ugc_record(video_id: str, state: dict | None = None, started: float | None =
     hook_text = opening[0]["text"] if opening else (first_say or {}).get("text") or None
     hook_preset = opening[0].get("preset") if opening else (presets[0] if presets else None)
 
+    # A Wall of Text video (ugc.py "format": "wall_of_text") is one long text over one looping
+    # clip. Its text is the whole message: the hook field takes its opening (the hook fields
+    # are short), the full text stays in tool_data.wall. A Hook + Demo state has no "format"
+    # key, so it keeps the labels it always had.
+    is_wall = state.get("format") == "wall_of_text"
+    wall = state.get("wall") if is_wall and isinstance(state.get("wall"), dict) else {}
+    wall_text = wall.get("text") if isinstance(wall.get("text"), str) and wall.get("text").strip() else None
+    wall_info = state.get("wall_info") if is_wall and isinstance(state.get("wall_info"), dict) else {}
+    if is_wall:
+        hook_text = wall_text.strip()[:WALL_HOOK_CHARS] if wall_text else None
+        hook_preset = wall.get("preset") or "wall_of_text"
+        if wall.get("preset") and wall["preset"] not in presets:
+            presets.append(wall["preset"])
+
     spoken = _spoken_lines(timeline, before, revision, started)
     voice = None
     if spoken:
@@ -582,7 +597,7 @@ def ugc_record(video_id: str, state: dict | None = None, started: float | None =
     variables = _variables(
         hook_text=hook_text,
         hook_type=block.get("hook_type"),
-        format="ugc_reaction" if first.get("type") == "reaction" else "ugc",
+        format="ugc_wall_of_text" if is_wall else "ugc_reaction" if first.get("type") == "reaction" else "ugc",
         template_id=_text(note.get("template_id"), 100),
         persona=PERSONAS.get(persona, persona),
         voice=voice,
@@ -603,6 +618,12 @@ def ugc_record(video_id: str, state: dict | None = None, started: float | None =
         "reactions": reactions,
         "clips": clips,
         "text_presets": presets,
+        "ugc_format": state.get("format") if isinstance(state.get("format"), str) else None,
+        "wall": {"text": wall_text, "characters": len(wall_text) if wall_text else None,
+                 "preset": wall.get("preset"), "size": wall_info.get("size"),
+                 "auto_size": wall_info.get("auto_size"), "lines": wall_info.get("lines"),
+                 "reading_seconds": wall_info.get("reading_seconds"), "duration": state.get("duration"),
+                 "loop": first.get("loop"), "warnings": list(wall_info.get("warnings") or [])} if is_wall else None,
         "pieces": [{"type": p.get("type"), "clip": p.get("clip") if p.get("type") == "reaction" else None,
                     "file": p.get("file") if p.get("type") == "demo" else None,
                     "start": p.get("start"), "seconds": p.get("seconds"), "layout": p.get("layout"),

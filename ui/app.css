@@ -1591,3 +1591,9 @@ input[type=text], input[type=number], input[type=search], select, textarea { bor
 .ug-out .ug-row > select, .ug-out .ug-row > input[type="search"], .ug-out .ug-row > input[type="text"] { flex: 1 1 100%; min-width: 0; }
 .ug-track { flex-wrap: wrap; row-gap: 4px; }
 .ug-track-name { flex: 1 1 140px; }
+
+/* Wall of Text: one long story over the whole video */
+.ug-wall-text { width: 100%; min-height: 12em; font: inherit; line-height: 1.45; resize: vertical; }
+.ug-wall-info { display: flex; flex-wrap: wrap; gap: 0 .25em; margin: .4em 0 .2em; font-size: 13px; }
+.ug-wall-warn:empty { display: none; }
+.ug-wall .ug-ov-grid { margin-top: .6em; }

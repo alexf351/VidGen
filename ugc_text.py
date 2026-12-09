@@ -45,6 +45,15 @@ HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 TEXT_MAX = 160
 SIZE_RANGE = (24, 140)
 OUTLINE_MAX = 16
+# Wall of Text: one long story over the whole video. Its own limit, so the 160 above (hooks) is
+# untouched. The size is fitted to the text unless one is set: the largest size at which every
+# line fits the width and the block fits the safe band, from FIT_RANGE.
+WALL_PRESET = "wall_of_text"
+WALL_TEXT_MAX = 2200
+FIT_RANGE = (24, 96)
+READABLE_MIN = 38            # px on the 1080-wide video; below this, long text is hard to read on a phone
+LINE_HEIGHT_RANGE = (0.9, 1.8)
+READING_WPM = 230            # words a minute, for the reading-time estimate
 
 # A preset: how the app draws its text. "box" is the shape behind the text:
 #   "strip"  a full-width band, as tall as the lines (Snapchat's caption);
@@ -94,11 +103,23 @@ PRESETS: dict[str, dict] = {
         "bg_color": "#000000", "bg_opacity": 0.0, "box": None,
         "line_height": 1.25, "pad_y": 0.0, "pad_x": 0.0, "radius": 0.0,
         "align": "center", "x": 0.5, "y": 0.2, "max_width": 0.8, "shadow": False},
+    # Wall of Text (the long-story Reels): bold white with a strong black outline, centred, no
+    # box, filling the band every app leaves clear. "y" is the block's middle here ("anchor":
+    # "middle"), so a longer text grows both ways; "band" is where the fit may use height.
+    # Centred a little left of the frame's middle so the right edge stays clear of every app's
+    # like/comment column (TikTok, Reels and Shorts all start it between 0.84 and 0.865).
+    "wall_of_text": {
+        "label": "Wall of Text", "family": "tiktok", "weight": "bold", "size": 58,
+        "color": "#FFFFFF", "outline_color": "#000000", "outline": 6,
+        "bg_color": "#000000", "bg_opacity": 0.0, "box": None,
+        "line_height": 1.12, "pad_y": 0.0, "pad_x": 0.0, "radius": 0.0,
+        "align": "center", "x": 0.455, "y": 0.443, "max_width": 0.74, "shadow": False,
+        "anchor": "middle", "fit": "auto", "band": (0.115, 0.77), "paragraph_gap": 0.55},
 }
 DEFAULT_PRESET = "tiktok_classic"
 LEGACY_STYLES = {"white": "vidgen_white", "black": "vidgen_dark", "classic": "vidgen_plain", "outline": "vidgen_outline"}
 EDITABLE = ("size", "weight", "color", "outline_color", "outline", "bg_color", "bg_opacity",
-            "align", "x", "y", "max_width")
+            "align", "x", "y", "max_width", "line_height")
 
 # What each app draws over the video, as boxes (x0, y0, x1, y1) in shares of the frame: the
 # header at the top, the like/comment/share column on the right, the caption and username at
@@ -153,20 +174,24 @@ def clean_overlay(raw, where: str, problems: list[str]) -> dict | None:
     if not isinstance(text, str):
         problems.append(f"{where}'s text must be text")
         return None
-    text = "\n".join(" ".join(part.split()) for part in text.replace("\r", "").split("\n")).strip()
-    if not text:
-        return None
-    if len(text) > TEXT_MAX:
-        problems.append(f"{where} is {len(text)} characters; keep it to {TEXT_MAX}")
-        text = text[:TEXT_MAX]
     preset = raw.get("preset") or DEFAULT_PRESET
     preset = LEGACY_STYLES.get(preset, preset)
     if preset not in PRESETS:
         problems.append(f"{where}'s preset must be one of {', '.join(PRESETS)}")
         preset = DEFAULT_PRESET
+    text = "\n".join(" ".join(part.split()) for part in text.replace("\r", "").split("\n")).strip()
+    if preset == WALL_PRESET:
+        # paragraphs stay apart, one empty line between them however many were typed
+        text = re.sub(r"\n{3,}", "\n\n", text)
+    if not text:
+        return None
+    limit = WALL_TEXT_MAX if preset == WALL_PRESET else TEXT_MAX
+    if len(text) > limit:
+        problems.append(f"{where} is {len(text)} characters; keep it to {limit}")
+        text = text[:limit]
     out = {"text": text, "preset": preset}
     nums = {"size": SIZE_RANGE, "outline": (0, OUTLINE_MAX), "bg_opacity": (0, 1), "x": (0, 1),
-            "y": (0, 0.98), "max_width": (0.2, 1.0)}
+            "y": (0, 0.98), "max_width": (0.2, 1.0), "line_height": LINE_HEIGHT_RANGE}
     for f, (lo, hi) in nums.items():
         if raw.get(f) not in (None, ""):
             v = _num(raw.get(f), lo, hi, f"{where}'s {f.replace('_', ' ')}", problems, None)
@@ -189,6 +214,11 @@ def clean_overlay(raw, where: str, problems: list[str]) -> dict | None:
             out["align"] = raw["align"]
         else:
             problems.append(f"{where}'s alignment must be left, center or right")
+    if raw.get("fit") not in (None, ""):
+        if raw["fit"] in ("auto", "off"):
+            out["fit"] = raw["fit"]
+        else:
+            problems.append(f"{where}'s fit must be auto or off")
     out["start"] = _num(raw.get("start"), 0, 60, f"{where}'s start", problems, 0.0)
     end = raw.get("end")
     out["end"] = None if end in (None, "") else _num(end, 0.05, 60, f"{where}'s end", problems, None)
@@ -219,7 +249,9 @@ def _font(family: str, weight: str, size: int):
     return ImageFont.load_default()
 
 
-def _wrap(text: str, font, width: int) -> list[str]:
+def _wrap(text: str, font, width: int, keep_gaps: bool = False) -> list[str]:
+    """Lines no wider than `width`. With keep_gaps an empty line between paragraphs is kept as
+    "" (drawn as a smaller gap); otherwise empty lines are dropped, as they always were."""
     out = []
     for para in text.split("\n"):
         line = ""
@@ -231,7 +263,66 @@ def _wrap(text: str, font, width: int) -> list[str]:
                 out.append(line)
                 line = w
         out.append(line)
+    if keep_gaps:
+        while out and not out[-1].strip():
+            out.pop()
+        while out and not out[0].strip():
+            out.pop(0)
+        return out or [""]
     return [x for x in out if x.strip()] or [""]
+
+
+def _line_tops(lines: list[str], lh: int, gap: float | None) -> tuple[list[int], int]:
+    """Each line's top inside the block and the block's height (lines of text and paragraph gaps)."""
+    tops, y = [], 0
+    for line in lines:
+        tops.append(y)
+        y += int(round(lh * gap)) if (gap is not None and not line.strip()) else lh
+    return tops, y
+
+
+def _fit_size(s: dict) -> tuple[int, bool]:
+    """The largest size (FIT_RANGE) at which the text fits: every line within max_width, the
+    block within the room the band leaves around its middle ("y"), outline included. Returns the
+    size and whether it fits; at the smallest size it may still not (the caller warns)."""
+    lo, hi = FIT_RANGE
+    band = s.get("band") or (0.0, 1.0)
+    outline = int(round(s["outline"]))
+    room = 2 * min(s["y"] - band[0], band[1] - s["y"]) * H - 2 * outline
+    width = int(W * s["max_width"]) - 2 * outline
+    gap = s.get("paragraph_gap")
+
+    def fits(size: int) -> bool:
+        font = _font(s["family"], s["weight"], size)
+        lines = _wrap(s["text"], font, width, gap is not None)
+        if any(font.getlength(x) > width for x in lines):          # one word wider than the line
+            return False
+        return _line_tops(lines, int(round(size * s["line_height"])), gap)[1] <= room
+
+    if not fits(lo):
+        return lo, False
+    while lo < hi:                                     # the fit only gets easier as the size drops
+        mid = (lo + hi + 1) // 2
+        lo, hi = (mid, hi) if fits(mid) else (lo, mid - 1)
+    return lo, True
+
+
+_FIT_CACHE: dict = {}
+
+
+def fitted(ov: dict) -> dict:
+    """The overlay resolved, with "size" chosen for it when the preset fits text automatically
+    ("fit": "auto") and no size is set; "fits" says whether the text fits its band."""
+    s = resolved(ov)
+    if s.get("fit") == "auto" and "size" not in ov:
+        key = repr(sorted((k, v) for k, v in s.items() if k not in ("label",)))
+        if key not in _FIT_CACHE:
+            if len(_FIT_CACHE) > 300:
+                _FIT_CACHE.clear()
+            _FIT_CACHE[key] = _fit_size(s)
+        s["size"], s["fits"] = _FIT_CACHE[key]
+        s["auto_size"] = True
+    return s
 
 
 def _rgba(hex_color: str, alpha: float = 1.0) -> tuple:
@@ -288,7 +379,7 @@ def render(ov: dict) -> dict:
     """Draws one overlay. Returns {"image": RGBA picture, "left", "top": where it goes on the
     1080x1920 frame, "box": (x0, y0, x1, y1) the part that shows, in frame pixels}."""
     from PIL import Image, ImageDraw, ImageFilter
-    s = resolved(ov)
+    s = fitted(ov)
     size = int(round(s["size"]))
     font = _font(s["family"], s["weight"], size)
     lh = int(round(size * s["line_height"]))
@@ -296,10 +387,12 @@ def render(ov: dict) -> dict:
     pad_y = int(round(size * s["pad_y"]))
     outline = int(round(s["outline"]))
     margin = max(24, outline * 2 + 8)
-    lines = _wrap(s["text"], font, int(W * s["max_width"]))
+    gap = s.get("paragraph_gap")
+    lines = _wrap(s["text"], font, int(W * s["max_width"]), gap is not None)
+    tops, text_h = _line_tops(lines, lh, gap)
     widths = [int(round(font.getlength(line))) for line in lines]
     block_w = max(widths) + 2 * pad_x
-    block_h = lh * len(lines) + 2 * pad_y
+    block_h = text_h + 2 * pad_y
     strip = s["box"] == "strip"
     anchor = s["x"] * W
     if strip:
@@ -315,7 +408,10 @@ def render(ov: dict) -> dict:
             left = int(round(anchor - cw / 2))
         area_x0, area_x1 = margin, margin + block_w
     ch = block_h + 2 * margin
-    top = int(round(s["y"] * H)) - margin
+    if s.get("anchor") == "middle":
+        top = int(round(s["y"] * H - block_h / 2)) - margin
+    else:
+        top = int(round(s["y"] * H)) - margin
     img = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     asc, desc = font.getmetrics()
     base = (lh - (asc + desc)) // 2
@@ -344,7 +440,7 @@ def render(ov: dict) -> dict:
             mask = _I.new("L", (cw, ch), 0)
             ImageDraw.Draw(mask).rectangle((0, y0, cw - 1, y0 + block_h - 1), fill=255)
         else:
-            boxes = [(xs[i] - pad_x, y0 + pad_y + i * lh, xs[i] + widths[i] + pad_x, y0 + pad_y + (i + 1) * lh)
+            boxes = [(xs[i] - pad_x, y0 + pad_y + tops[i], xs[i] + widths[i] + pad_x, y0 + pad_y + tops[i] + lh)
                      for i in range(len(lines))]
             mask = _line_boxes_mask((cw, ch), boxes, int(round(size * s["radius"])))
         img.paste(fill, (0, 0), mask)
@@ -352,18 +448,20 @@ def render(ov: dict) -> dict:
         shadow = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
         sd = ImageDraw.Draw(shadow)
         for i, line in enumerate(lines):
-            sd.text((xs[i], y0 + pad_y + i * lh + base + 3), line, font=font, fill=(0, 0, 0, 120))
+            sd.text((xs[i], y0 + pad_y + tops[i] + base + 3), line, font=font, fill=(0, 0, 0, 120))
         img = Image.alpha_composite(img, shadow.filter(ImageFilter.GaussianBlur(5)))
     d = ImageDraw.Draw(img)
     kw = {"stroke_width": outline, "stroke_fill": _rgba(s["outline_color"])} if outline > 0 else {}
     for i, line in enumerate(lines):
-        d.text((xs[i], y0 + pad_y + i * lh + base), line, font=font, fill=_rgba(s["color"]), **kw)
+        d.text((xs[i], y0 + pad_y + tops[i] + base), line, font=font, fill=_rgba(s["color"]), **kw)
     bb = img.getbbox() or (0, 0, 1, 1)
     if strip:
         # the strip runs edge to edge on purpose; what must stay clear is its text
         bb = (min(xs) - 4, bb[1], max(x + w for x, w in zip(xs, widths)) + 4, bb[3])
     box = (left + bb[0], top + bb[1], left + bb[2], top + bb[3])
-    return {"image": img, "left": left, "top": top, "box": box}
+    return {"image": img, "left": left, "top": top, "box": box, "size": size,
+            "lines": sum(1 for x in lines if x.strip()), "auto_size": bool(s.get("auto_size")),
+            "fits": s.get("fits", True)}
 
 
 def where_problems(box: tuple, kind: str, text_zone: dict | None = None) -> list[str]:
@@ -381,6 +479,37 @@ def where_problems(box: tuple, kind: str, text_zone: dict | None = None) -> list
     return out
 
 
+def wall_report(ov: dict, seconds: float | None = None, drawn: dict | None = None) -> dict:
+    """What the editor and the CLI show for a Wall of Text: the size it is drawn at, its lines,
+    character and word counts, the reading time, and what is wrong with it.
+
+    "problems" stop the video being made (the text would be cut off by the frame edge);
+    "warnings" do not (small text, text that runs past the band every app leaves clear, text
+    under an app's buttons). Nothing is ever clipped silently."""
+    r = drawn or render(ov)
+    text = ov.get("text") or ""
+    words = len(text.split())
+    reading = round(words / READING_WPM * 60, 1)
+    s = fitted(ov)
+    x0, y0, x1, y1 = r["box"]
+    problems, warns = [], []
+    if y0 < 0 or y1 > H or x0 < 0 or x1 > W:
+        problems.append("runs off the edge of the video, so part of it would be cut off: shorten it, make it "
+                        "smaller or narrower, or move it" if not r.get("auto_size") else
+                        "is too long to fit on the screen even at the smallest size: shorten it")
+    if r["size"] < READABLE_MIN:
+        warns.append(f"is {r['size']} px, small to read on a phone (aim for {READABLE_MIN} px or more): "
+                     "shorten it" + ("" if r.get("auto_size") else " or make it bigger"))
+    band = s.get("band")
+    if band and (y0 < band[0] * H - 2 or y1 > band[1] * H + 2) and not problems:
+        warns.append(f"reaches past the band every app leaves clear ({band[0]:.2f}-{band[1]:.2f} of the height)"
+                     + (": shorten it, or let the size fit itself" if not r.get("auto_size") else ": shorten it"))
+    warns += [w for w in where_problems(r["box"], "wall") if w not in warns]
+    return {"size": r["size"], "auto_size": bool(r.get("auto_size")), "lines": r["lines"], "chars": len(text),
+            "words": words, "reading_seconds": reading, "seconds": seconds, "fits": not problems,
+            "problems": problems, "warnings": warns, "box": list(r["box"])}
+
+
 def layer_png(ov: dict) -> tuple[bytes, dict]:
     """The overlay as PNG bytes and where it goes (for the editor's preview)."""
     import io
@@ -388,4 +517,5 @@ def layer_png(ov: dict) -> tuple[bytes, dict]:
     buf = io.BytesIO()
     r["image"].save(buf, "PNG")
     return buf.getvalue(), {"left": r["left"], "top": r["top"], "width": r["image"].width,
-                            "height": r["image"].height, "box": list(r["box"])}
+                            "height": r["image"].height, "box": list(r["box"]), "size": r["size"],
+                            "auto_size": r.get("auto_size", False), "lines": r["lines"]}
