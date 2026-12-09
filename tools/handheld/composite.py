@@ -292,10 +292,19 @@ def render(plate: str, clip_id: str, out: Path, clip_start: float = 0.0, start: 
     cw = ch * 9 / 16
     cx = phone[:, :, 0].mean() if crop_x is None else crop_x
     cy = phone[:, :, 1].mean() + 0.06 * ch
-    x0 = float(np.clip(cx - cw / 2, 0, W - cw))
     y0 = float(np.clip(cy - ch / 2, 0, H - ch))
     S = OUT_W / cw
-    M_crop = np.array([[S, 0, -x0 * S], [0, S, -y0 * S]], np.float32)
+    # the crop either stays put or, for plates where the phone drifts a lot,
+    # slowly reframes to follow it (a heavily smoothed pan, like an operator)
+    follow = cfg.get("crop_follow_s")
+    if follow and crop_x is None:
+        track_x = np.array(trk["screens"]["phone"]["corners"])[:, :, 0].mean(axis=1)
+        sm = cv2.GaussianBlur(track_x.reshape(-1, 1).astype(np.float64), (1, 0), sigmaX=0,
+                              sigmaY=follow * fps, borderType=cv2.BORDER_REPLICATE).ravel()
+        xs = np.clip(sm - cw / 2, 0, W - cw)
+    else:
+        xs = np.full(nfr, float(np.clip(cx - cw / 2, 0, W - cw)))
+    x0 = float(xs[f0])
 
     clip = cv2.VideoCapture(str(CLIPS / f"{clip_id}.mp4"))
     clip_fps = clip.get(cv2.CAP_PROP_FPS) or 30
@@ -337,6 +346,8 @@ def render(plate: str, clip_id: str, out: Path, clip_start: float = 0.0, start: 
         ok, frame = cap.read()
         if not ok:
             break
+        x0 = float(xs[fi])
+        M_crop = np.array([[S, 0, -x0 * S], [0, S, -y0 * S]], np.float32)
         crop = cv2.warpAffine(frame, M_crop, (OUT_W, OUT_H), flags=cv2.INTER_LANCZOS4,
                               borderMode=cv2.BORDER_REFLECT)
         result = crop.astype(np.float32)
@@ -380,7 +391,7 @@ def render(plate: str, clip_id: str, out: Path, clip_start: float = 0.0, start: 
                     np.float32([[0, 0], [sw, 0], [sw, sh], [0, sh]]), np.float32(qr))
             warped = cv2.warpPerspective(src, Hm, (rw, rh), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
             if fi > 0:
-                prev = (sc["corners"][fi - 1] - [x0, y0]) * S
+                prev = (sc["corners"][fi - 1] - [float(xs[fi - 1]), y0]) * S
                 warped = motion_blur(warped, (q - prev).mean(axis=0))
             w = warped.astype(np.float32)
             grey = w.mean(axis=2, keepdims=True)

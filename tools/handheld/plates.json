@@ -69,7 +69,8 @@
           "corner_marks": "any"
         }
       ],
-      "crop_width": 405
+      "crop_width": 405,
+      "crop_follow_s": 1.2
     }
   }
 }

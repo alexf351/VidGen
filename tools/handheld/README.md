@@ -49,7 +49,9 @@ smoothing: 0.4 to 1.4 px at 720p.
 
 **Compositing** (`composite.py`), per frame:
 
-1. A fixed vertical crop of the plate around the phone, scaled to 1080x1920.
+1. A vertical crop of the plate around the phone, scaled to 1080x1920. It is
+   fixed, or (`crop_follow_s` in `plates.json`) a slow smoothed pan that
+   follows the phone when it drifts, like a camera operator reframing.
 2. The clip frame is fitted to the device's screen shape without scaling the
    UI (a taller screen gets the app's own top and bottom colour above and
    below), then gets a status bar and, on modern iPhones, a home indicator.
@@ -87,5 +89,8 @@ That is why they are fetched, not committed.
   are no real reflections to keep; the sheen is added.
 - No finger taps on the glass. Plates where a finger touches the screen are
   avoided, because the taps would not match what the app does.
-- About 10 s of render per second of video on 4 CPU cores (numbers in the
-  pilot report). It is plain OpenCV per frame and has not been optimised.
+- Render time, one render at a time on this 4-core box: about 10 s per output
+  second at 25 fps (desk, couch), about 20 s at 50 fps (window seat), so a
+  10-second video takes 1.5 to 3.5 minutes. Plain OpenCV per frame, not yet
+  optimised (the alpha and shading work could drop to half resolution).
+  Cost per render: $0 (no model calls; the plates are free stock).
