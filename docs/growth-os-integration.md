@@ -309,13 +309,17 @@ Things to decide before the import, not after:
 
 ## (e) Not verified
 
-- **Nothing was sent to a real Growth OS.** Every endpoint here (`/api/v1/productions`,
-  `/productions/{id}/publications`, `/assets/import`, `/render-jobs/claim`,
-  `/render-jobs/{id}/status`) was exercised only against a stand-in server on this computer.
-  Whether the hosted side accepts these exact bodies, its answers, its `409` and its token
-  scopes are unknown.
-- **The lease lives on the Growth OS side** and does not exist yet. The worker's half (same job
-  never made twice, beats every 60 seconds) is tested; the server's half is a proposal.
+- **Tried against Growth OS on one computer, not the hosted site.** With the dashboard's
+  `claude/growth-os-intelligence` branch running locally on a test database:
+  `tools/growth_os_assets.py --send` stored 482 assets (a second run changed nothing), and
+  `tools/growth_os_worker.py --once` claimed a UGC job, made the video with FFmpeg, and its
+  report stored the creative record. A queued job that asked to post was failed by the server
+  and never handed out. `/productions/{id}/publications` was checked from the dashboard's own
+  test suite, not from VidGen. The hosted site has none of these endpoints until that branch
+  is deployed and its migration applied.
+- **The lease lives on the Growth OS side**: 300 seconds, renewed by every `running` report,
+  a job handed out 3 times with no final status is failed (`abandoned`). See the dashboard's
+  `docs/growth-os/render-jobs.md`.
 - **Who may set `approved_spend`** is enforced by Growth OS alone. The worker cannot check it.
 - **No paid or outside service was called.** No spoken line was made, no reaction clip
   downloaded, no story video made, nothing posted, no music synced. The story path of the
