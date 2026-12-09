@@ -42,6 +42,16 @@ def by_id(manifest) -> dict:
     return {a["asset_id"]: a for a in manifest["assets"]}
 
 
+def storage_here(tool, path: str | None, in_vidgens_repository: str = "git") -> str:
+    """What the catalog says of a file VidGen's own repository tracks. There it is "git". Where
+    the footage was copied in by hand and git does not carry it (VidGen as a folder of Growth OS,
+    tools/media_sync.py), the same file is "local_only", and that is the true answer there."""
+    known = tool.tracked_files()
+    if in_vidgens_repository == "git" and path and known is not None and path not in known:
+        return "local_only"
+    return in_vidgens_repository
+
+
 def strings(value):
     if isinstance(value, str):
         yield value
@@ -75,7 +85,7 @@ def test_the_sample_fixture_is_valid_and_still_matches(tool, manifest):
         assert a["asset_id"] in now, a["asset_id"]
         fresh = now[a["asset_id"]]
         assert (fresh["kind"], fresh["storage"], fresh["licence"]["status"]) == \
-               (a["kind"], a["storage"], a["licence"]["status"])
+               (a["kind"], storage_here(tool, a["path"], a["storage"]), a["licence"]["status"])
 
 
 def test_validate_names_what_is_wrong(tool):
@@ -248,13 +258,14 @@ def test_nothing_in_the_real_catalog_is_called_owned(manifest):
 
 # ----------------------------------------------------------- what is covered ----
 
-def test_the_demo_library_keeps_the_catalogs_flags(manifest):
+def test_the_demo_library_keeps_the_catalogs_flags(tool, manifest):
     catalog = json.loads((ROOT / "assets" / "iro-4.0" / "demo-library" / "catalog.json").read_text(encoding="utf-8"))
     assets = by_id(manifest)
     seen = set()
     for clip in catalog["clips"]:
         a = assets[f"vidgen:iro4-demo/{clip['id']}"]
-        assert a["kind"] == "app_clip" and a["storage"] == "git"
+        place = "assets/iro-4.0/demo-library/clips/" + Path(clip["file"]).name
+        assert a["kind"] == "app_clip" and a["storage"] == storage_here(tool, place)
         assert a["tool_data"]["catalog_flags"] == clip["flags"] and len(a["flags"]) >= len(clip["flags"])
         assert a["tool_data"]["ugc_id"] == "lib/" + Path(clip["file"]).name
         seen.update(a["flags"])
