@@ -29,8 +29,15 @@ What a job can never do, whatever it says:
 A job is done at most once here: its outcome is kept in <output folder>/_growth_os/worker_jobs.json,
 and a job that is handed out again is answered from that file, not made again.
 
+One working worker per output folder: a second one started while the first is still working
+does nothing and says so (exit code 3). Without that, the second would find the first one's job
+"running" in the list above, take it for a job left by a crash and report it failed while it
+is still being made. Two computers must not share a --worker-name either: Growth OS hands a
+worker that asks again its own job back, so two workers with one name can be given the same job.
+
 Exit codes: 0 nothing to do, or the job was done (dry run: the job is acceptable); 1 the job was
-refused or failed; 2 Growth OS could not be reached or is not configured.
+refused or failed; 2 Growth OS could not be reached or is not configured; 3 another worker is
+already working in this output folder.
 """
 from __future__ import annotations
 
@@ -60,6 +67,7 @@ DEFAULT_NAME = "vidgen-worker"
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 JOB_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 LEDGER = ("_growth_os", "worker_jobs.json")
+LOCK = ("_growth_os", "worker.lock")
 HEARTBEAT = 60.0              # seconds between "running" reports while a video is being made
 CLAIM = "/api/v1/render-jobs/claim"
 
@@ -422,6 +430,45 @@ def remember(job_id: str, **changes) -> dict:
     return entry
 
 
+# --------------------------------------------------------------------- the lock ----
+
+def hold_lock():
+    """Take the one-worker lock of this output folder. Returns the open file to keep (the lock
+    lasts until it is closed or the process ends, a crash included), False when another worker
+    holds it, or None when this system cannot lock (the worker then works as it always did)."""
+    import errno
+    try:
+        import common
+        path = common.runs_dir().joinpath(*LOCK)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        handle = open(path, "a+")
+    except Exception:
+        return None
+    try:
+        if os.name == "nt":
+            import msvcrt
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return handle
+    except OSError as e:
+        handle.close()
+        return False if e.errno in (errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK, errno.EDEADLK) else None
+    except Exception:
+        handle.close()
+        return None
+
+
+def release_lock(handle) -> None:
+    try:
+        if handle:
+            handle.close()
+    except Exception:
+        pass
+
+
 # ----------------------------------------------------------------- Growth OS ----
 
 def claim(worker: str, capabilities) -> tuple[dict | None, dict]:
@@ -628,20 +675,28 @@ def main(argv=None) -> int:
     load_env()
     if a.dry_run or a.job is not None or not enabled():
         return dry_run(a.worker_name, capabilities, a.job)
-    if a.once:
-        try:
-            return work_once(a.worker_name, capabilities)
-        except KeyboardInterrupt:
-            return 130
-    log(f"working as {a.worker_name} ({', '.join(capabilities)}); Ctrl-C stops it")
-    rc = 0
+    lock = hold_lock()
+    if lock is False:
+        print("error: another worker is already working in this output folder; this one did nothing",
+              file=sys.stderr)
+        return 3
     try:
-        while True:
-            rc = work_once(a.worker_name, capabilities)
-            time.sleep(max(5.0, a.interval))
-    except KeyboardInterrupt:
-        log("stopped")
-    return rc
+        if a.once:
+            try:
+                return work_once(a.worker_name, capabilities)
+            except KeyboardInterrupt:
+                return 130
+        log(f"working as {a.worker_name} ({', '.join(capabilities)}); Ctrl-C stops it")
+        rc = 0
+        try:
+            while True:
+                rc = work_once(a.worker_name, capabilities)
+                time.sleep(max(5.0, a.interval))
+        except KeyboardInterrupt:
+            log("stopped")
+        return rc
+    finally:
+        release_lock(lock)
 
 
 if __name__ == "__main__":

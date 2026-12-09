@@ -128,6 +128,14 @@ What the worker does:
 - If the worker stops in the middle of a render, the job is reported `failed` with code
   `interrupted` the next time it is handed out. It is not made again on its own, so a paid call
   is never repeated without someone queueing a new job.
+- One working worker per output folder. A second one started while the first is still working
+  does nothing and exits with code 3 (`_growth_os/worker.lock`, held while a worker works and
+  freed when it ends, a crash included). Without it the second worker read the first one's job
+  as "left by a crash" and reported it `failed` while it was still being made. A dry run takes
+  no lock.
+- Give each rendering computer its own `--worker-name`. Growth OS hands a worker that asks
+  again its own job back, so two computers with one name can both be given the same job and
+  both make it.
 
 ### Failures
 
@@ -140,7 +148,8 @@ What the worker does:
 | The job list file cannot be written | A warning; the job is still made and reported |
 
 Exit codes of `tools/growth_os_worker.py`: 0 nothing to do or the job was done, 1 the job was
-refused or failed, 2 Growth OS could not be reached or is not configured.
+refused or failed, 2 Growth OS could not be reached or is not configured, 3 another worker is
+already working in this output folder.
 
 ### A job can never post
 
@@ -190,7 +199,8 @@ Nothing that existed before was renamed, moved or given a new default.
   render carries on. With `GROWTH_OS_META=0` they do nothing.
 - **New files in the output folder** (already gitignored): `final.mp4.growthos.json` beside a
   video, `growthos.spec.json` when a spec named a template or carried a `growth_os` block,
-  `_growth_os/productions.json`, and `_growth_os/worker_jobs.json` once the worker has run.
+  `_growth_os/productions.json`, and `_growth_os/worker_jobs.json` and `_growth_os/worker.lock`
+  once the worker has run.
 - **Templates and specs.** A spec may carry a `growth_os` block; `ugc.make` passes over it.
 - **The private music library.** Not read, not copied, not synced by any of this. The asset
   catalog lists the tracks from `tools/music_library/catalog.json` alone and gives each a

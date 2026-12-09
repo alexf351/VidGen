@@ -464,3 +464,50 @@ def test_records_switched_off_still_reports_a_record(worker, working, monkeypatc
     done = statuses(working)[-1]["body"]
     assert done["status"] == "succeeded" and done["production"]["schema"] == "growth-os.creative/v1"
     assert not (outdir / "_ugc" / "20261209-101508-no-record" / "final.mp4.growthos.json").exists()
+
+
+# ------------------------------------------------- one worker per output folder ----
+
+def test_a_second_worker_in_the_same_folder_does_nothing(worker, working, fake_make, outdir, capsys):
+    """Two workers on one computer would share the job list: the second would find the first
+    one's job "running" there, take it for a crash and report it failed while it is being made."""
+    working.answers = [(200, ugc_job())]
+    first = worker.hold_lock()                               # the first worker, still working
+    assert first not in (None, False)
+    try:
+        assert worker.main(["--once"]) == 3
+        assert working.requests == [] and fake_make == []    # it asked for nothing and made nothing
+        assert "another worker is already working in this output folder" in capsys.readouterr().err
+        working.answers = [(204, None)]
+        assert worker.main(["--dry-run"]) == 0               # a dry run makes nothing, so it needs no lock
+    finally:
+        worker.release_lock(first)
+    working.answers = [(200, ugc_job())]
+    assert worker.main(["--once"]) == 0                      # the first one is gone: the job is made
+    assert len(fake_make) == 1 and (outdir / "_growth_os" / "worker.lock").is_file()
+    working.answers = [(204, None)]
+    assert worker.main(["--once"]) == 0                      # and the lock was given back when it finished
+
+
+def test_a_worker_that_dies_gives_the_lock_back(worker, outdir):
+    import sys
+    import time
+    code = ("import importlib.util, sys, time; sys.path.insert(0, sys.argv[1]); import common; from pathlib import Path; "
+            "common.RUNS_DIR = Path(sys.argv[2]); "
+            "spec = importlib.util.spec_from_file_location('w', sys.argv[1] + '/tools/growth_os_worker.py'); "
+            "w = importlib.util.module_from_spec(spec); spec.loader.exec_module(w); "
+            "held = w.hold_lock(); print('held' if held not in (None, False) else 'not held', flush=True); time.sleep(60)")
+    other = subprocess.Popen([sys.executable, "-c", code, str(ROOT), str(outdir)], stdout=subprocess.PIPE, text=True)
+    try:
+        assert other.stdout.readline().strip() == "held"
+        assert worker.hold_lock() is False                   # held by the other process
+    finally:
+        other.kill()
+        other.wait()
+    for _ in range(50):                                      # the system frees it when the process ends
+        mine = worker.hold_lock()
+        if mine is not False:
+            break
+        time.sleep(0.1)
+    assert mine not in (None, False)
+    worker.release_lock(mine)
