@@ -922,6 +922,12 @@ def run_render(run_dir: Path, config: dict) -> None:
     captioned = add_captions(run_dir, config, out) or finish_for_platforms(out)
     shutil.copyfile(captioned, run_dir / "final.mp4")
     print(f"[render] saved {run_dir / 'final.mp4'}")
+    try:                                   # Growth OS creative metadata: additive, never an error
+        from growth_os import creative_meta
+        creative_meta.story_finished(run_dir, config)
+    except Exception as e:
+        import sys
+        print(f"[growth-os] warning: story_finished was skipped: {e}", file=sys.stderr)
 
 
 # ----------------------------------------------------------------- captions ----

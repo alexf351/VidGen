@@ -700,6 +700,20 @@ def delete_demo(demo_id: str) -> None:
     demo_path(demo_id).unlink()
 
 
+# -------------------------------------------------------------- Growth OS ----
+
+def _growth_os(fn: str, *args) -> None:
+    """Growth OS creative metadata (growth_os/creative_meta.py; GROWTH_OS_META=0 switches it
+    off). It only adds a small JSON file beside the video and can never stop one being made:
+    whatever goes wrong in it is one warning line."""
+    try:
+        from growth_os import creative_meta
+        getattr(creative_meta, fn)(*args)
+    except Exception as e:
+        import sys
+        print(f"[growth-os] warning: {fn} was skipped: {e}", file=sys.stderr)
+
+
 # ----------------------------------------------------------------- render ----
 # Text is drawn by ugc_text.render, the same function the editor's preview uses, and burned in
 # where it says. It pops in and out with no fade, the way the apps show their own text.
@@ -910,6 +924,7 @@ def produce(video_id: str, log=print) -> dict:
     with a model."""
     from media import probe_duration, require_ffmpeg, run_ffmpeg
     require_ffmpeg()
+    started = time.time()
     d = video_dir(video_id)
     raw = load(video_id)
     data, problems = clean(raw)
@@ -966,7 +981,9 @@ def produce(video_id: str, log=print) -> dict:
         raw.pop("error")
         write_json(d / "meta.json", raw)
     log(f"[ugc] done: {seconds:.1f} s -> {d / 'final.mp4'}")
-    return state(video_id)
+    st = state(video_id)
+    _growth_os("ugc_finished", video_id, st, started)
+    return st
 
 
 def frame(video_id: str, at: float, piece: int | None = None) -> Path:
@@ -1230,7 +1247,9 @@ def apply_template(video_id: str, template_id: str, part: str = "all") -> dict:
     if "persona" in changes:
         # change the persona first (it clears the old reactions), then lay the template's clips on
         update(video_id, {"persona": changes.pop("persona")})
-    return update(video_id, changes)
+    out = update(video_id, changes)
+    _growth_os("note_ugc_template", video_id, template_id, part)
+    return out
 
 
 def clear_spot(path: Path, start: float, seconds: float, ov: dict, kind: str = "demo",
@@ -1361,6 +1380,7 @@ def make(spec: dict, render: bool = True, log=print) -> dict:
     if query is not None:
         spec.pop("music")
     vid = new(spec.get("name") or "UGC video", spec.get("persona") or "", spec.get("format") or "hook_demo")["id"]
+    _growth_os("note_ugc_spec", vid, spec)
     if spec.get("template"):
         apply_template(vid, spec["template"], "all")
         if isinstance(spec.get("wall"), dict):

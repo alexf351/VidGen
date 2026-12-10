@@ -429,6 +429,18 @@ def runs_dir() -> Path:
     return RUNS_DIR
 
 
+def use_env_output_dir() -> Path:
+    """For the tools that work without loading the config (tools/ugc_make.py, the Growth OS
+    worker): when VIDGEN_OUTPUT_DIR is set it is the output folder, as it is for `python main.py`
+    and the editor. Unset, nothing changes."""
+    global RUNS_DIR
+    value = os.environ.get("VIDGEN_OUTPUT_DIR", "").strip()
+    if value:
+        out = Path(value).expanduser()
+        RUNS_DIR = out if out.is_absolute() else ROOT / out
+    return RUNS_DIR
+
+
 def run_dir_for(run_id: str, must_exist: bool = True) -> Path:
     run_dir = RUNS_DIR / run_id
     if must_exist and not run_dir.is_dir():

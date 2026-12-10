@@ -1418,6 +1418,18 @@ def letter_pages(run_dir: Path, build: Path, plan: list[dict], asm: dict) -> Non
         paragraphs.append(shot["letter"])
         it["letter_page"] = compose_letter(background, paragraphs, build / f"letter_{it['n']:02d}.png", asm)
 
+def _growth_os(run_dir: Path, config: dict) -> None:
+    """Growth OS creative metadata (growth_os/creative_meta.py; GROWTH_OS_META=0 switches it
+    off): a small JSON file beside final.mp4. It can never stop a video being made: whatever
+    goes wrong in it is one warning line."""
+    try:
+        from growth_os import creative_meta
+        creative_meta.story_finished(run_dir, config)
+    except Exception as e:
+        import sys
+        print(f"[growth-os] warning: story_finished was skipped: {e}", file=sys.stderr)
+
+
 def run(run_dir: Path, config: dict, sound_only: bool = False) -> None:
     """Put the video together. `sound_only`: keep the picture of the last assembly and make
     only the sound again (new music, new levels): seconds instead of minutes. It is for a
@@ -1464,6 +1476,7 @@ def run(run_dir: Path, config: dict, sound_only: bool = False) -> None:
         final = run_dir / "final.mp4"
         shutil.copyfile(final_src, final)
         print(f"\n[assemble] final: {final}  ({probe_duration(final):.1f}s), new sound on the same picture")
+        _growth_os(run_dir, config)
         return
     progress.plan(len(plan) + 2)      # every shot's clip, then the final mix, then the outro
     clips = []
@@ -1528,3 +1541,4 @@ def run(run_dir: Path, config: dict, sound_only: bool = False) -> None:
     for name, usd in rows:
         print(f"  {name:<40} ${usd:.2f}")
     print(f"  {'total':<40} ${sum(u for _, u in rows):.2f}")
+    _growth_os(run_dir, config)

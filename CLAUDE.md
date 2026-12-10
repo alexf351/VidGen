@@ -86,3 +86,37 @@ Iro has no persona (voice `UgBBYS2sOqTuMpoF3BR0`). App clips come from the Iro 4
   for seconds / speed (a 6 s chest at 2x takes 3 s). Text times, spoken lines and the clip's own
   sound follow the played time; the music never changes speed. The editor has presets 0.5x-4x, a
   custom value, and "Original 6.0 s · 2x · plays 3.0 s".
+
+## Growth OS (optional; nothing changes unless it is switched on)
+Details: `docs/growth-os-integration.md`. Short version:
+- Each finished video gets a small record beside it (`<video file>.growthos.json`): hook, format,
+  persona, clips, music, length, cost. It is written from what the render already knows. Leave a
+  field empty when it is unknown; never guess one. `GROWTH_OS_META=0` turns the file off.
+- Nothing is sent anywhere unless `GROWTH_OS_URL` and `GROWTH_OS_TOKEN` are both set. Never print
+  or log the token, and never put it in a file in this repository.
+- A Vercel preview of Growth OS sits behind Vercel's sign-in. `GROWTH_OS_VERCEL_BYPASS` (the
+  project's Protection Bypass for Automation secret) lets the tools through; it is a secret like
+  the token: never print it, log it or write it to a file. When a tool says "Vercel's sign-in
+  answered, not Growth OS", nothing was sent.
+- To link a video to research, pass the finding's id (`--finding-id` on `tools/growth_os_meta.py`,
+  or `"growth_os": {"finding_id": "..."}` in a UGC spec). Don't invent an id.
+- `tools/growth_os_assets.py` lists the media for the Growth OS asset catalog. It reads; it copies
+  and uploads no file. A licence nobody recorded stays `unknown`.
+- `tools/growth_os_worker.py` is off unless `GROWTH_OS_WORKER_ENABLED=1` on the rendering computer.
+  Don't enable it, and don't run it against the hosted site, unless Alex asks. It never posts, and
+  it refuses a job with a spoken line or a story video unless the job carries his approval.
+- Which code a worker runs: `python tools/growth_os_worker.py --check` (asks Growth OS nothing,
+  makes nothing). Updating it: `python tools/growth_os_worker_update.py`, with `--dry-run` first.
+  It only fast-forwards; when it refuses, do what it prints. Never get around a refusal with
+  `git reset --hard`, a rebase or `git clean`. `GROWTH_OS_WORKER_AUTO_UPDATE` (`notify`, `apply`)
+  is Alex's to set. Details: `docs/worker-update.md`.
+- When VidGen sits inside the Growth OS repository (`vidgen/`), the footage is not in git there.
+  `python tools/media_sync.py --check` says what is missing; it copies only with `--from <a
+  VidGen checkout> --apply`, never deletes, and never touches `assets/music/`. After adding or
+  removing tracked media here, run `python tools/media_sync.py --write-manifest`.
+
+## The editor from another device (off unless set)
+`docs/private-network-editor.md`. `VIDGEN_ALLOWED_HOSTS`, `VIDGEN_FRAME_ANCESTORS` and
+`VIDGEN_EDITOR_BIND` let Alex open the editor over a private network of their own devices. The
+editor has no login and can spend and post, so don't set them, and never bind it to `0.0.0.0`
+or put it behind a public address, unless Alex asks. The command line does not read them.

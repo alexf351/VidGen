@@ -36,6 +36,13 @@ Any persona works: `{"persona": "terrence", "format": "wall_of_text", "timeline"
 
 ## The one change Growth OS needs
 
+Done in the merge that brought this format onto the Growth OS branch: a Wall of Text video's
+record has `format` `ugc_wall_of_text`, `hook_text` the first 160 characters of the text,
+`caption_style` `wall_of_text`, and the whole text with its size, lines and reading time in
+`tool_data.wall`. The render worker's check accepts `format`, `wall` and `duration` in a `ugc`
+job. Tests: `tests/test_growth_os_creative_meta.py`, `tests/test_growth_os_worker.py`. What
+follows is the note as it was handed over.
+
 `growth_os/creative_meta.py`, `ugc_record` (about line 585 on
 `claude/ecstatic-davinci-v0zas0`) labels every UGC video `ugc_reaction` or `ugc`. A Wall of
 Text video's state carries `"format": "wall_of_text"`, its text in `state["wall"]["text"]`

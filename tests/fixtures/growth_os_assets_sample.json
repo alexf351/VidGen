@@ -1,0 +1,807 @@
+{
+ "schema": "growth-os.assets/v1",
+ "source": "vidgen",
+ "generated_at": "2026-12-09T07:00:05Z",
+ "tool_version": "ff58ff5",
+ "assets": [
+  {
+   "asset_id": "vidgen:actor/mei",
+   "kind": "actor",
+   "title": "Mei",
+   "path": null,
+   "storage": "external",
+   "locator": "volumereel:persona/mina",
+   "mime": null,
+   "bytes": null,
+   "sha256": null,
+   "duration_seconds": null,
+   "width": null,
+   "height": null,
+   "tags": [
+    "creator",
+    "ugc"
+   ],
+   "flags": [],
+   "source": {
+    "origin": "ai_generated",
+    "url": "https://volumereel.com/docs",
+    "creator": null
+   },
+   "licence": {
+    "status": "licensed",
+    "name": "VolumeReel licence",
+    "attribution": null,
+    "notes": "volumereel.py: reaction clips of an AI persona from VolumeReel; the key comes with the licence. Its terms are not recorded in the repository."
+   },
+   "tool_data": {
+    "creator": "mei",
+    "volumereel_persona": "mina",
+    "account": "mei learns ai",
+    "voice_asset": "vidgen:voice/elevenlabs-NCXuWNJQQvNzPsNoESwl",
+    "recorded_in": "CLAUDE.md"
+   }
+  },
+  {
+   "asset_id": "vidgen:brand/iro",
+   "kind": "brand",
+   "title": "Iro",
+   "path": "assets/iro.png",
+   "storage": "git",
+   "locator": "assets/iro.png",
+   "mime": "image/png",
+   "bytes": 1745270,
+   "sha256": "f8932cafdf6611abf6dd617cc238b6f5e40f8b5f1e5ec62e1e2535b86c626d6c",
+   "duration_seconds": null,
+   "width": 2048,
+   "height": 2048,
+   "tags": [
+    "iro",
+    "brand-image"
+   ],
+   "flags": [],
+   "source": {
+    "origin": "unknown",
+    "url": null,
+    "creator": null
+   },
+   "licence": {
+    "status": "unknown",
+    "name": null,
+    "attribution": null,
+    "notes": "Checked by python main.py doctor (assets/iro.png, assets/app_icon.png); the repository states no licence or origin for it."
+   },
+   "tool_data": {}
+  },
+  {
+   "asset_id": "vidgen:font/Anton-Regular",
+   "kind": "other",
+   "title": null,
+   "path": "assets/fonts/Anton-Regular.ttf",
+   "storage": "git",
+   "locator": "assets/fonts/Anton-Regular.ttf",
+   "mime": "font/ttf",
+   "bytes": 170812,
+   "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+   "duration_seconds": null,
+   "width": null,
+   "height": null,
+   "tags": [
+    "font"
+   ],
+   "flags": [],
+   "source": {
+    "origin": "unknown",
+    "url": null,
+    "creator": null
+   },
+   "licence": {
+    "status": "licensed",
+    "name": "SIL Open Font License 1.1",
+    "attribution": null,
+    "notes": "The licence text is assets/fonts/OFL-Anton.txt."
+   },
+   "tool_data": {
+    "licence_file": "assets/fonts/OFL-Anton.txt"
+   }
+  },
+  {
+   "asset_id": "vidgen:handheld-plate/couch",
+   "kind": "handheld_footage",
+   "title": "Both hands holding the phone while sitting on a couch, legs and cushions below",
+   "path": null,
+   "storage": "external",
+   "locator": "https://assets.mixkit.co/videos/9083/9083-720.mp4",
+   "mime": "video/mp4",
+   "bytes": null,
+   "sha256": null,
+   "duration_seconds": null,
+   "width": null,
+   "height": null,
+   "tags": [
+    "handheld-pilot",
+    "green-screen-plate"
+   ],
+   "flags": [],
+   "source": {
+    "origin": "stock",
+    "url": "https://mixkit.co/free-stock-video/hands-hold-greenscreen-mobile-phone-9083/",
+    "creator": null
+   },
+   "licence": {
+    "status": "licensed",
+    "name": "Mixkit Stock Video Free License",
+    "attribution": null,
+    "notes": "Mixkit Stock Video Free License (commercial use, modification allowed, no attribution; do not redistribute the raw clip)"
+   },
+   "tool_data": {
+    "plate": "couch",
+    "fetched_to": "assets/handheld/plates/couch_9083.mp4",
+    "fetched": false,
+    "fetch_with": "tools/handheld/fetch_plates.py",
+    "tracking": "tools/handheld/tracks/couch.json",
+    "screens": [
+     "phone"
+    ]
+   }
+  },
+  {
+   "asset_id": "vidgen:iro4-demo/combo-three-light",
+   "kind": "app_clip",
+   "title": "Three in a row",
+   "path": "assets/iro-4.0/demo-library/clips/combo-three-light.mp4",
+   "storage": "git",
+   "locator": "assets/iro-4.0/demo-library/clips/combo-three-light.mp4",
+   "mime": "video/mp4",
+   "bytes": 219791,
+   "sha256": "387eba9996b1d2f57d34e42dd8701adf007535b325ea9d0e5fc08b835d1087b6",
+   "duration_seconds": 2.4,
+   "width": 1080,
+   "height": 1920,
+   "tags": [
+    "iro-4.0",
+    "demo-library",
+    "Learning & gameplay",
+    "Combo",
+    "light",
+    "micro"
+   ],
+   "flags": [],
+   "source": {
+    "origin": "own_recording",
+    "url": null,
+    "creator": null
+   },
+   "licence": {
+    "status": "unknown",
+    "name": null,
+    "attribution": null,
+    "notes": "Recorded as approved footage of the released app (catalog.json \"approved\"); the repository states no licence for it."
+   },
+   "tool_data": {
+    "library": "Iro 4.0 demo library",
+    "library_id": "combo-three-light",
+    "ugc_id": "lib/combo-three-light.mp4",
+    "category": "Learning & gameplay",
+    "feature": "Combo",
+    "theme": "light",
+    "length": "micro",
+    "fps": 30.0,
+    "app_version": "4.0",
+    "app_commit": "161f1652",
+    "approved": true,
+    "legacy": false,
+    "uses": [
+     "satisfying gamification"
+    ],
+    "accounts": [
+     "Official Iro",
+     "Alex Learns"
+    ],
+    "catalog_flags": [],
+    "text_zone": {
+     "y0": 0.244,
+     "y1": 0.316
+    },
+    "recorded_source": "Iro Content Capture Lab, 9:16 browser capture of the released 4.0 app",
+    "thumbnail": "assets/iro-4.0/demo-library/thumbs/combo-three-light.jpg"
+   }
+  },
+  {
+   "asset_id": "vidgen:music/vgal-000-pixy-legacy",
+   "kind": "audio",
+   "title": "PIXY LEGACY",
+   "path": null,
+   "storage": "private_repo",
+   "locator": "alexf351/vidgen-audio-library:pixy_legacy.mp3",
+   "mime": "audio/mpeg",
+   "bytes": 3283821,
+   "sha256": "e2d45a5a6d0296b568c6dc2fec1362db37c8db0c920f1206fc1c57bd8a8a9e24",
+   "duration_seconds": 136.77,
+   "width": null,
+   "height": null,
+   "tags": [
+    "music",
+    "owner",
+    "Owner"
+   ],
+   "flags": [
+    "not_redistributable"
+   ],
+   "source": {
+    "origin": "unknown",
+    "url": null,
+    "creator": null
+   },
+   "licence": {
+    "status": "unknown",
+    "name": "unknown",
+    "attribution": null,
+    "notes": "Unknown: source not recorded. Treat as not cleared. Unknown."
+   },
+   "tool_data": {
+    "track_id": "vgal-000-pixy-legacy",
+    "rank": 0,
+    "artist": "unknown (added by Alex before the library)",
+    "category": "Owner-supplied",
+    "category_key": "owner",
+    "bucket": "Owner",
+    "mood": [],
+    "under_dialogue": "partly",
+    "track_seconds": 136.77,
+    "recommended_formats": null,
+    "best_accounts": null,
+    "recommended_segment": {
+     "file": "pixy_legacy.mp3",
+     "start": 0.0,
+     "seconds": 136.77,
+     "speed": 1.0
+    },
+    "release": {
+     "repo": "alexf351/vidgen-audio-library",
+     "tag": "audio-v2026-12-08"
+    },
+    "licensing": {
+     "status": "unknown",
+     "evidence": "Source and license not recorded; it was in assets/music before the library.",
+     "commercial_use": "unknown",
+     "commercial_usage": "Unknown: source not recorded. Treat as not cleared.",
+     "platform_restrictions": "Unknown.",
+     "attribution_required": false,
+     "attribution": "",
+     "tiktok_native_only": false,
+     "redistributable": false,
+     "approved_for_vidgen": true,
+     "approval": "Alex's own pick, already in his library."
+    },
+    "source": {
+     "original_source_url": "",
+     "tiktok_sound_url": "",
+     "tiktok_sound_id": "",
+     "acquisition_source": "already in assets/music on Alex's server before 2026-12-08",
+     "audio_match": "",
+     "usage_count": "",
+     "usage_source": "",
+     "usage_as_of": "",
+     "date_discovered": ""
+    },
+    "ugc_music": {
+     "track": "pixy_legacy.mp3",
+     "level": 0.14
+    },
+    "run_json_music": {
+     "track": "pixy_legacy.mp3",
+     "level": 0.07,
+     "loud": 0.6,
+     "voices": 1.0,
+     "speed": 1.0,
+     "start": 0.0
+    },
+    "files": [
+     {
+      "variant": "full",
+      "name": "pixy_legacy.mp3",
+      "seconds": 136.77,
+      "bytes": 3283821,
+      "sha256": "e2d45a5a6d0296b568c6dc2fec1362db37c8db0c920f1206fc1c57bd8a8a9e24",
+      "locator": "alexf351/vidgen-audio-library:pixy_legacy.mp3",
+      "synced_to": "assets/music/pixy_legacy.mp3"
+     }
+    ]
+   }
+  },
+  {
+   "asset_id": "vidgen:music/vgal-001-sunset-in-girona",
+   "kind": "audio",
+   "title": "Sunset in Girona",
+   "path": null,
+   "storage": "private_repo",
+   "locator": "alexf351/vidgen-audio-library:01_sunset_in_girona_clip.mp3",
+   "mime": "audio/mpeg",
+   "bytes": 462822,
+   "sha256": "2f0fffe43ac730ecda28639f149c3c4084e84a70b9b5e68fa9ba048a4d6ff799",
+   "duration_seconds": 19.25,
+   "width": null,
+   "height": null,
+   "tags": [
+    "music",
+    "educational",
+    "Trending",
+    "calm",
+    "focused",
+    "clean"
+   ],
+   "flags": [
+    "not_redistributable"
+   ],
+   "source": {
+    "origin": "tiktok",
+    "url": "https://www.youtube.com/watch?v=cXN1d9nWGIo",
+    "creator": "Noah Preminger & Max Light"
+   },
+   "licence": {
+    "status": "tiktok_native",
+    "name": "Platform-specific usage only",
+    "attribution": null,
+    "notes": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok. Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed."
+   },
+   "tool_data": {
+    "track_id": "vgal-001-sunset-in-girona",
+    "rank": 1,
+    "artist": "Noah Preminger & Max Light",
+    "category": "Professional and educational",
+    "category_key": "educational",
+    "bucket": "Trending",
+    "mood": [
+     "calm",
+     "focused",
+     "clean"
+    ],
+    "under_dialogue": "yes",
+    "track_seconds": 281.5,
+    "recommended_formats": "Quote cards, calm explainers, 'tips' slideshows, reflective storytelling",
+    "best_accounts": "AI with Ari; Smarter with Maya; Official Iro",
+    "recommended_segment": {
+     "file": "01_sunset_in_girona_clip.mp3",
+     "start": 0.0,
+     "seconds": 19.25,
+     "speed": 1.0
+    },
+    "release": {
+     "repo": "alexf351/vidgen-audio-library",
+     "tag": "audio-v2026-12-08"
+    },
+    "licensing": {
+     "status": "Platform-specific usage only",
+     "evidence": "DataSocial: 'Cleared for business', non-vocal. Off-TikTok rights not granted by TikTok (CML terms). Chartex label: Chill Tone Records, distributor Calm and Collected.",
+     "commercial_use": "tiktok_native_only",
+     "commercial_usage": "TikTok only: usable for business only when added natively from TikTok's Commercial Music Library; no rights off TikTok.",
+     "platform_restrictions": "Add it natively in the TikTok app. Rendered into the video file and posted to Instagram, YouTube or elsewhere it can be muted or removed.",
+     "attribution_required": false,
+     "attribution": "",
+     "tiktok_native_only": true,
+     "redistributable": false,
+     "approved_for_vidgen": true,
+     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
+    },
+    "source": {
+     "original_source_url": "https://www.youtube.com/watch?v=cXN1d9nWGIo",
+     "tiktok_sound_url": "https://www.tiktok.com/music/x-7584037896080918529",
+     "tiktok_sound_id": "7584037896080918529",
+     "acquisition_source": "TikTok sound clip via Chartex tiktok_play_url; YouTube cXN1d9nWGIo 'Sunset in Girona' (Noah Preminger - Topic)",
+     "audio_match": "verified",
+     "usage_count": "115,250,456",
+     "usage_source": "Chartex worldwide all-time sounds list (per-sound count)",
+     "usage_as_of": "2026-12-07",
+     "date_discovered": "2026-12-07"
+    },
+    "ugc_music": {
+     "track": "01_sunset_in_girona_clip.mp3",
+     "level": 0.18
+    },
+    "run_json_music": {
+     "track": "01_sunset_in_girona_clip.mp3",
+     "level": 0.1,
+     "loud": 0.6,
+     "voices": 1.0,
+     "speed": 1.0,
+     "start": 0.0
+    },
+    "files": [
+     {
+      "variant": "full",
+      "name": "01_sunset_in_girona.mp3",
+      "seconds": 281.5,
+      "bytes": 6756562,
+      "sha256": "645610d9543843845edcbaf83589bf6ee99f07757140597c4ad446af4137b2a8",
+      "locator": "alexf351/vidgen-audio-library:01_sunset_in_girona.mp3",
+      "synced_to": "assets/music/01_sunset_in_girona.mp3"
+     },
+     {
+      "variant": "clip",
+      "name": "01_sunset_in_girona_clip.mp3",
+      "seconds": 19.25,
+      "bytes": 462822,
+      "sha256": "2f0fffe43ac730ecda28639f149c3c4084e84a70b9b5e68fa9ba048a4d6ff799",
+      "locator": "alexf351/vidgen-audio-library:01_sunset_in_girona_clip.mp3",
+      "synced_to": "assets/music/01_sunset_in_girona_clip.mp3"
+     }
+    ]
+   }
+  },
+  {
+   "asset_id": "vidgen:music/vgal-002-monkeys",
+   "kind": "audio",
+   "title": "Monkeys Spinning Monkeys",
+   "path": null,
+   "storage": "private_repo",
+   "locator": "alexf351/vidgen-audio-library:02_monkeys_clip.mp3",
+   "mime": "audio/mpeg",
+   "bytes": 1441474,
+   "sha256": "59b555fa29d985dc3e2e1ede229bce525aedf4b5039f91b67fb08cf2a84e0542",
+   "duration_seconds": 60.03,
+   "width": null,
+   "height": null,
+   "tags": [
+    "music",
+    "humor",
+    "Evergreen",
+    "funny",
+    "quirky",
+    "playful"
+   ],
+   "flags": [
+    "attribution_required",
+    "not_redistributable"
+   ],
+   "source": {
+    "origin": "tiktok",
+    "url": "https://www.youtube.com/watch?v=LrM_Y39Gmhk",
+    "creator": "Kevin MacLeod"
+   },
+   "licence": {
+    "status": "cc_by",
+    "name": "CC BY 4.0 (Kevin MacLeod); informational only",
+    "attribution": "Monkeys Spinning Monkeys by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/). Changes: loudness-normalized and trimmed.",
+    "notes": "Allowed, including commercial use, with attribution (CC BY 4.0, Kevin MacLeod). No platform restriction beyond attribution in the caption or description."
+   },
+   "tool_data": {
+    "track_id": "vgal-002-monkeys",
+    "rank": 2,
+    "artist": "Kevin MacLeod",
+    "category": "Humor and memes",
+    "category_key": "humor",
+    "bucket": "Evergreen",
+    "mood": [
+     "funny",
+     "quirky",
+     "playful"
+    ],
+    "under_dialogue": "yes",
+    "track_seconds": 130.06,
+    "recommended_formats": "Funny fails, 'me trying to learn AI without Iro', bloopers, quirky product demos, slideshows",
+    "best_accounts": "Official Iro; Alex Learns; Mei Learns AI",
+    "recommended_segment": {
+     "file": "02_monkeys_clip.mp3",
+     "start": 0.0,
+     "seconds": 60.03,
+     "speed": 1.0
+    },
+    "release": {
+     "repo": "alexf351/vidgen-audio-library",
+     "tag": "audio-v2026-12-08"
+    },
+    "licensing": {
+     "status": "CC BY 4.0 (Kevin MacLeod); informational only",
+     "evidence": "CC BY 4.0 per incompetech.com/music/royalty-free/licenses (credit 'Kevin MacLeod (incompetech.com), Licensed under CC BY 4.0' in caption) or paid Standard License for no attribution. TikTok sound's ISRC matches the incompetech piece (USUAN1400011).",
+     "commercial_use": "cleared_with_attribution",
+     "commercial_usage": "Allowed, including commercial use, with attribution (CC BY 4.0, Kevin MacLeod).",
+     "platform_restrictions": "No platform restriction beyond attribution in the caption or description.",
+     "attribution_required": true,
+     "attribution": "Monkeys Spinning Monkeys by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License (http://creativecommons.org/licenses/by/4.0/). Changes: loudness-normalized and trimmed.",
+     "tiktok_native_only": false,
+     "redistributable": false,
+     "approved_for_vidgen": true,
+     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
+    },
+    "source": {
+     "original_source_url": "https://www.youtube.com/watch?v=LrM_Y39Gmhk",
+     "tiktok_sound_url": "https://www.tiktok.com/music/x-6746993352891189249",
+     "tiktok_sound_id": "6746993352891189249",
+     "acquisition_source": "TikTok sound clip via Chartex tiktok_play_url; YouTube LrM_Y39Gmhk 'Kevin MacLeod: Monkeys Spinning Monkeys' (Kevin MacLeod Archive)",
+     "audio_match": "verified",
+     "usage_count": "27,700,000",
+     "usage_source": "Tokchart sound page",
+     "usage_as_of": "2026-12-07",
+     "date_discovered": "2026-12-07"
+    },
+    "ugc_music": {
+     "track": "02_monkeys_clip.mp3",
+     "level": 0.18
+    },
+    "run_json_music": {
+     "track": "02_monkeys_clip.mp3",
+     "level": 0.1,
+     "loud": 0.6,
+     "voices": 1.0,
+     "speed": 1.0,
+     "start": 0.0
+    },
+    "files": [
+     {
+      "variant": "full",
+      "name": "02_monkeys.mp3",
+      "seconds": 130.06,
+      "bytes": 3122198,
+      "sha256": "8ac71c9be723443be7d855faa26053794a87949071a663a8648baf048f6c3aec",
+      "locator": "alexf351/vidgen-audio-library:02_monkeys.mp3",
+      "synced_to": "assets/music/02_monkeys.mp3"
+     },
+     {
+      "variant": "clip",
+      "name": "02_monkeys_clip.mp3",
+      "seconds": 60.03,
+      "bytes": 1441474,
+      "sha256": "59b555fa29d985dc3e2e1ede229bce525aedf4b5039f91b67fb08cf2a84e0542",
+      "locator": "alexf351/vidgen-audio-library:02_monkeys_clip.mp3",
+      "synced_to": "assets/music/02_monkeys_clip.mp3"
+     }
+    ]
+   }
+  },
+  {
+   "asset_id": "vidgen:music/vgal-003-electric-youth",
+   "kind": "audio",
+   "title": "Electric Youth / Quarantine",
+   "path": null,
+   "storage": "private_repo",
+   "locator": "alexf351/vidgen-audio-library:03_electric_youth.mp3",
+   "mime": "audio/mpeg",
+   "bytes": 738675,
+   "sha256": "e9cf7de16795eb3487beed09792cc2435882b0f372a07379dd1995e8c8e01786",
+   "duration_seconds": 30.75,
+   "width": null,
+   "height": null,
+   "tags": [
+    "music",
+    "high_energy",
+    "Trending",
+    "energetic",
+    "hype",
+    "punchy"
+   ],
+   "flags": [
+    "not_redistributable"
+   ],
+   "source": {
+    "origin": "tiktok",
+    "url": "https://www.tiktok.com/music/x-7421090393491802113",
+    "creator": "Chris_record"
+   },
+   "licence": {
+    "status": "not_cleared",
+    "name": "Informational only: general-library/label track, not checked for business clearance",
+    "attribution": null,
+    "notes": "Not cleared: commercial label/general-library recording, not checked for business clearance. Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube."
+   },
+   "tool_data": {
+    "track_id": "vgal-003-electric-youth",
+    "rank": 3,
+    "artist": "Chris_record",
+    "category": "High-energy product demos",
+    "category_key": "high_energy",
+    "bucket": "Trending",
+    "mood": [
+     "energetic",
+     "hype",
+     "punchy"
+    ],
+    "under_dialogue": "yes",
+    "track_seconds": 30.75,
+    "recommended_formats": "Fast product demos, synthwave feature reels, speed tutorials",
+    "best_accounts": "Official Iro; Alex Learns",
+    "recommended_segment": {
+     "file": "03_electric_youth.mp3",
+     "start": 0.0,
+     "seconds": 30.75,
+     "speed": 1.0
+    },
+    "release": {
+     "repo": "alexf351/vidgen-audio-library",
+     "tag": "audio-v2026-12-08"
+    },
+    "licensing": {
+     "status": "Informational only: general-library/label track, not checked for business clearance",
+     "evidence": "Label Chris_record (Chartex)",
+     "commercial_use": "not_cleared",
+     "commercial_usage": "Not cleared: commercial label/general-library recording, not checked for business clearance.",
+     "platform_restrictions": "Personal/creator accounts only. Business accounts and paid ads cannot use it; rendered into a video it can be muted or removed on TikTok, Instagram or YouTube.",
+     "attribution_required": false,
+     "attribution": "",
+     "tiktok_native_only": false,
+     "redistributable": false,
+     "approved_for_vidgen": true,
+     "approval": "Approved by Alex on 2026-12-07 for his own accounts (each under 5K followers); he accepted the platform risk. Not redistributable: keep the audio in the private repo only."
+    },
+    "source": {
+     "original_source_url": "https://www.tiktok.com/music/x-7421090393491802113",
+     "tiktok_sound_url": "https://www.tiktok.com/music/x-7421090393491802113",
+     "tiktok_sound_id": "7421090393491802113",
+     "acquisition_source": "TikTok sound clip via Chartex tiktok_play_url",
+     "audio_match": "n/a (clip only)",
+     "usage_count": "10,500,000",
+     "usage_source": "Tokchart sound page",
+     "usage_as_of": "2026-12-08",
+     "date_discovered": "2026-12-07"
+    },
+    "ugc_music": {
+     "track": "03_electric_youth.mp3",
+     "level": 0.18
+    },
+    "run_json_music": {
+     "track": "03_electric_youth.mp3",
+     "level": 0.1,
+     "loud": 0.6,
+     "voices": 1.0,
+     "speed": 1.0,
+     "start": 0.0
+    },
+    "files": [
+     {
+      "variant": "tiktok_sound",
+      "name": "03_electric_youth.mp3",
+      "seconds": 30.75,
+      "bytes": 738675,
+      "sha256": "e9cf7de16795eb3487beed09792cc2435882b0f372a07379dd1995e8c8e01786",
+      "locator": "alexf351/vidgen-audio-library:03_electric_youth.mp3",
+      "synced_to": "assets/music/03_electric_youth.mp3"
+     }
+    ]
+   }
+  },
+  {
+   "asset_id": "vidgen:text-preset/tiktok_classic",
+   "kind": "overlay_preset",
+   "title": "TikTok Classic",
+   "path": "ugc_text.py",
+   "storage": "git",
+   "locator": "ugc_text.py#PRESETS[tiktok_classic]",
+   "mime": null,
+   "bytes": null,
+   "sha256": null,
+   "duration_seconds": null,
+   "width": null,
+   "height": null,
+   "tags": [
+    "ugc-text-preset",
+    "tiktok"
+   ],
+   "flags": [],
+   "source": {
+    "origin": "unknown",
+    "url": null,
+    "creator": null
+   },
+   "licence": {
+    "status": "unknown",
+    "name": null,
+    "attribution": null,
+    "notes": "A text look drawn by VidGen's own code with a bundled OFL font (ugc_text.py); the code states no licence."
+   },
+   "tool_data": {
+    "preset": "tiktok_classic",
+    "default": true,
+    "fonts": [
+     "assets/fonts/TikTokSans-Bold.ttf",
+     "assets/fonts/TikTokSans-SemiBold.ttf"
+    ],
+    "settings": {
+     "family": "tiktok",
+     "weight": "bold",
+     "size": 64,
+     "color": "#FFFFFF",
+     "outline_color": "#000000",
+     "outline": 5,
+     "bg_color": "#000000",
+     "bg_opacity": 0.0,
+     "box": null,
+     "line_height": 1.08,
+     "pad_y": 0.0,
+     "pad_x": 0.0,
+     "radius": 0.0,
+     "align": "center",
+     "x": 0.5,
+     "y": 0.18,
+     "max_width": 0.8,
+     "shadow": false
+    }
+   }
+  },
+  {
+   "asset_id": "vidgen:ugc-template/iro-gameplay-montage",
+   "kind": "template",
+   "title": "Official Iro: gameplay montage, TikTok Background text",
+   "path": "assets/ugc-templates/iro-gameplay-montage.json",
+   "storage": "git",
+   "locator": "assets/ugc-templates/iro-gameplay-montage.json",
+   "mime": "application/json",
+   "bytes": 2349,
+   "sha256": "611663d026b782565a89370bd175425c587d6b2efc68dc7e0219fa1808bba0dd",
+   "duration_seconds": null,
+   "width": null,
+   "height": null,
+   "tags": [
+    "ugc-template",
+    "tiktok_background"
+   ],
+   "flags": [],
+   "source": {
+    "origin": "unknown",
+    "url": null,
+    "creator": null
+   },
+   "licence": {
+    "status": "unknown",
+    "name": null,
+    "attribution": null,
+    "notes": "A UGC video's settings (ugc.py); the repository states no licence for its own files."
+   },
+   "tool_data": {
+    "template_id": "iro-gameplay-montage",
+    "description": "Official Iro. A fast montage of light and dark gameplay and rewards, full screen. TikTok Background text. Music: Monkeys Spinning Monkeys from 12 s in (CC BY 4.0, credit Kevin MacLeod in the caption).",
+    "volumereel_persona": null,
+    "pieces": 6,
+    "reactions": [],
+    "app_clips": [
+     "lib/iro-celebrates-silver-light.mp4",
+     "lib/combo-strike-light.mp4",
+     "lib/chest-legendary-dark.mp4",
+     "lib/rank-up-silver-to-gold.mp4",
+     "lib/streak-milestone-30-light.mp4",
+     "lib/duel-win-dark.mp4"
+    ],
+    "text_presets": [
+     "tiktok_background"
+    ],
+    "music_track": "vgal-002-monkeys",
+    "spoken_lines": 0,
+    "make_with": "python tools/ugc_make.py --template iro-gameplay-montage"
+   }
+  },
+  {
+   "asset_id": "vidgen:voice/elevenlabs-NCXuWNJQQvNzPsNoESwl",
+   "kind": "voice",
+   "title": "Mia",
+   "path": null,
+   "storage": "external",
+   "locator": "elevenlabs:voice/NCXuWNJQQvNzPsNoESwl",
+   "mime": null,
+   "bytes": null,
+   "sha256": null,
+   "duration_seconds": null,
+   "width": null,
+   "height": null,
+   "tags": [
+    "voice",
+    "ugc"
+   ],
+   "flags": [],
+   "source": {
+    "origin": "elevenlabs",
+    "url": null,
+    "creator": null
+   },
+   "licence": {
+    "status": "unknown",
+    "name": null,
+    "attribution": null,
+    "notes": "An ElevenLabs voice id, as CLAUDE.md records it. The repository states no licence for it."
+   },
+   "tool_data": {
+    "provider": "elevenlabs",
+    "voice_id": "NCXuWNJQQvNzPsNoESwl",
+    "creator": "mei",
+    "recorded_in": "CLAUDE.md"
+   }
+  }
+ ]
+}

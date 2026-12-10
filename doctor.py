@@ -93,12 +93,18 @@ def doctor_checks(config: dict, key_sources: dict[str, str]) -> list[tuple[str, 
     except ImportError:
         add(False, "Pillow", "missing; pip install -r requirements.txt")
 
+    # A check makes nothing: when the output folder is not there yet (it is made with the first
+    # video), the folder it would be made in is tried instead.
     out = Path(config["output_dir"])
+    place = out
+    while not place.exists() and place.parent != place:
+        place = place.parent
     try:
-        out.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(dir=out, prefix=".doctor-", delete=True):
+        if not place.is_dir():
+            raise OSError(f"{place} is not a folder")
+        with tempfile.NamedTemporaryFile(dir=place, prefix=".doctor-", delete=True):
             pass
-        add(True, "output dir writable", str(out))
+        add(True, "output dir writable", str(out) if place == out else f"{out} (not there yet; made with the first video)")
     except OSError as e:
         add(False, "output dir writable", f"{out}: {e}")
     return rows
