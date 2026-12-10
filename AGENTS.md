@@ -1,5 +1,20 @@
 # Notes for Claude Code (and other agents) working in VidGen
 
+> ## Legacy code. Do not develop here.
+> Since December 10, 2026 VidGen is developed in Alex's Growth OS repository (private), in its
+> folder `vidgen/`, and only there. **This repository is now the footage library.**
+> - Do not change code, templates, catalogs, tests or docs here, and do not open a pull request
+>   that does. A change made here reaches nobody: the rendering computer runs the Growth OS
+>   folder. If VidGen needs a fix or a feature, say so to Alex; it is made in Growth OS.
+> - Only footage is committed here: app clips and their thumbnails, screen recordings, mascot
+>   art, logos, App Store pictures (see "Footage library" in `README.md`). Never audio, never
+>   finished videos.
+> - The code here still runs, as it was on December 10, 2026 (commit `6bee79b`). It gets no
+>   later fix, and its catalogs do not learn of footage added later. If you can read only this
+>   repository, you may run it to make a preview; say "made with the legacy VidGen code" when
+>   you hand the preview over.
+> - Everything below describes VidGen as it was on that day.
+
 ## Music for a video
 The music library (102 viral TikTok tracks plus PIXY LEGACY; 103 tracks, 178 MP3s, 538 MB) is not
 in git. Get it once after cloning:

@@ -1,5 +1,44 @@
 # VidGen
 
+> ## This repository is the footage library. Its code is legacy.
+> Since December 10, 2026 VidGen is developed in Alex's Growth OS repository (private), in its
+> folder `vidgen/`, and only there. The code, templates, catalogs, tests and docs in this
+> repository stopped that day at commit `6bee79b`. They are kept, with every branch and the
+> whole history, and they still run, but they are not changed any more: **do not develop here.**
+> What this repository is for now is in the next section. The rest of this file describes
+> VidGen as it was on December 10, 2026.
+
+## Footage library
+
+This repository holds the footage VidGen renders with. Growth OS holds none: its git ignores
+every media file, and a computer that renders copies the footage from a checkout of this
+repository with VidGen's `tools/media_sync.py` (run from the Growth OS folder `vidgen/`).
+
+| Footage | Folder here |
+| --- | --- |
+| Iro 4.0 app clips | `assets/iro-4.0/demo-library/clips/` |
+| Their thumbnails | `assets/iro-4.0/demo-library/thumbs/` |
+| Iro 3.x screen recordings and stills | `assets/screens/` |
+| Mascot poses, logos, raw screenshots | `assets/mascot-4.0/`, `assets/logos/`, `assets/iro-4.0/raw/` |
+| Mascot and app icon | `assets/iro.png`, `assets/app_icon.png` |
+| App Store pictures, the 3.20 archive | `assets/iro-4.0/app-store/`, `assets/archive/` |
+
+Adding or replacing footage:
+
+1. Put the file in its folder here, commit and push. Media files only.
+2. In Growth OS, add the text that describes it (for an app clip, its entry in
+   `vidgen/assets/iro-4.0/demo-library/catalog.json`) and write the list of what this
+   repository holds: `python tools/media_sync.py --write-manifest --from <a checkout of this
+   repository>`, run in `vidgen/`. Commit both there.
+3. On each computer that renders: `git pull` here, then in the Growth OS folder `vidgen/`:
+   `python tools/media_sync.py --from <this checkout> --apply --update`, and
+   `python tools/growth_os_assets.py --send` so Growth OS's Asset Library matches.
+
+Not here, ever: music (it has its own private repository, `tools/music_library/sync.py`),
+finished videos, keys. The catalogs and the manifest in this repository are the legacy copies
+and are not updated; the ones Growth OS holds are the truth. The full routine is in Growth OS:
+`vidgen/docs/footage-library.md`.
+
 A Python CLI that turns a one-line story premise into a finished 9:16 animated short.
 Each pipeline step writes its output to `runs/<run_id>/`, so any step can be re-run on its
 own without redoing the others.
